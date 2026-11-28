@@ -1218,7 +1218,7 @@ $('#en-cycle').innerHTML=`<thead><tr><th>Semana</th><th>Foco</th><th>Tipo</th><t
 $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join('');
 
 /* ---------- BOT DE VAGAS ---------- */
-let BOT=null, BOTP={done:{}};
+let BOT=null, BOTP={done:{}}, BOTA={respostas:{}};
 const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)']};
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
@@ -1229,6 +1229,10 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
       <h3 style="margin:0">${esc(f.cargo||'')}</h3><div class="small muted">${esc(f.empresa||'')}</div>
       <p class="small">${esc(f.motivo||'')}</p>
       ${(f.pendencias||[]).length?`<ul class="plain small">${f.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
+      ${(f.rascunhos||[]).map((d,k)=>{const ap=((BOTA.respostas||{})[f.link]||{})[d.pergunta];return `<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:8px">
+        <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="pill" style="color:var(--warn)">complete os [colchetes]</span>':''} ${ap?'<span class="pill" style="color:var(--ok)">aprovada</span>':''}</div>
+        <textarea data-ra="${esc(f.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
+        <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}
       ${f.link?`<div class="row"><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a></div>`:''}</div>`}).join('')}</div>`;
   const lac=(c.lacunas||[]);
   const consHtml=`<div class="card stack"><h3>O que as vagas pedem e você ainda não tem</h3>
@@ -1255,6 +1259,11 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
     <h3>Precisa de você</h3>${filaHtml}
     ${consHtml}${planoHtml}${entHtml}</div>`;
   $$('[data-bp]').forEach(cb=>cb.onchange=()=>{BOTP={done:{...BOTP.done,[cb.dataset.bp]:cb.checked}};writeDoc('bot/progress',()=>BOTP);renderBot()});
+  $$('[data-aprovar]').forEach(b=>b.onclick=()=>{const ta=b.closest('.stack').querySelector('textarea'),url=ta.dataset.ra,q=ta.dataset.rq,t=ta.value.trim();
+    if(!t){toast('Escreva a resposta antes de aprovar');return}
+    if(/\[[^\]]+\]/.test(t)){toast('Ainda tem [colchetes] para completar');return}
+    const resp={...(BOTA.respostas||{})};resp[url]={...(resp[url]||{}),[q]:t};BOTA={respostas:resp};
+    writeDoc('bot/aprovadas',()=>BOTA).then(()=>toast('Resposta aprovada. O bot usa na próxima rodada.'));renderBot()});
 }
 
 /* ---------- boot ---------- */
@@ -1281,6 +1290,7 @@ renderAll();setInterval(renderBoard,60*60*1000);
   db.collection('stories').onSnapshot(s=>{S.stories=s.docs.map(d=>({id:d.id,...d.data()}));renderStories();renderDash()},err);
   db.doc('bot/main').onSnapshot(s=>{BOT=s.exists?s.data():null;renderBot()},err);
   db.doc('bot/progress').onSnapshot(s=>{BOTP=s.exists?{done:{...(s.data().done||{})}}:{done:{}};renderBot()},err);
+  db.doc('bot/aprovadas').onSnapshot(s=>{BOTA=s.exists?{respostas:{...(s.data().respostas||{})}}:{respostas:{}};renderBot()},err);
 })();
 })();
 </script>
