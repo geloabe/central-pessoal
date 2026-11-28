@@ -1234,8 +1234,13 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
         <textarea data-ra="${esc(f.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
         <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}
       ${f.link?`<div class="row"><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a></div>`:''}</div>`}).join('')}</div>`;
-  const posts=BOT.posts||[];
-  const postsHtml=!posts.length?'':`<div class="card stack"><h3>Posts de vaga no LinkedIn</h3>
+  const posts=BOT.posts||[], buscas=BOT.buscasLinkedin||[];
+  const grupos=[...new Set(buscas.map(b=>b.grupo))];
+  const buscasHtml=!buscas.length?'':`<div class="stack" style="gap:6px"><div class="eyebrow">Buscas prontas (abrem no seu LinkedIn)</div>
+      ${grupos.map(g=>`<div class="small"><b>${esc(g)}</b></div><div class="row" style="flex-wrap:wrap;gap:6px">${buscas.filter(b=>b.grupo===g).map(b=>`<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.titulo)}</a>`).join('')}</div>`).join('')}
+      <p class="small muted">Você abre com a sua conta e olha; não tem robô nenhum. Achou algo bom? Mande o link no chat que o bot avalia.</p></div>`;
+  const postsHtml=(!posts.length&&!buscas.length)?'':`<div class="card stack"><h3>LinkedIn: posts e buscas</h3>${buscasHtml}
+      ${posts.length?'<div class="eyebrow">Posts achados pelos buscadores</div>':''}
       <p class="small muted">Achados pelos buscadores, sem login no LinkedIn. Abra o post ou o perfil de quem publicou para ver a vaga e falar com a pessoa. Mande no chat os que valerem a pena e o bot avalia.</p>
       <div class="grid2">${posts.map(p=>`<div class="card stack" style="gap:4px">
         <div class="small muted">${esc(p.achadoEm?fmtD(p.achadoEm):'')}${p.quando?' · '+esc(p.quando):''}</div>
