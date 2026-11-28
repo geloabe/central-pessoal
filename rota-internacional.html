@@ -246,6 +246,7 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
     <button class="tab" role="tab" data-tab="plano">Plano de estudos</button>
     <button class="tab" role="tab" data-tab="ingles">Inglês</button>
     <button class="tab" role="tab" data-tab="vagas">Vagas sugeridas</button>
+    <button class="tab" role="tab" data-tab="bot">Bot de vagas</button>
     <button class="tab" role="tab" data-tab="entrevistas">Entrevistas</button>
     <button class="tab" role="tab" data-tab="guia">Guia de busca</button>
   </div></nav>
@@ -489,6 +490,13 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
       <p class="muted small">Vagas remotas abertas a quem mora no Brasil, escolhidas pelo seu perfil. Confira se a vaga ainda está aberta antes de aplicar.</p></div>
     <div class="seg" id="job-filter"></div>
     <div id="job-list"></div>
+  </section>
+
+  <!-- BOT DE VAGAS (career-ops) -->
+  <section class="panel" id="p-bot" hidden>
+    <div class="head"><div><div class="eyebrow">career-ops no seu computador</div><h2>Bot de vagas</h2></div>
+      <p class="muted small">O bot procura vagas que não excluem quem mora no Brasil, dá nota, envia sozinho as de nota 4,0+ (até 5 por dia) e traz para cá o que precisa de você, a consultoria de lacunas e a preparação para entrevistas.</p></div>
+    <div id="bot-body"><div class="empty">Carregando…</div></div>
   </section>
 
   <!-- GUIA -->
@@ -1209,8 +1217,48 @@ $('#en-how').innerHTML=EN_HOW.map(([t,d])=>`<div class="stack" style="gap:4px"><
 $('#en-cycle').innerHTML=`<thead><tr><th>Semana</th><th>Foco</th><th>Tipo</th><th>Por quê</th></tr></thead><tbody>${EN_FOCUS.map((f,i)=>`<tr ${i===enWeek()%12?'style="background:var(--accent-soft)"':''}><td class="num mono">${i+1}</td><td><b>${esc(f[0])}</b></td><td class="small">${esc(f[1])}</td><td class="small">${esc(f[2])}</td></tr>`).join('')}</tbody>`;
 $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join('');
 
+/* ---------- BOT DE VAGAS ---------- */
+let BOT=null, BOTP={done:{}};
+const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)']};
+function renderBot(){const el=$('#bot-body');if(!el)return;
+  if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
+  const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=BOT.fila||[];
+  const kpi=(v,k)=>`<div class="kpi"><div class="v">${v??0}</div><div class="k">${k}</div></div>`;
+  const filaHtml=!fila.length?'<div class="empty">Nada esperando você.</div>':`<div class="grid2">${fila.map(f=>{const t=BOT_TIPO[f.tipo]||[f.tipo,'var(--muted)'];return `<div class="card stack" style="gap:6px">
+      <div class="row" style="justify-content:space-between;gap:8px"><span class="pill" style="color:${t[1]}">${esc(t[0])}</span><span class="mono small">nota ${esc(String(f.nota||''))}</span></div>
+      <h3 style="margin:0">${esc(f.cargo||'')}</h3><div class="small muted">${esc(f.empresa||'')}</div>
+      <p class="small">${esc(f.motivo||'')}</p>
+      ${(f.pendencias||[]).length?`<ul class="plain small">${f.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
+      ${f.link?`<div class="row"><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a></div>`:''}</div>`}).join('')}</div>`;
+  const lac=(c.lacunas||[]);
+  const consHtml=`<div class="card stack"><h3>O que as vagas pedem e você ainda não tem</h3>
+      <p class="small muted">${esc(String(c.vagasAnalisadas||0))} vagas analisadas${c.geradoEm?' em '+fmtD(c.geradoEm):''}. Conta só tecnologia citada no texto da vaga e ausente do seu currículo.</p>
+      ${lac.length?`<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Vagas</th><th>Obrigatória</th><th>%</th><th>Exemplos</th></tr></thead><tbody>${lac.map(l=>`<tr><td><b>${esc(l.skill)}</b></td><td class="num">${l.vagas}</td><td class="num">${l.obrigatoria}</td><td class="num">${l.pct}%</td><td class="small">${esc((l.exemplos||[]).join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sem dados.</div>'}
+      ${(c.fortes||[]).length?`<div><div class="eyebrow">Seus pontos fortes mais pedidos</div>${c.fortes.map(f=>`<span class="chip">${esc(f.skill)} · ${f.pct}%</span>`).join('')}</div>`:''}
+      ${(c.quaseLa||[]).length?`<details><summary>Vagas “quase lá” (falta 1 ou 2 skills obrigatórias)</summary><ul class="plain small">${c.quaseLa.map(q=>`<li><a href="${esc(q.url)}" target="_blank" rel="noopener"><b>${esc(q.empresa)}</b></a> — ${esc(q.cargo)}: falta ${esc((q.falta||[]).join(', '))}</li>`).join('')}</ul></details>`:''}</div>`;
+  const planoHtml=!pl?'':`<div class="card stack"><h3>${esc(pl.titulo||'Plano intensivo')}</h3><p class="small">${esc(pl.porque||'')}</p><p class="small muted">${esc(pl.ritmo||'')}</p>
+      ${(pl.semanas||[]).map(w=>{const tot=(w.itens||[]).length,feitos=(w.itens||[]).filter((_,i)=>BOTP.done[w.id+'-'+i]).length;return `<details ${feitos<tot?'open':''}><summary><b>${esc(w.quando)}</b> · ${esc(w.tema)} <span class="mono small muted">${feitos}/${tot}</span></summary>
+        <ul class="plain">${(w.itens||[]).map((it,i)=>`<li><label class="row" style="gap:8px;align-items:flex-start;display:flex"><input type="checkbox" data-bp="${w.id}-${i}" ${BOTP.done[w.id+'-'+i]?'checked':''}><span class="small">${esc(it)}</span></label></li>`).join('')}</ul>
+        <p class="small"><b>Entrega:</b> ${esc(w.entrega||'')}</p>
+        ${(w.links||[]).length?`<div class="small">${w.links.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}</div>`:''}</details>`}).join('')}</div>`;
+  const lista=(arr,f)=>(arr||[]).map(f).join('');
+  const entHtml=!en?'':`<div class="card stack"><h3>Preparação para entrevistas</h3>
+      <details open><summary><b>Etapas mais comuns</b></summary><ul class="plain small">${lista(en.etapas,([t,d])=>`<li><b>${esc(t)}:</b> ${esc(d)}</li>`)}</ul></details>
+      <details><summary><b>Histórias para preparar em STAR</b> (escreva na aba Entrevistas)</summary><ul class="plain small">${lista(en.historias,([t,d])=>`<li><b>${esc(t)}</b> — ${esc(d)}</li>`)}</ul></details>
+      <details><summary><b>Perguntas prováveis</b></summary><ol class="small">${lista(en.perguntas,q=>`<li>${esc(q)}</li>`)}</ol></details>
+      <details><summary><b>Respostas prontas</b></summary><ul class="plain small">${lista(en.respostas,([t,d])=>`<li><b>${esc(t)}:</b> <i>${esc(d)}</i></li>`)}</ul></details>
+      <details><summary><b>Perguntas para fazer a eles</b></summary><ul class="plain small">${lista(en.paraPerguntar,q=>`<li>• ${esc(q)}</li>`)}</ul></details>
+      ${(BOT.preps||[]).length?`<div class="eyebrow">Preparação por empresa</div>${BOT.preps.map(p=>`<details><summary>${esc(p.arquivo.replace(/\.md$/,''))}</summary><pre class="code" style="white-space:pre-wrap">${esc(p.texto)}</pre></details>`).join('')}`:'<p class="small muted">Quando uma candidatura avançar, peça no career-ops: <span class="mono">interview-prep &lt;empresa&gt;</span>. O material daquela empresa aparece aqui.</p>'}</div>`;
+  el.innerHTML=`<div class="stack">
+    <div class="kpis">${kpi(r.avaliadas,'vagas avaliadas')}${kpi(r.acima4,'com nota 4,0+')}${kpi(r.enviadas,'enviadas pelo bot')}${kpi(r.fila,'esperando você')}${kpi(r.testes,'testes')}</div>
+    <p class="small muted">Atualizado ${BOT.atualizadoEm?new Date(BOT.atualizadoEm).toLocaleString('pt-BR'):''}.</p>
+    <h3>Precisa de você</h3>${filaHtml}
+    ${consHtml}${planoHtml}${entHtml}</div>`;
+  $$('[data-bp]').forEach(cb=>cb.onchange=()=>{BOTP={done:{...BOTP.done,[cb.dataset.bp]:cb.checked}};writeDoc('bot/progress',()=>BOTP);renderBot()});
+}
+
 /* ---------- boot ---------- */
-function renderAll(){renderBoard();renderLocalAts();renderDash();renderApps();renderPlan();renderJobs();renderChecks();renderStories();renderAts();renderReq();renderEnglish()}
+function renderAll(){renderBoard();renderLocalAts();renderDash();renderApps();renderPlan();renderJobs();renderChecks();renderStories();renderAts();renderReq();renderEnglish();renderBot()}
 renderAll();setInterval(renderBoard,60*60*1000);
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -1231,6 +1279,8 @@ renderAll();setInterval(renderBoard,60*60*1000);
   db.doc('plan/progress').onSnapshot(s=>{S.progress=s.exists?{...s.data()}:{done:{}};renderPlan();renderDash()},err);
   db.collection('jobs').onSnapshot(s=>{S.jobs=s.docs.map(d=>({id:d.id,...d.data()}));renderJobs();renderDash();renderReq()},err);
   db.collection('stories').onSnapshot(s=>{S.stories=s.docs.map(d=>({id:d.id,...d.data()}));renderStories();renderDash()},err);
+  db.doc('bot/main').onSnapshot(s=>{BOT=s.exists?s.data():null;renderBot()},err);
+  db.doc('bot/progress').onSnapshot(s=>{BOTP=s.exists?{done:{...(s.data().done||{})}}:{done:{}};renderBot()},err);
 })();
 })();
 </script>
