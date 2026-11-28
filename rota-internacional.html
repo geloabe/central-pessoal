@@ -1219,7 +1219,7 @@ $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel
 
 /* ---------- BOT DE VAGAS ---------- */
 let BOT=null, BOTP={done:{}}, BOTA={respostas:{}};
-const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)']};
+const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)']};
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
   const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=BOT.fila||[];
