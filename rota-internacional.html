@@ -1219,7 +1219,7 @@ $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel
 
 /* ---------- BOT DE VAGAS ---------- */
 let BOT=null, BOTP={done:{}}, BOTA={respostas:{}};
-const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)']};
+const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)'],conta:['Portal pede cadastro','var(--muted)']};
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
   const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=BOT.fila||[];
@@ -1234,6 +1234,16 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
         <textarea data-ra="${esc(f.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
         <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}
       ${f.link?`<div class="row"><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a></div>`:''}</div>`}).join('')}</div>`;
+  const posts=BOT.posts||[];
+  const postsHtml=!posts.length?'':`<div class="card stack"><h3>Posts de vaga no LinkedIn</h3>
+      <p class="small muted">Achados pelos buscadores, sem login no LinkedIn. Abra o post ou o perfil de quem publicou para ver a vaga e falar com a pessoa. Mande no chat os que valerem a pena e o bot avalia.</p>
+      <div class="grid2">${posts.map(p=>`<div class="card stack" style="gap:4px">
+        <div class="small muted">${esc(p.achadoEm?fmtD(p.achadoEm):'')}${p.quando?' · '+esc(p.quando):''}</div>
+        <b>${esc(p.cargo||'Vaga de dados')}</b>
+        <div class="small">${esc(p.empresa||'')}${p.autor&&p.autor!==p.empresa?' · por '+esc(p.autor):''}</div>
+        ${p.local?`<div class="small muted">${esc(p.local)}</div>`:''}
+        ${p.trecho?`<p class="small">${esc(p.trecho)}</p>`:''}
+        <div class="row"><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir no LinkedIn</a></div></div>`).join('')}</div></div>`;
   const lac=(c.lacunas||[]);
   const consHtml=`<div class="card stack"><h3>O que as vagas pedem e você ainda não tem</h3>
       <p class="small muted">${esc(String(c.vagasAnalisadas||0))} vagas analisadas${c.geradoEm?' em '+fmtD(c.geradoEm):''}. Conta só tecnologia citada no texto da vaga e ausente do seu currículo.</p>
@@ -1257,6 +1267,7 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
     <div class="kpis">${kpi(r.avaliadas,'vagas avaliadas')}${kpi(r.acima4,'com nota 4,0+')}${kpi(r.enviadas,'enviadas pelo bot')}${kpi(r.fila,'esperando você')}${kpi(r.testes,'testes')}</div>
     <p class="small muted">Atualizado ${BOT.atualizadoEm?new Date(BOT.atualizadoEm).toLocaleString('pt-BR'):''}.</p>
     <h3>Precisa de você</h3>${filaHtml}
+    ${postsHtml}
     ${consHtml}${planoHtml}${entHtml}</div>`;
   $$('[data-bp]').forEach(cb=>cb.onchange=()=>{BOTP={done:{...BOTP.done,[cb.dataset.bp]:cb.checked}};writeDoc('bot/progress',()=>BOTP);renderBot()});
   $$('[data-aprovar]').forEach(b=>b.onclick=()=>{const ta=b.closest('.stack').querySelector('textarea'),url=ta.dataset.ra,q=ta.dataset.rq,t=ta.value.trim();
