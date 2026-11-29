@@ -1294,7 +1294,7 @@ $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel
 /* ---------- BOT DE VAGAS ---------- */
 let BOT=null, BOTP={done:{}}, BOTA={respostas:{}}, BOTF={itens:{}}, BOTV={itens:{}};
 const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)'],conta:['Portal pede cadastro','var(--muted)']};
-const BUSCA_COR={'Vagas publicadas hoje':'var(--accent)','Vagas da última semana':'var(--ok)','Contratação internacional':'var(--warn)','Publicações':'var(--accent)','Pessoas que contratam':'var(--ok)'};
+const BUSCA_COR={'Vagas dos últimos 7 dias':'var(--accent)','Vagas da última semana':'var(--ok)','Contratação internacional':'var(--warn)','Publicações':'var(--accent)','Pessoas que contratam':'var(--ok)'};
 function renderBuscas(){const el=$('#li-ready');if(!el)return;
   const b=(BOT&&BOT.buscasLinkedin)||[];if(!b.length){el.innerHTML='';return}
   const grupos=[...new Set(b.map(x=>x.grupo))];
