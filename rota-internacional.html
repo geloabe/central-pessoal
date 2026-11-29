@@ -239,17 +239,12 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
 
   <nav class="tabs" aria-label="Seções"><div class="tabs-inner" role="tablist">
     <button class="tab" role="tab" data-tab="painel">Painel</button>
+    <button class="tab" role="tab" data-tab="vagas">Vagas</button>
     <button class="tab" role="tab" data-tab="candidaturas">Candidaturas</button>
-    <button class="tab" role="tab" data-tab="vaga">Analisar vaga</button>
-    <button class="tab" role="tab" data-tab="curriculo">Currículo e ATS</button>
-    <button class="tab" role="tab" data-tab="requisitos">Requisitos</button>
-    <button class="tab" role="tab" data-tab="plano">Plano de estudos</button>
-    <button class="tab" role="tab" data-tab="ingles">Inglês</button>
-    <button class="tab" role="tab" data-tab="vagas">Vagas sugeridas</button>
-    <button class="tab" role="tab" data-tab="bot">Bot de vagas</button>
-    <button class="tab" role="tab" data-tab="entrevistas">Entrevistas</button>
-    <button class="tab" role="tab" data-tab="guia">Guia de busca</button>
+    <button class="tab" role="tab" data-tab="curriculo">Currículo</button>
+    <button class="tab" role="tab" data-tab="plano">Preparação</button>
   </div></nav>
+  <div class="seg" id="subnav" style="margin:4px 0 12px"></div>
 
   <div id="banner" class="banner" hidden></div>
 
@@ -495,7 +490,7 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
   <!-- BOT DE VAGAS (career-ops) -->
   <section class="panel" id="p-bot" hidden>
     <div class="head"><div><div class="eyebrow">career-ops no seu computador</div><h2>Bot de vagas</h2></div>
-      <p class="muted small">O bot procura vagas que não excluem quem mora no Brasil, dá nota, envia sozinho as de nota 4,0+ (até 5 por dia) e traz para cá o que precisa de você, a consultoria de lacunas e a preparação para entrevistas.</p></div>
+      <p class="muted small">O bot procura vagas que não excluem quem mora no Brasil, dá nota, envia sozinho as de nota 4,0+ e deixa em Vagas sugeridas o que precisa de você, a consultoria de lacunas e a preparação para entrevistas.</p></div>
     <div id="bot-body"><div class="empty">Carregando…</div></div>
   </section>
 
@@ -638,9 +633,20 @@ function copy(text,btn){const done=()=>toast('Copiado');try{navigator.clipboard.
   function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('Selecione e copie manualmente')}ta.remove()}}
 
 /* ---------- tabs ---------- */
-function show(tab){$$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$$('section.panel').forEach(p=>p.hidden=p.id!=='p-'+tab);
+const GROUPS={painel:[['painel','Painel']],
+  vagas:[['vagas','Sugeridas'],['bot','Bot e consultoria'],['vaga','Analisar uma vaga'],['guia','Buscar manualmente']],
+  candidaturas:[['candidaturas','Candidaturas']],
+  curriculo:[['curriculo','Currículo e ATS'],['requisitos','Requisitos']],
+  plano:[['plano','Plano de estudos'],['ingles','Inglês'],['entrevistas','Entrevistas']]};
+const groupOf=id=>Object.keys(GROUPS).find(g=>GROUPS[g].some(x=>x[0]===id))||'painel';
+function show(tab){const g=groupOf(tab);
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===g));
+  $$('section.panel').forEach(p=>p.hidden=p.id!=='p-'+tab);
+  const sub=GROUPS[g];$('#subnav').hidden=sub.length<2;
+  $('#subnav').innerHTML=sub.length<2?'':sub.map(([id,l])=>`<button type="button" aria-pressed="${id===tab}" data-sub="${id}">${l}</button>`).join('');
+  $$('#subnav button').forEach(b=>b.onclick=()=>{show(b.dataset.sub);window.scrollTo({top:0})});
   try{localStorage.setItem('rota-tab',tab)}catch(e){}}
-$$('.tab').forEach(b=>b.onclick=()=>{show(b.dataset.tab);window.scrollTo({top:0})});
+$$('.tab').forEach(b=>b.onclick=()=>{show(GROUPS[b.dataset.tab][0][0]);window.scrollTo({top:0})});
 let first='painel';const h=(location.hash||'').slice(1);
 if(h&&$('#p-'+h))first=h;else{try{const t=localStorage.getItem('rota-tab');if(t&&$('#p-'+t))first=t}catch(e){}}
 show(first);
@@ -951,10 +957,13 @@ function renderAggGaps(){const g=aggGaps();$('#agg-gaps').innerHTML=g.length?`<d
 
 /* ---------- VAGAS ---------- */
 let jobFilter='nova';
-function renderJobs(){const c={nova:0,salva:0,descartada:0};S.jobs.forEach(j=>c[j.status||'nova']++);
-  $('#job-filter').innerHTML=[['nova','Novas'],['salva','Salvas'],['descartada','Descartadas']].map(([k,l])=>`<button type="button" aria-pressed="${jobFilter===k}" data-f="${k}">${l} <span class="mono">${c[k]}</span></button>`).join('');
+const jobEsperando=j=>j.bot&&j.bot.estado==='fila'&&!(BOTF.itens||{})[j.bot.link]&&!['aplicada','descartada'].includes(j.status||'nova');
+const BOT_TIPO_J={responder:'Responder perguntas',manual:'Candidatar pelo link',aprovar:'Aprovar envio',falhou:'Conferir envio',codigo:'Digitar código do e-mail',conta:'Portal pede cadastro'};
+function jobFilterOf(j){return jobEsperando(j)?'fila':(j.status||'nova')}
+function renderJobs(){const c={fila:0,nova:0,salva:0,aplicada:0,descartada:0};S.jobs.forEach(j=>{const k=jobFilterOf(j);c[k]=(c[k]||0)+1});
+  $('#job-filter').innerHTML=[['fila','Esperando você'],['nova','Novas'],['salva','Salvas'],['aplicada','Aplicadas'],['descartada','Descartadas']].map(([k,l])=>`<button type="button" aria-pressed="${jobFilter===k}" data-f="${k}">${l} <span class="mono">${c[k]}</span></button>`).join('');
   $$('#job-filter button').forEach(b=>b.onclick=()=>{jobFilter=b.dataset.f;renderJobs()});
-  const list=S.jobs.filter(j=>(j.status||'nova')===jobFilter).sort((a,b)=>(b.fit||0)-(a.fit||0));
+  const list=S.jobs.filter(j=>jobFilterOf(j)===jobFilter).sort((a,b)=>(b.fit||0)-(a.fit||0));
   if(!S.jobs.length){$('#job-list').innerHTML='<div class="empty"><b>Sem sugestões ainda.</b> As vagas chegam aqui a cada rodada de pesquisa.</div>';return}
   if(!list.length){$('#job-list').innerHTML='<div class="empty">Nada nesta lista.</div>';return}
   $('#job-list').innerHTML=`<div class="grid2">${list.map(j=>`<div class="card job" data-id="${j.id}">
@@ -962,13 +971,30 @@ function renderJobs(){const c={nova:0,salva:0,descartada:0};S.jobs.forEach(j=>c[
     <p class="small">${esc(j.why||'')}</p>
     ${(j.skills||[]).length?`<div>${j.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
     <div class="small muted">${j.addedAt?'Sugerida em '+fmtD(j.addedAt):''}${j.posted?' · publicada '+esc(j.posted):''}</div>
+    ${j.bot?`<div class="small"><span class="pill" style="color:${j.bot.estado==='enviada'?'var(--ok)':j.bot.estado==='aplicada'?'var(--muted)':'var(--warn)'}">${j.bot.estado==='enviada'?'Enviada pelo bot':j.bot.estado==='aplicada'?'Aplicada por você':esc(BOT_TIPO_J[j.bot.tipo]||'Esperando você')}</span> ${j.bot.estado==='fila'?esc(j.bot.motivo||''):''}</div>
+    ${(j.bot.pendencias||[]).length?`<ul class="plain small">${j.bot.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
+    ${(j.bot.rascunhos||[]).map(d=>{const ap=((BOTA.respostas||{})[j.bot.link]||{})[d.pergunta];return `<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:8px">
+      <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="pill" style="color:var(--warn)">complete os [colchetes]</span>':''} ${ap?'<span class="pill" style="color:var(--ok)">aprovada</span>':''}</div>
+      <textarea data-ra="${esc(j.bot.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
+      <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}`:''}
     <div class="row">${j.link?`<a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener">Abrir</a>`:''}
-      <button class="btn primary" data-apply>Registrar candidatura</button>
+      ${j.bot&&j.bot.estado==='fila'&&j.bot.tipo==='aprovar'?(((BOTV.itens||{})[j.bot.link])?'<span class="pill" style="color:var(--ok)">envio aprovado</span>':'<button class="btn primary" data-envio>Aprovar envio</button>'):''}
+      ${(j.status||'nova')==='aplicada'?'':'<button class="btn primary" data-apply>Já apliquei</button>'}
       ${(j.status||'nova')!=='salva'?'<button class="btn ghost" data-save>Salvar</button>':''}
       ${(j.status||'nova')!=='descartada'?'<button class="btn ghost" data-drop>Descartar</button>':'<button class="btn ghost" data-new>Restaurar</button>'}</div></div>`).join('')}</div>`;
   $$('#job-list .job').forEach(el=>{const id=el.dataset.id,j=S.jobs.find(x=>x.id===id),ref=db&&db.doc('jobs/'+id);
     const set=s=>ref&&ref.update({status:s}).catch(e=>toast(dbMsg(e)));
-    el.querySelector('[data-apply]').onclick=()=>{if(!db)return;db.collection('apps').add({role:j.title,company:j.company,link:j.link||'',source:j.source||'Sugestão',status:'realizada',appliedAt:today(),updatedAt:today(),match:typeof j.fit==='number'?j.fit:null,missing:j.missing||[],notes:''}).then(()=>{set('salva');toast('Registrada em Candidaturas')})};
+    const ap=el.querySelector('[data-apply]');if(ap)ap.onclick=()=>{if(!db)return;
+      if(!confirm('Marcar como já aplicada: '+j.title+' ('+j.company+')?'))return;
+      if(j.bot&&j.bot.link){BOTF={itens:{...(BOTF.itens||{}),[j.bot.link]:{em:today(),empresa:j.company,cargo:j.title}}};writeDoc('bot/feitas',()=>BOTF)}
+      const jaTem=S.apps.some(a=>a.company===j.company&&a.role===j.title);
+      (jaTem?Promise.resolve():db.collection('apps').add({role:j.title,company:j.company,link:j.link||'',source:(j.bot?'Manual (fila do bot)':(j.source||'Sugestão')),status:'realizada',appliedAt:today(),updatedAt:today(),match:typeof j.fit==='number'?j.fit:null,missing:j.missing||[],notes:''})).then(()=>{set('aplicada');toast('Registrada em Candidaturas')})};
+    const ev=el.querySelector('[data-envio]');if(ev)ev.onclick=()=>{BOTV={itens:{...(BOTV.itens||{}),[j.bot.link]:{em:today()}}};writeDoc('bot/aprovarEnvio',()=>BOTV).then(()=>toast('Envio aprovado. O bot manda na próxima rodada.'));renderJobs()};
+    el.querySelectorAll('[data-aprovar]').forEach(b=>b.onclick=()=>{const ta=b.closest('.stack').querySelector('textarea'),url=ta.dataset.ra,q=ta.dataset.rq,t=ta.value.trim();
+      if(!t){toast('Escreva a resposta antes de aprovar');return}
+      if(/\[[^\]]+\]/.test(t)){toast('Ainda tem [colchetes] para completar');return}
+      const resp={...(BOTA.respostas||{})};resp[url]={...(resp[url]||{}),[q]:t};BOTA={respostas:resp};
+      writeDoc('bot/aprovadas',()=>BOTA).then(()=>toast('Resposta aprovada. O bot usa na próxima rodada.'));renderJobs()});
     ['save','drop','new'].forEach(k=>{const b=el.querySelector('[data-'+k+']');if(b)b.onclick=()=>set(k==='save'?'salva':k==='drop'?'descartada':'nova')})})}
 
 /* ---------- GUIA ---------- */
@@ -1218,23 +1244,14 @@ $('#en-cycle').innerHTML=`<thead><tr><th>Semana</th><th>Foco</th><th>Tipo</th><t
 $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(d)}</span></a>`).join('');
 
 /* ---------- BOT DE VAGAS ---------- */
-let BOT=null, BOTP={done:{}}, BOTA={respostas:{}}, BOTF={itens:{}};
+let BOT=null, BOTP={done:{}}, BOTA={respostas:{}}, BOTF={itens:{}}, BOTV={itens:{}};
 const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)'],conta:['Portal pede cadastro','var(--muted)']};
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
   const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=(BOT.fila||[]).filter(f=>!(BOTF.itens||{})[f.link]);
   const kpi=(v,k)=>`<div class="kpi"><div class="v">${v??0}</div><div class="k">${k}</div></div>`;
-  const filaHtml=!fila.length?'<div class="empty">Nada esperando você.</div>':`<div class="grid2">${fila.map(f=>{const t=BOT_TIPO[f.tipo]||[f.tipo,'var(--muted)'];return `<div class="card stack" style="gap:6px">
-      <div class="row" style="justify-content:space-between;gap:8px"><span class="pill" style="color:${t[1]}">${esc(t[0])}</span><span class="mono small">nota ${esc(String(f.nota||''))}</span></div>
-      <h3 style="margin:0">${esc(f.cargo||'')}</h3><div class="small muted">${esc(f.empresa||'')}</div>
-      <p class="small">${esc(f.motivo||'')}</p>
-      <div class="row" style="gap:6px"><button class="btn" data-feita="${esc(f.link||'')}" data-fe="${esc(f.empresa||'')}" data-fc="${esc(f.cargo||'')}" data-fn="${esc(String(f.nota||''))}">Já apliquei</button></div>
-      ${(f.pendencias||[]).length?`<ul class="plain small">${f.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
-      ${(f.rascunhos||[]).map((d,k)=>{const ap=((BOTA.respostas||{})[f.link]||{})[d.pergunta];return `<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:8px">
-        <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="pill" style="color:var(--warn)">complete os [colchetes]</span>':''} ${ap?'<span class="pill" style="color:var(--ok)">aprovada</span>':''}</div>
-        <textarea data-ra="${esc(f.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
-        <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}
-      ${f.link?`<div class="row"><a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a></div>`:''}</div>`}).join('')}</div>`;
+  const esperando=S.jobs.filter(jobEsperando).length;
+  const filaHtml=`<div class="card stack" style="gap:6px"><b>${esperando?esperando+' vaga(s) esperando você':'Nada esperando você'}</b><p class="small muted">As vagas, as perguntas para aprovar e os botões de "Já apliquei" ficam em Vagas sugeridas, num lugar só.</p><div class="row"><button class="btn primary" data-goto-vagas>Ver em Vagas sugeridas</button></div></div>`;
   const posts=BOT.posts||[], buscas=BOT.buscasLinkedin||[];
   const grupos=[...new Set(buscas.map(b=>b.grupo))];
   const buscasHtml=!buscas.length?'':`<div class="stack" style="gap:6px"><div class="eyebrow">Buscas prontas (abrem no seu LinkedIn)</div>
@@ -1276,17 +1293,7 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
     ${postsHtml}
     ${consHtml}${planoHtml}${entHtml}</div>`;
   $$('[data-bp]').forEach(cb=>cb.onchange=()=>{BOTP={done:{...BOTP.done,[cb.dataset.bp]:cb.checked}};writeDoc('bot/progress',()=>BOTP);renderBot()});
-  $$('[data-feita]').forEach(b=>b.onclick=()=>{const link=b.dataset.feita,emp=b.dataset.fe,car=b.dataset.fc;
-    if(!confirm('Marcar como já aplicada: '+car+' ('+emp+')?'))return;
-    BOTF={itens:{...(BOTF.itens||{}),[link]:{em:today(),empresa:emp,cargo:car}}};
-    writeDoc('bot/feitas',()=>BOTF);
-    if(db&&!S.apps.some(a=>a.company===emp&&a.role===car))db.collection('apps').add({role:car,company:emp,link,source:'Manual (fila do bot)',status:'realizada',appliedAt:today(),updatedAt:today(),match:b.dataset.fn?Math.round(parseFloat(b.dataset.fn)*20):null,missing:[],notes:''});
-    toast('Registrada em Candidaturas. Saiu da fila.');renderBot()});
-  $$('[data-aprovar]').forEach(b=>b.onclick=()=>{const ta=b.closest('.stack').querySelector('textarea'),url=ta.dataset.ra,q=ta.dataset.rq,t=ta.value.trim();
-    if(!t){toast('Escreva a resposta antes de aprovar');return}
-    if(/\[[^\]]+\]/.test(t)){toast('Ainda tem [colchetes] para completar');return}
-    const resp={...(BOTA.respostas||{})};resp[url]={...(resp[url]||{}),[q]:t};BOTA={respostas:resp};
-    writeDoc('bot/aprovadas',()=>BOTA).then(()=>toast('Resposta aprovada. O bot usa na próxima rodada.'));renderBot()});
+  $$('[data-goto-vagas]').forEach(b=>b.onclick=()=>{jobFilter='fila';renderJobs();show('vagas')});
 }
 
 /* ---------- boot ---------- */
@@ -1313,8 +1320,9 @@ renderAll();setInterval(renderBoard,60*60*1000);
   db.collection('stories').onSnapshot(s=>{S.stories=s.docs.map(d=>({id:d.id,...d.data()}));renderStories();renderDash()},err);
   db.doc('bot/main').onSnapshot(s=>{BOT=s.exists?s.data():null;renderBot()},err);
   db.doc('bot/progress').onSnapshot(s=>{BOTP=s.exists?{done:{...(s.data().done||{})}}:{done:{}};renderBot()},err);
-  db.doc('bot/feitas').onSnapshot(s=>{BOTF=s.exists?{itens:{...(s.data().itens||{})}}:{itens:{}};renderBot()},err);
-  db.doc('bot/aprovadas').onSnapshot(s=>{BOTA=s.exists?{respostas:{...(s.data().respostas||{})}}:{respostas:{}};renderBot()},err);
+  db.doc('bot/feitas').onSnapshot(s=>{BOTF=s.exists?{itens:{...(s.data().itens||{})}}:{itens:{}};renderBot();renderJobs()},err);
+  db.doc('bot/aprovarEnvio').onSnapshot(s=>{BOTV=s.exists?{itens:{...(s.data().itens||{})}}:{itens:{}};renderJobs()},err);
+  db.doc('bot/aprovadas').onSnapshot(s=>{BOTA=s.exists?{respostas:{...(s.data().respostas||{})}}:{respostas:{}};renderBot();renderJobs()},err);
 })();
 })();
 </script>
