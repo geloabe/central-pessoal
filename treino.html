@@ -663,8 +663,8 @@ const WORKOUTS = {
         {id:"HC10", name:"Rosca martelo com mochila (palma virada para dentro)", target:"3×10–20/braço"},
         {id:"HC8", name:"Remada unilateral com mochila (mão e joelho no sofá)", target:"4×10–20/braço"},
         {id:"HC6", name:"Remada curvada com mochila (cotovelos abertos, puxa para o peito)", target:"3×12–25"},
-        {id:"HC9", name:"Pullover com mochila deitado (no lugar da puxada)", target:"3×10–20"},
-        {id:"HA12", name:"Elevação lateral deitado de lado com garrafa", target:"3×15–25/braço"},
+        {id:"HC14", name:"Remada de bruços na beira do sofá com mochila (peito apoiado)", target:"3×10–20"},
+        {id:"HA9", name:"Elevação lateral unilateral com garrafa (outra mão na parede)", target:"3×15–25/braço"},
         {id:"HC12", name:"Rolo de punho com cabo de vassoura (subir e descer = 1)", target:"3×2–4"},
       ]},
       { title: "Core / Abdômen", cls: "core", exercises: [
@@ -757,6 +757,7 @@ function buildExerciseIndex() {
    // revisão por evidência (nov/2026): ficam só no histórico
    ['HK4', 'Prancha (frontal)', '3×30–45s', 'HA'], ['HB4', 'Cadeira invisível na parede', '3×30–45s', 'HB'], ['HD5', 'Agachamento sumô com mochila e pausa', '3×12–20', 'HD'],
    // prioridade peito, bíceps e antebraço (nov/2026): ficam só no histórico
+   ['HC9', 'Pullover com mochila deitado (no lugar da puxada)', '3×10–20', 'HC'], ['HA12', 'Elevação lateral deitado de lado com garrafa', '3×15–25/braço', 'HC'],
    ['HK1', 'Elevação de pernas deitado', '3×10–20', 'HA'], ['HK8', 'Abdominal inverso (leve o quadril para o peito, sem balançar)', '3×10–20', 'HA'], ['HC5', 'Apertar e segurar a toalha (antebraço)', '2×30–45s', 'HC'], ['HD7', 'Elevação pélvica no chão com mochila no quadril', '3×15–30', 'HD'],
    ['HB5', 'Panturrilha em pé unilateral num degrau', '4×12–20/perna', 'HB'],
    ['HC1', 'Remada invertida debaixo de uma mesa firme', '4×8–12', 'HC'], ['HC3', 'Rosca de bíceps com toalha', '3×10–12/braço', 'HC'],
@@ -827,6 +828,7 @@ COMO.HA9 = { p: ['Em pé de lado para uma parede, apoie nela a mão mais próxim
 COMO.HA10 = { p: ['Apoie uma mão no sofá ou numa cadeira e incline o tronco para a frente com as costas retas, quase paralelo ao chão.', 'A garrafa fica na outra mão, braço pendurado e cotovelo levemente dobrado.', 'Abra o braço para o lado até a altura do tronco, apertando a parte de trás do ombro.', 'Desça devagar. Faça todas as reps e troque de braço.'], e: 'O movimento sai do ombro: não gire o tronco nem dê tranco. Sem garrafa? Serve um pacote de 1 kg de arroz ou feijão, uma lata grande ou uma sacola com alguns itens da despensa.' };
 COMO.HA11 = { p: ['Em pé ou sentado, segure a mochila com as duas mãos acima da cabeça.', 'Cotovelos apontando para o teto, perto da cabeça.', 'Dobre os cotovelos e desça a mochila atrás da cabeça até sentir o tríceps alongar.', 'Estique os braços voltando para cima, sem abrir os cotovelos.'], e: 'Feche bem a mochila e confira as alças antes. Barriga firme para não arquear a lombar.' };
 COMO.HC8 = { p: ['Apoie a mão e o joelho do mesmo lado no sofá ou numa cadeira firme, com as costas retas e paralelas ao chão.', 'Segure a mochila na outra mão, com o braço esticado.', 'Puxe o cotovelo para trás, perto do corpo, até a mochila chegar na costela.', 'Desça devagar até esticar o braço e alongar as costas.'], e: 'Com um braço só, cada lado puxa a mochila inteira: é a remada mais pesada que dá para fazer em casa. Não gire o tronco.' };
+COMO.HC14 = { p: ['Deite de bruços no sofá (ou cama) com o peito e a barriga apoiados e os braços para fora da beira, segurando a mochila pela alça.', 'Deixe a mochila pendurada, braços esticados, cabeça relaxada.', 'Puxe a mochila em direção às costelas, levando os cotovelos para trás e juntando as escápulas.', 'Pare 1 s no alto e desça devagar.'], e: 'Com o peito apoiado, a lombar descansa e o trabalho fica todo nas costas. Mais livros deixam mais difícil.' };
 COMO.HC9 = { p: ['Deite de barriga para cima no chão, joelhos dobrados, segurando a mochila com as duas mãos acima do peito, braços quase esticados.', 'Leve a mochila para trás da cabeça num arco, até perto do chão, sem dobrar mais os cotovelos.', 'Sinta alongar a lateral das costas.', 'Volte puxando a mochila no mesmo arco até em cima do peito.'], e: 'Lombar colada no chão. Faz o papel da puxada alta: trabalha a largura das costas.' };
 COMO.HD9 = { p: ['Ajoelhe numa almofada ou toalha dobrada e prenda os calcanhares embaixo do sofá.', 'Corpo reto dos joelhos à cabeça, glúteo contraído, mãos na frente do peito.', 'Incline o corpo para a frente bem devagar, segurando com o posterior da coxa, o máximo que conseguir.', 'Quando não aguentar mais, apare com as mãos no chão e empurre para voltar.'], e: 'Confira se o sofá não levanta. Conte só a descida e tente levar 3 a 5 s. É difícil mesmo: com o tempo você desce mais antes de apoiar as mãos.' };
 COMO.HC10 = { p: ['Em pé, segure a mochila pela alça de cima com uma mão, braço esticado ao lado do corpo e a palma virada para a perna (como quem segura um martelo).', 'Cotovelo colado na costela.', 'Dobre o cotovelo subindo a mochila até perto do ombro, sem girar o punho.', 'Desça devagar até esticar o braço. Faça todas as reps e troque de braço.'], e: 'Trabalha o braquial (embaixo do bíceps) e o antebraço: é o que deixa o braço mais grosso visto de frente. Sem balançar o corpo.' };
@@ -861,6 +863,7 @@ const TEC = {
   HB6: 'Última série: até a falha + 10 meias-reps com o calcanhar lá embaixo.',
   HC8: 'Última série: até a falha + 5 meias-reps com o braço quase esticado.',
   HC9: 'Última série: até a falha (mochila bem fechada).',
+  HC14: 'Última série: até a falha, com pausa de 1 s no alto.',
   HC6: 'Última série: até a falha, sem arredondar as costas.',
   HC7: 'Última série: até a falha + 5 meias-reps na parte de baixo.',
   HC10: 'Última série: até a falha + 5 meias-reps na parte de baixo.',
