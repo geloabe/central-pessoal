@@ -1863,14 +1863,7 @@ async function saveSession() {
   const btn = document.getElementById('saveBtn');
   const letter = currentTab, t = T[letter];
 
-  // séries preenchidas por você, mas sem ✓: pergunta antes de descartar
-  let pend = 0;
-  t.slots.forEach(sl => { if (!sl.skipped) t.sets[sl.key].forEach(s => { if (!s.done && !s.pre && (s.weight || s.reps || s.time)) pend++; }); });
-  if (pend && confirm(pend + (pend === 1 ? ' série preenchida está sem ✓.' : ' séries preenchidas estão sem ✓.') + '\nContar como feitas?')) {
-    t.slots.forEach(sl => { if (!sl.skipped) t.sets[sl.key].forEach(s => { if (!s.done && !s.pre && (s.weight || s.reps || s.time)) s.done = true; }); });
-    t.slots.forEach(sl => recalcPR(t, sl));
-    renderContent();
-  }
+  // regra dela: série sem ✓ = não foi feita (não pergunta, não conta)
 
   const exercises = {}, slotsInfo = {};
   let feitas = 0, exFeitos = 0, prs = 0;
