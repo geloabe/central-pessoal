@@ -1294,14 +1294,18 @@ $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel
 /* ---------- BOT DE VAGAS ---------- */
 let BOT=null, BOTP={done:{}}, BOTA={respostas:{}}, BOTF={itens:{}}, BOTV={itens:{}};
 const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)'],conta:['Portal pede cadastro','var(--muted)']};
-const BUSCA_COR={'Vagas publicadas hoje':'var(--accent)','Vagas da última semana':'var(--ok)','Contratação internacional':'var(--warn)','Posts de quem':'var(--accent)','Pessoas que contratam':'var(--ok)'};
+const BUSCA_COR={'Vagas publicadas hoje':'var(--accent)','Vagas da última semana':'var(--ok)','Contratação internacional':'var(--warn)','Publicações':'var(--accent)','Pessoas que contratam':'var(--ok)'};
 function renderBuscas(){const el=$('#li-ready');if(!el)return;
   const b=(BOT&&BOT.buscasLinkedin)||[];if(!b.length){el.innerHTML='';return}
   const grupos=[...new Set(b.map(x=>x.grupo))];
-  el.innerHTML=`<div class="stack" style="gap:14px"><div><div class="eyebrow">Atalhos prontos</div><h3>Buscas do LinkedIn já filtradas</h3>
-    <p class="small muted" style="margin-top:4px">Cada botão abre uma busca otimizada na sua conta: remoto, pleno e sênior, sem júnior, ordenada pela mais recente. É você quem abre e olha, não tem robô. Achou algo bom? Mande o link no chat que o bot avalia e candidata.</p></div>
-    ${grupos.map(g=>{const cor=Object.entries(BUSCA_COR).find(([k])=>g.startsWith(k));return `<div class="stack" style="gap:8px"><div class="busca-g" style="--c:${cor?cor[1]:'var(--accent)'}">${esc(g)}</div>
-      <div class="busca-grid">${b.filter(x=>x.grupo===g).map(x=>`<a class="busca" style="--c:${cor?cor[1]:'var(--accent)'}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b>${x.dica?`<span>${esc(x.dica)}</span>`:''}</a>`).join('')}</div></div>`}).join('')}</div>`}
+  const cor=g=>{const c=Object.entries(BUSCA_COR).find(([k])=>g.startsWith(k));return c?c[1]:'var(--accent)'};
+  const bloco=g=>`<div class="stack" style="gap:8px"><div class="busca-g" style="--c:${cor(g)}">${esc(g)}</div>
+      <div class="busca-grid">${b.filter(x=>x.grupo===g).map(x=>`<a class="busca" style="--c:${cor(g)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b>${x.dica?`<span>${esc(x.dica)}</span>`:''}</a>`).join('')}</div></div>`;
+  const pub=grupos.filter(g=>g.startsWith('Publicações')),outros=grupos.filter(g=>!g.startsWith('Publicações'));
+  el.innerHTML=`<div class="stack" style="gap:14px"><div><div class="eyebrow">Atalhos prontos</div><h3>Buscas de publicações no LinkedIn</h3>
+    <p class="small muted" style="margin-top:4px">Cada botão abre, na sua conta, uma busca de <b>posts</b> de quem está contratando, já filtrada (remoto, Brasil ou LATAM) e ordenada pelo mais recente. Muita vaga só existe em post. Achou algo bom? Mande o link do post no chat que o bot avalia e candidata.</p></div>
+    ${pub.map(bloco).join('')}
+    ${outros.length?`<details><summary>Outras buscas: anúncios de vaga e pessoas que contratam</summary><div class="stack" style="gap:14px">${outros.map(bloco).join('')}</div></details>`:''}</div>`}
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
   const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=(BOT.fila||[]).filter(f=>!(BOTF.itens||{})[f.link]);
