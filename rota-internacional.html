@@ -221,6 +221,51 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
 .job .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fit{font-family:var(--f-mono);font-weight:600;font-size:.82rem}
 .confirm{display:inline-flex;gap:6px;align-items:center;font-size:.82rem}
+
+/* ===== polimento visual (rota) ===== */
+body{background:radial-gradient(1200px 420px at 50% -120px,var(--accent-soft),transparent 70%),var(--bg);background-repeat:no-repeat}
+.board{border-radius:0 0 16px 16px;box-shadow:0 10px 28px -16px rgba(15,23,34,.55)}
+.tabs{padding-block:12px 4px}
+.tabs-inner{border-bottom:0;gap:6px}
+.tab{border:0;border-radius:999px;padding:8px 16px;font-weight:650;transition:background .15s,color .15s}
+.tab:hover{background:var(--neutral-soft);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+#subnav{padding:2px 0 4px}
+#subnav button{padding:6px 14px;font-size:.82rem;transition:border-color .15s,color .15s}
+#subnav button:hover{border-color:var(--accent);color:var(--accent)}
+#subnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+section.panel{gap:20px;animation:rise .22s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section.panel{animation:none}}
+.head h2{font-size:1.7rem}
+.head .eyebrow{color:var(--accent)}
+.card{border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(18,26,38,.04),0 10px 24px -18px rgba(18,26,38,.28);transition:box-shadow .18s,transform .18s}
+.card.job:hover{box-shadow:0 1px 2px rgba(18,26,38,.05),0 16px 30px -16px rgba(18,26,38,.38);transform:translateY(-1px)}
+.btn{border-radius:10px;padding:9px 16px;transition:border-color .15s,filter .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{box-shadow:0 6px 14px -8px var(--accent)}
+.kpis{gap:12px;background:transparent;border:0;border-radius:0;overflow:visible}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(18,26,38,.04)}
+.kpi .v{font-size:2.3rem;color:var(--accent)}
+.kpi .k{margin-top:2px}
+.pill{background:var(--neutral-soft)}
+.empty{border-radius:16px;padding:26px}
+.board-list a,.rm{border-radius:12px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.board-list a:hover{transform:translateY(-1px);box-shadow:0 10px 20px -14px rgba(18,26,38,.4)}
+.app-row{padding:14px 18px}
+.apps{border-radius:16px}
+input,select,textarea{border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
+
+/* buscas prontas do LinkedIn */
+.busca-g{display:flex;align-items:center;gap:8px;font:700 .95rem var(--f-display);font-variation-settings:"wdth" 95}
+.busca-g::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--c)}
+.busca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.busca{display:grid;gap:6px;align-content:start;padding:14px 16px 14px 18px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
+.busca:hover{transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(18,26,38,.45);border-color:var(--c)}
+.busca b{font-weight:700;font-size:.95rem;line-height:1.3}
+.busca b::after{content:" \2197";color:var(--c)}
+.busca span{font-size:.82rem;color:var(--muted);line-height:1.45}
 </style>
 
 <div class="wrap">
@@ -496,8 +541,10 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
 
   <!-- GUIA -->
   <section class="panel" id="p-guia" hidden>
-    <div class="head"><div><div class="eyebrow">Método</div><h2>Guia de busca</h2></div>
-      <p class="muted small">Como achar vagas internacionais boas (e não gastar tempo com as ruins), com foco no LinkedIn.</p></div>
+    <div class="head"><div><div class="eyebrow">Buscar manualmente</div><h2>Buscas e guia</h2></div>
+      <p class="muted small">Buscas prontas do LinkedIn, gerador de filtros e como separar vaga boa de vaga ruim.</p></div>
+
+    <div class="card stack" id="li-ready"></div>
 
     <div class="card stack">
       <h3>Gerador de busca no LinkedIn</h3>
@@ -1246,19 +1293,22 @@ $('#en-res').innerHTML=EN_RES.map(([n,u,d])=>`<a href="${u}" target="_blank" rel
 /* ---------- BOT DE VAGAS ---------- */
 let BOT=null, BOTP={done:{}}, BOTA={respostas:{}}, BOTF={itens:{}}, BOTV={itens:{}};
 const BOT_TIPO={responder:['Responder perguntas','var(--warn)'],manual:['Candidatar pelo link','var(--accent)'],aprovar:['Aprovar envio','var(--ok)'],falhou:['Conferir envio','var(--muted)'],codigo:['Digitar código do e-mail','var(--accent)'],conta:['Portal pede cadastro','var(--muted)']};
+const BUSCA_COR={'Vagas publicadas hoje':'var(--accent)','Vagas da última semana':'var(--ok)','Contratação internacional':'var(--warn)','Posts de quem':'var(--accent)','Pessoas que contratam':'var(--ok)'};
+function renderBuscas(){const el=$('#li-ready');if(!el)return;
+  const b=(BOT&&BOT.buscasLinkedin)||[];if(!b.length){el.innerHTML='';return}
+  const grupos=[...new Set(b.map(x=>x.grupo))];
+  el.innerHTML=`<div class="stack" style="gap:14px"><div><div class="eyebrow">Atalhos prontos</div><h3>Buscas do LinkedIn já filtradas</h3>
+    <p class="small muted" style="margin-top:4px">Cada botão abre uma busca otimizada na sua conta: remoto, pleno e sênior, sem júnior, ordenada pela mais recente. É você quem abre e olha, não tem robô. Achou algo bom? Mande o link no chat que o bot avalia e candidata.</p></div>
+    ${grupos.map(g=>{const cor=Object.entries(BUSCA_COR).find(([k])=>g.startsWith(k));return `<div class="stack" style="gap:8px"><div class="busca-g" style="--c:${cor?cor[1]:'var(--accent)'}">${esc(g)}</div>
+      <div class="busca-grid">${b.filter(x=>x.grupo===g).map(x=>`<a class="busca" style="--c:${cor?cor[1]:'var(--accent)'}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b>${x.dica?`<span>${esc(x.dica)}</span>`:''}</a>`).join('')}</div></div>`}).join('')}</div>`}
 function renderBot(){const el=$('#bot-body');if(!el)return;
   if(!BOT){el.innerHTML='<div class="empty"><b>Nada sincronizado ainda.</b> No computador, rode o bot do career-ops e depois <span class="mono">node eloabe/sync-central.mjs</span>.</div>';return}
   const r=BOT.resumo||{},c=BOT.consultoria||{},pl=BOT.plano,en=BOT.entrevista,fila=(BOT.fila||[]).filter(f=>!(BOTF.itens||{})[f.link]);
   const kpi=(v,k)=>`<div class="kpi"><div class="v">${v??0}</div><div class="k">${k}</div></div>`;
   const esperando=S.jobs.filter(jobEsperando).length;
   const filaHtml=`<div class="card stack" style="gap:6px"><b>${esperando?esperando+' vaga(s) esperando você':'Nada esperando você'}</b><p class="small muted">As vagas, as perguntas para aprovar e os botões de "Já apliquei" ficam em Vagas sugeridas, num lugar só.</p><div class="row"><button class="btn primary" data-goto-vagas>Ver em Vagas sugeridas</button></div></div>`;
-  const posts=BOT.posts||[], buscas=BOT.buscasLinkedin||[];
-  const grupos=[...new Set(buscas.map(b=>b.grupo))];
-  const buscasHtml=!buscas.length?'':`<div class="stack" style="gap:6px"><div class="eyebrow">Buscas prontas (abrem no seu LinkedIn)</div>
-      ${grupos.map(g=>`<div class="small"><b>${esc(g)}</b></div><div class="row" style="flex-wrap:wrap;gap:6px">${buscas.filter(b=>b.grupo===g).map(b=>`<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.titulo)}</a>`).join('')}</div>`).join('')}
-      <p class="small muted">Você abre com a sua conta e olha; não tem robô nenhum. Achou algo bom? Mande o link no chat que o bot avalia.</p></div>`;
-  const postsHtml=(!posts.length&&!buscas.length)?'':`<div class="card stack"><h3>LinkedIn: posts e buscas</h3>${buscasHtml}
-      ${posts.length?'<div class="eyebrow">Posts achados pelos buscadores</div>':''}
+  const posts=BOT.posts||[];
+  const postsHtml=!posts.length?'':`<div class="card stack"><h3>Posts de vaga no LinkedIn</h3>
       <p class="small muted">Achados pelos buscadores, sem login no LinkedIn. Abra o post ou o perfil de quem publicou para ver a vaga e falar com a pessoa. Mande no chat os que valerem a pena e o bot avalia.</p>
       <div class="grid2">${posts.map(p=>`<div class="card stack" style="gap:4px">
         <div class="small muted">${esc(p.achadoEm?fmtD(p.achadoEm):'')}${p.quando?' · '+esc(p.quando):''}</div>
@@ -1293,6 +1343,7 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
     ${postsHtml}
     ${consHtml}${planoHtml}${entHtml}</div>`;
   $$('[data-bp]').forEach(cb=>cb.onchange=()=>{BOTP={done:{...BOTP.done,[cb.dataset.bp]:cb.checked}};writeDoc('bot/progress',()=>BOTP);renderBot()});
+  renderBuscas();
   $$('[data-goto-vagas]').forEach(b=>b.onclick=()=>{jobFilter='fila';renderJobs();show('vagas')});
 }
 
