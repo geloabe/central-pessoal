@@ -1303,7 +1303,8 @@ function renderBuscas(){const el=$('#li-ready');if(!el)return;
       <div class="busca-grid">${b.filter(x=>x.grupo===g).map(x=>`<a class="busca" style="--c:${cor(g)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b>${x.dica?`<span>${esc(x.dica)}</span>`:''}</a>`).join('')}</div></div>`;
   const pub=grupos.filter(g=>g.startsWith('Publicações')),outros=grupos.filter(g=>!g.startsWith('Publicações'));
   el.innerHTML=`<div class="stack" style="gap:14px"><div><div class="eyebrow">Atalhos prontos</div><h3>Buscas de publicações no LinkedIn</h3>
-    <p class="small muted" style="margin-top:4px">Cada botão abre, na sua conta, uma busca de <b>posts</b> de quem está contratando, já filtrada (remoto, Brasil ou LATAM) e ordenada pelo mais recente. Muita vaga só existe em post. Achou algo bom? Mande o link do post no chat que o bot avalia e candidata.</p></div>
+    <p class="small muted" style="margin-top:4px">Cada botão abre, na sua conta, uma busca de <b>posts</b> de quem está contratando, já filtrada (remoto, Brasil ou LATAM) e ordenada pelo mais recente. Muita vaga só existe em post. Achou algo bom? Mande o link do post no chat que o bot avalia e candidata.</p>
+    <p class="small muted">Vagas mundiais: o LinkedIn não tem mais "worldwide" na busca de vagas (só regiões, como América Latina). Para vagas sem país definido, use os posts.</p></div>
     ${pub.map(bloco).join('')}
     ${outros.length?`<details><summary>Outras buscas: anúncios de vaga e pessoas que contratam</summary><div class="stack" style="gap:14px">${outros.map(bloco).join('')}</div></details>`:''}</div>`}
 function renderBot(){const el=$('#bot-body');if(!el)return;
