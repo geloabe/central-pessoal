@@ -1228,7 +1228,7 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
       <div class="row" style="justify-content:space-between;gap:8px"><span class="pill" style="color:${t[1]}">${esc(t[0])}</span><span class="mono small">nota ${esc(String(f.nota||''))}</span></div>
       <h3 style="margin:0">${esc(f.cargo||'')}</h3><div class="small muted">${esc(f.empresa||'')}</div>
       <p class="small">${esc(f.motivo||'')}</p>
-      <div class="row" style="gap:6px">${f.link?`<a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">Abrir vaga</a>`:''}<button class="btn" data-feita="${esc(f.link||'')}" data-fe="${esc(f.empresa||'')}" data-fc="${esc(f.cargo||'')}" data-fn="${esc(String(f.nota||''))}">Já apliquei</button></div>
+      <div class="row" style="gap:6px"><button class="btn" data-feita="${esc(f.link||'')}" data-fe="${esc(f.empresa||'')}" data-fc="${esc(f.cargo||'')}" data-fn="${esc(String(f.nota||''))}">Já apliquei</button></div>
       ${(f.pendencias||[]).length?`<ul class="plain small">${f.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
       ${(f.rascunhos||[]).map((d,k)=>{const ap=((BOTA.respostas||{})[f.link]||{})[d.pergunta];return `<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:8px">
         <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="pill" style="color:var(--warn)">complete os [colchetes]</span>':''} ${ap?'<span class="pill" style="color:var(--ok)">aprovada</span>':''}</div>
