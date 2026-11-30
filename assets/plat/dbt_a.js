@@ -208,24 +208,14 @@
       {
         id: "a21q3", s: 3, t: "t1",
         e: "Você ouviu dizer que o dbt tem custo. Ao ler a documentação atual para decidir como praticar sem gastar, qual afirmação é a mais correta e segura?",
-        o: [
-          "Praticar localmente é possível sem custo, e os limites do plano Developer da plataforma devem ser conferidos na página oficial de preços",
-          "A plataforma dbt é sempre gratuita e sem limites para qualquer projeto",
-          "Todo uso do dbt exige assinatura paga da plataforma desde a versão 2",
-          "Só é possível praticar com cartão de crédito cadastrado na plataforma"
-        ],
+        o: ["Praticar localmente é possível sem custo; confira os limites do plano Developer na página de preços", "A plataforma dbt é sempre gratuita e sem limites para qualquer projeto, de qualquer tamanho", "Todo uso do dbt exige assinatura paga da plataforma desde a versão 2, mesmo localmente", "Só é possível praticar com cartão de crédito cadastrado na plataforma, mesmo usando apenas o plano gratuito"],
         c: [0],
         x: "A introdução diz que o dbt é gratuito para usar e que o plano Developer da plataforma é gratuito, e a página de preços lista limites que mudam com o tempo, por isso a conferência na fonte. Dizer que a plataforma é sempre gratuita e sem limites ignora o teto de modelos e de projetos do plano. Exigir assinatura paga desde a v2 contradiz a própria documentação, que mantém opções locais. Exigir cartão não aparece como regra para praticar localmente, e este módulo nunca pede cartão sem aviso."
       },
       {
         id: "a21q4", s: 3, t: "t1",
         e: "Depois de clonar um projeto, o dbt debug acusa que não encontra o perfil. O dbt_project.yml tem profile: jaffle_shop e o profiles.yml tem um perfil chamado dev_local. O que corrigir primeiro?",
-        o: [
-          "Reinstalar o Python, porque o dbt perdeu o interpretador",
-          "Trocar dbt debug por dbt compile para ignorar o perfil",
-          "Mover o dbt_project.yml para dentro da pasta models",
-          "Fazer o nome do perfil no profiles.yml bater com o campo profile do dbt_project.yml"
-        ],
+        o: ["Reinstalar o Python, porque o dbt perdeu o interpretador e não acha o perfil", "Trocar dbt debug por dbt compile para ignorar o perfil e seguir adiante", "Mover o dbt_project.yml para dentro da pasta models para ele ser encontrado pelo dbt", "Fazer o nome do perfil no profiles.yml bater com o profile do dbt_project.yml"],
         c: [3],
         x: "A página de perfis é explícita: o nome do perfil deve coincidir com o campo profile do dbt_project.yml. Aqui, jaffle_shop e dev_local são diferentes, então o dbt não acha a conexão. Reinstalar o Python não resolve um nome divergente. O compile também depende do perfil e não pula essa verificação para ser uma saída confiável. Mover o dbt_project.yml para models quebraria a estrutura, já que ele precisa ficar na raiz do projeto."
       },
@@ -244,12 +234,7 @@
       {
         id: "a21q6", s: 3, t: "t1",
         e: "Ao instalar para o lab, você instala o dbt OSS no mesmo ambiente virtual Python onde já tinha o pacote dbt instalado. Os comandos passam a se comportar de forma estranha. Qual a explicação mais provável segundo a doc?",
-        o: [
-          "O DuckDB não aceita mais de um ambiente virtual",
-          "A documentação de instalação avisa que dbt-oss e dbt não podem dividir o mesmo ambiente Python",
-          "O arquivo profiles.yml foi apagado automaticamente na instalação",
-          "O dbt-oss só funciona em computadores com conta na plataforma dbt"
-        ],
+        o: ["O DuckDB não aceita mais de um ambiente virtual na mesma máquina", "A documentação avisa que dbt-oss e dbt não dividem o mesmo ambiente Python", "O arquivo profiles.yml foi apagado automaticamente durante a instalação do pacote", "O dbt-oss só funciona em computadores com conta na plataforma dbt ativa"],
         c: [1],
         x: "A página de instalação diz que dbt-oss e dbt não podem dividir um ambiente Python e indica criar um alias para rodar os dois lado a lado. Isso explica o comportamento misto. A ideia de que o DuckDB limita ambientes virtuais não tem base: o DuckDB é só o banco. A instalação não apaga profiles.yml. E o dbt-oss é o runtime aberto, que roda localmente sem exigir conta na plataforma."
       }
@@ -458,72 +443,42 @@
       {
         id: "a22q1", s: 3, t: "t2",
         e: "Um modelo do seu projeto lê direto de public.raw_data no FROM, sem nenhuma função Jinja. Em outro ambiente, os dados brutos estão em outro schema, e a ordem de execução às vezes sai errada. O que resolve os dois problemas de forma recomendada?",
-        o: [
-          "Escrever o schema novo à mão em todos os modelos",
-          "Declarar a tabela como source em YAML e usar source() no modelo, e usar ref() entre modelos",
-          "Renomear os arquivos com números para controlar a ordem",
-          "Trocar o modelo por uma query de singular test"
-        ],
+        o: ["Escrever o schema novo à mão em todos os modelos que leem essa tabela bruta", "Declarar source em YAML, usar source() na leitura bruta e ref() entre modelos", "Renomear os arquivos com números para controlar a ordem de execução", "Trocar o modelo por uma query de singular test para ler os dados brutos do schema"],
         c: [1],
         x: "Declarar a source e usar source() cria a dependência e resolve o nome completo conforme a configuração, e ref() faz o mesmo entre modelos, o que ordena o DAG. Escrever o schema à mão repete o problema ao mudar de ambiente e não cria dependência. Prefixos numéricos nos arquivos não ordenam a execução, porque a ordem vem das referências. Trocar o modelo por um teste singular muda o propósito: testes verificam dados, não constroem tabelas."
       },
       {
         id: "a22q2", s: 3, t: "t2",
         e: "No modelo stg_orders, um colega adicionou um join com stg_customers e uma agregação de total por cliente, argumentando que assim o dado já sai pronto. Segundo o guia oficial de estrutura, qual a melhor resposta na revisão?",
-        o: [
-          "Está certo: staging deve entregar o dado final",
-          "Mover para uma camada posterior: joins e agregações não são recomendados no staging",
-          "Trocar para materialização ephemeral e manter como está",
-          "Renomear o arquivo com o prefixo marts_ e manter o conteúdo"
-        ],
+        o: ["Está certo: staging deve entregar o dado final já pronto para consumo", "Mover para uma camada posterior: o staging não deve ter joins nem agregações", "Trocar para materialização ephemeral e manter a lógica como está no modelo staging", "Renomear o arquivo com o prefixo marts_ e manter o conteúdo como está"],
         c: [1],
         x: "O guia lista renomear, converter tipos, contas básicas e categorizar como permitido no staging, e joins e agregações como o que se evita: eles pertencem às camadas intermediate ou marts, que são business-conformed. Dizer que staging entrega o dado final inverte o papel da camada. Ephemeral muda só a materialização e não resolve a mistura de responsabilidades. Renomear o arquivo com um prefixo marts não faz parte da convenção e esconderia o problema em vez de resolver."
       },
       {
         id: "a22q3", s: 3, t: "t2",
         e: "Você declarou a source jaffle com a tabela orders, mas o dbt acusa que a relação não existe. A tabela real está no schema main, e o nome da sua source é jaffle. O que explica o erro de forma mais direta?",
-        o: [
-          "Faltou rodar dbt docs serve para registrar a source",
-          "O dbt não aceita tabelas de seed como origem de dados",
-          "O schema padrão de uma source é igual ao nome dela; é preciso declarar schema: main",
-          "É obrigatório que source e modelo tenham o mesmo nome de arquivo"
-        ],
+        o: ["Faltou rodar dbt docs serve para registrar a source no projeto", "O dbt não aceita tabelas de seed como origem de dados de uma source", "O schema padrão de uma source é o nome dela; é preciso declarar schema: main", "É obrigatório que source e modelo tenham o mesmo nome de arquivo, e não têm"],
         c: [2],
         x: "A página de sources diz que, por padrão, o schema é igual ao name da source, então jaffle procura o schema jaffle. Como a tabela está em main, é preciso declarar schema: main. Rodar docs serve só mostra documentação e não registra nada. Não há regra de que seeds não possam ser lidas como origem: o dbt só vê tabelas no banco. E source e modelo não precisam compartilhar nome de arquivo; a source é descrita no YAML e referenciada por nome e tabela."
       },
       {
         id: "a22q4", s: 3, t: "t2",
         e: "Seu projeto tem poucas tabelas brutas de um único sistema, mas planeja ligar mais três sistemas no próximo trimestre. Você precisa decidir como nomear e agrupar os modelos de staging para não ter que renomear tudo depois.",
-        o: [
-          "Usar stg_[entidade].sql e uma pasta única, pois é mais curto",
-          "Agrupar o staging por time de negócio, como marketing e finanças",
-          "Agrupar por ferramenta de carga e nomear sem origem",
-          "Usar stg_[origem]__[entidade]s.sql, com uma subpasta por sistema de origem quando houver mais de um"
-        ],
+        o: ["Usar stg_[entidade].sql e uma pasta única, pois é mais curto e simples de ler", "Agrupar o staging por time de negócio, como marketing e finanças, com um nome só", "Agrupar por ferramenta de carga e nomear sem origem, já que o sistema pouco importa", "Usar stg_[origem]__[entidade]s.sql, com subpasta por sistema de origem quando houver vários"],
         c: [3],
         x: "O guia recomenda nomes com origem e entidade separados por dois sublinhados e subpastas por sistema de origem, porque o formato sem origem quebra à medida que entram novas origens. Agrupar por time de negócio no staging cria sobreposição e definições conflitantes, o que o guia desaconselha. Agrupar por ferramenta de carga também é desaconselhado: o guia considera esse nível amplo demais para ser útil em projetos reais. O formato curto sem origem parece econômico, mas gera retrabalho."
       },
       {
         id: "a22q5", s: 3, t: "t2",
         e: "Seu mart orders junta oito conceitos diferentes em um único arquivo com muitos joins, e ninguém consegue ler a lógica. Qual abordagem o guia oficial sugere para melhorar a legibilidade sem mudar o resultado?",
-        o: [
-          "Criar modelos intermediate que agrupem conceitos em partes menores e deixar o mart consumi-los",
-          "Mover todos os joins para o staging",
-          "Duplicar o mart em versões por departamento",
-          "Converter o mart em incremental para reduzir a lógica"
-        ],
+        o: ["Criar modelos intermediate que agrupem conceitos e deixar o mart consumi-los", "Mover todos os joins para o staging, deixando o mart só com seleções", "Duplicar o mart em versões por departamento, cada uma com menos joins e menos conceitos", "Converter o mart em incremental para reduzir a quantidade de lógica"],
         c: [0],
         x: "O guia diz que, ao reunir mais de 4 ou 5 conceitos em um mart, vale criar modelos intermediários, pois uma cadeia de dois intermediários com três conceitos cada e um mart final é mais legível que um mart com seis joins. Mover joins para o staging contraria a regra da camada. Duplicar por departamento cria o antipadrão de construir o mesmo conceito de formas diferentes. Tornar incremental muda a materialização e a forma de execução, não a organização da lógica, e o guia ainda alerta contra incremental precoce."
       },
       {
         id: "a22q6", s: 3, t: "t2",
         e: "Uma pessoa nova no time pergunta qual camada pode chamar source() e qual deve usar apenas ref(). Considerando o guia de estrutura, como você responde?",
-        o: [
-          "Todas as camadas chamam source() para ler direto da origem",
-          "Só os marts chamam source(); o staging usa ref()",
-          "Apenas o staging usa source(); intermediate e marts leem outros modelos com ref()",
-          "Nenhuma camada usa source(); isso é exclusivo de seeds"
-        ],
+        o: ["Todas as camadas chamam source() para ler direto da origem, sem passar por ref()", "Só os marts chamam source() para ler a origem; o staging usa apenas ref()", "Só o staging usa source(); as demais camadas leem outros modelos com ref()", "Nenhuma camada usa source(); isso é exclusivo de seeds carregados por CSV"],
         c: [2],
         x: "O guia diz que só os modelos de staging usam source, em relação um para um com cada tabela de origem; as camadas seguintes leem modelos já preparados com ref. Se todas as camadas lessem a origem, haveria lógica duplicada e linhagem confusa. Inverter, com marts em source e staging em ref, contradiz o papel do staging como porta de entrada. E source() não é exclusiva de seeds: ela serve a qualquer tabela bruta declarada em YAML."
       }
@@ -739,72 +694,42 @@
       {
         id: "a23q1", s: 3, t: "t3",
         e: "Você está começando um projeto novo: os modelos de staging só renomeiam colunas e convertem tipos. A tabela de origem tem poucos milhares de linhas. Qual materialização a documentação sugere como ponto de partida?",
-        o: [
-          "Incremental com unique_key em todos os modelos",
-          "Ephemeral para todos, pois evita objetos no banco",
-          "View, mudando para outra só diante de problemas de desempenho",
-          "Materialized view em todos, sem checar o banco"
-        ],
+        o: ["Incremental com unique_key em todos os modelos, mesmo os pequenos", "Ephemeral para todos, pois evita objetos no banco de dados", "View, trocando só diante de problemas de desempenho", "Materialized view em todos, sem checar o suporte do banco"],
         c: [2],
         x: "A página de materializações recomenda começar com views, adequadas a modelos sem transformação significativa, como renomear e recastar colunas, e trocar só ao notar problemas de desempenho. Incremental é descrito como uso avançado e não deve ser o ponto de partida. Ephemeral serve a passos leves usados em um ou dois lugares, e usá-lo em tudo dificulta a depuração. Materialized view pode não ser suportada em todo banco, então aplicá-la a tudo sem checar é arriscado."
       },
       {
         id: "a23q2", s: 3, t: "t3",
         e: "Um modelo incremental de eventos foi rodado três vezes sem unique_key. Ao contar as linhas, você vê o mesmo evento repetido várias vezes. O que explica isso, segundo a documentação?",
-        o: [
-          "O adaptador apagou as chaves durante a execução",
-          "O DAG foi construído em ordem errada",
-          "A flag full-refresh foi ativada por padrão",
-          "Sem unique_key, a maioria dos adaptadores insere todas as linhas devolvidas sem checar duplicatas (append)"
-        ],
+        o: ["O adaptador apagou as chaves do modelo durante a execução incremental dos eventos", "O DAG foi construído em ordem errada, e o evento passou por mais de um modelo", "A flag full-refresh foi ativada por padrão, e reconstruiu a tabela a cada run", "Sem unique_key, a maioria dos adaptadores só insere as linhas, sem checar duplicatas"],
         c: [3],
         x: "A página de incrementais diz que, sem unique_key, a maioria dos adaptadores resulta em comportamento append: insere todas as linhas devolvidas no destino sem verificar duplicatas, e linhas que se sobrepõem ao filtro se repetem. Dizer que o adaptador apagou chaves não tem base. Ordem errada do DAG afeta quando o modelo roda, não gera repetição dentro dele. Se o full-refresh estivesse ativo, a tabela seria recriada do zero e as duplicatas não se acumulariam entre runs."
       },
       {
         id: "a23q3", s: 3, t: "t3",
         e: "Você alterou a lógica de um modelo incremental: a coluna de valor agora é calculada de outra forma, e os dados antigos precisam refletir isso. Rodar dbt run normal só processa linhas novas. Qual o procedimento?",
-        o: [
-          "Rodar dbt run --full-refresh no modelo, e com o sinal de mais se os dependentes também precisarem ser refeitos",
-          "Apagar o dbt_project.yml e recriar o projeto",
-          "Trocar a materialização para ephemeral",
-          "Rodar dbt compile para atualizar os dados antigos"
-        ],
+        o: ["Rodar dbt run --full-refresh no modelo, com + se os dependentes também forem refeitos", "Apagar o dbt_project.yml e recriar o projeto inteiro do zero para forçar tudo", "Trocar a materialização para ephemeral para que os dados antigos sejam recalculados no próximo run", "Rodar dbt compile para atualizar os dados antigos com a nova lógica do modelo"],
         c: [0],
         x: "A flag full-refresh faz o dbt descartar a tabela existente e reconstruí-la para todo o histórico com a nova lógica, e o sinal de mais no seletor inclui os modelos dependentes. Apagar o dbt_project.yml destrói a configuração e não reprocessa dados. Mudar para ephemeral remove a tabela como objeto e muda o propósito do modelo. O compile só gera o SQL e não escreve nada no banco, então nenhum dado antigo é atualizado."
       },
       {
         id: "a23q4", s: 3, t: "t3",
         e: "Seu run diário de um mart com 400 milhões de linhas passou de 5 para 50 minutos. Os dados são eventos que só chegam novos, com uma coluna de timestamp confiável. Seguindo o guia oficial, qual o próximo passo razoável?",
-        o: [
-          "Converter o mart para incremental, com filtro por is_incremental() e chave adequada",
-          "Mover a lógica para um modelo ephemeral para o banco não guardar nada",
-          "Voltar o mart para view, para ficar sempre fresco",
-          "Remover os testes para o run terminar mais cedo"
-        ],
+        o: ["Converter para incremental, com filtro is_incremental() e chave adequada", "Mover a lógica para um modelo ephemeral para o banco não guardar nada", "Voltar o mart para view, para ficar sempre fresco para quem consulta o dashboard", "Remover os testes para o run terminar mais cedo e ganhar tempo"],
         c: [0],
         x: "A regra do guia: depois de view e table, quando a tabela demora demais para construir e atrasa os runs, configure incremental. Eventos novos com timestamp confiável são o caso típico citado para incrementais. Ephemeral não persiste o resultado e só empurra o custo para os dependentes. Voltar para view tornaria cada consulta mais lenta com 400 milhões de linhas. Remover testes reduz a segurança dos dados e não ataca a causa do tempo."
       },
       {
         id: "a23q5", s: 3, t: "t3",
         e: "Ao ler a documentação para o adaptador DuckDB, você quer escolher uma estratégia incremental para um modelo com unique_key. Qual afirmação sobre a página do adaptador é a correta?",
-        o: [
-          "A página lista append, delete+insert, merge e microbatch, e informa que merge exige DuckDB 1.4.0 ou superior",
-          "A página lista apenas insert_overwrite para todos os casos",
-          "A página afirma que nenhuma estratégia é suportada no DuckDB",
-          "A página define merge como padrão sem requisitos de versão"
-        ],
+        o: ["Lista append, delete+insert, merge e microbatch; merge exige DuckDB 1.4.0 ou superior", "A página lista apenas insert_overwrite como estratégia válida para todos os casos", "A página afirma que nenhuma estratégia incremental é suportada no DuckDB hoje", "A página define merge como padrão e não cita requisitos de versão do DuckDB"],
         c: [0],
         x: "A página de configurações do DuckDB lista exatamente append, delete+insert, merge e microbatch, com a nota de que merge exige DuckDB 1.4.0 ou superior e microbatch exige dbt 1.9 ou superior. Ela não afirma insert_overwrite para o DuckDB. Dizer que nenhuma estratégia é suportada contradiz a lista. A página também não declara qual é a estratégia padrão, então afirmar que merge é o padrão sem requisitos não tem base: confira na página."
       },
       {
         id: "a23q6", s: 3, t: "t3",
         e: "Um colega propõe usar uma materialized view em todos os modelos do projeto no Snowflake e no DuckDB, porque a documentação diz que combina o desempenho de tabela com o frescor de view. Qual cuidado a documentação pede?",
-        o: [
-          "Nenhum: toda plataforma suporta materialized view do mesmo jeito",
-          "Conferir o suporte e as opções do seu banco: a página diz que nem toda plataforma suporta, e que o dbt-snowflake usa Dynamic Tables no lugar",
-          "Evitar para sempre, porque o dbt não permite esse objeto",
-          "Usar apenas em modelos ephemeral para ganhar velocidade"
-        ],
+        o: ["Nenhum: toda plataforma suporta materialized view do mesmo jeito e com as mesmas opções", "Conferir o suporte no seu banco: nem toda plataforma tem, e o snowflake usa Dynamic Tables", "Evitar para sempre, porque o dbt não permite esse objeto em nenhum adaptador", "Usar apenas em modelos ephemeral para ganhar velocidade no banco de dados"],
         c: [1],
         x: "A página avisa que materialized views podem não ser suportadas por todas as plataformas e que as opções de configuração são menores; ela afirma que o dbt-snowflake não suporta materialized views e usa Dynamic Tables. Dizer que toda plataforma trata igual ignora esse aviso. O dbt permite o objeto quando o banco suporta, então proibir para sempre também erra. E materialized view e ephemeral são materializações distintas: a ephemeral nem cria objeto no banco."
       }
@@ -1011,72 +936,42 @@
       {
         id: "a24q1", s: 3, t: "t4",
         e: "Uma mudança na fonte fez a coluna customer_id de um mart chegar como texto em vez de inteiro. Você quer que o modelo nem seja construído se isso acontecer, antes de o dashboard receber dados errados. Qual recurso do dbt atende melhor?",
-        o: [
-          "Um data test unique na coluna customer_id",
-          "Uma exposure do tipo dashboard declarada no YAML",
-          "Um contrato de modelo com contract enforced e data_type definido",
-          "Um docs block descrevendo a coluna"
-        ],
+        o: ["Um data test unique na coluna customer_id do mart", "Uma exposure do tipo dashboard declarada no YAML do projeto", "Um contrato de modelo com contract enforced e data_type", "Um docs block descrevendo a coluna e o tipo esperado"],
         c: [2],
         x: "O contrato valida nomes e tipos de dados das colunas durante o build; se o SQL devolver um tipo diferente do declarado, o modelo falha. O teste unique verifica duplicatas depois da construção e não olha o tipo. A exposure documenta um consumidor e não impede construção. O docs block só descreve a coluna em texto e não aplica regra nenhuma, então nada seria barrado."
       },
       {
         id: "a24q2", s: 3, t: "t4",
         e: "Você ativou contract enforced em um modelo ephemeral que funciona como passo intermediário, e o dbt reclama. Segundo a documentação, qual a explicação correta?",
-        o: [
-          "Contratos só funcionam em modelos escritos em Jinja puro",
-          "Ephemeral é uma das materializações em que contratos não são suportados, porque não há objeto no banco",
-          "O contrato exige que o modelo tenha no mínimo cem colunas",
-          "Contratos só podem ser usados com a plataforma dbt"
-        ],
+        o: ["Contratos só funcionam em modelos escritos em Jinja puro, sem SQL comum", "Ephemeral é uma materialização sem suporte a contratos, pois não cria objeto", "O contrato exige que o modelo tenha no mínimo cem colunas declaradas", "Contratos só podem ser usados com a plataforma dbt, e não com o dbt OSS no computador"],
         c: [1],
         x: "A página de contratos lista ephemeral entre os casos não suportados (junto de materialized view, modelos Python, materializações customizadas e recursos como sources, seeds e snapshots), e a página de materializações diz explicitamente que ephemeral não suporta contratos. Não há regra de Jinja puro nem de quantidade mínima de colunas. E contratos funcionam em projetos locais; não exigem a plataforma dbt."
       },
       {
         id: "a24q3", s: 3, t: "t4",
         e: "Ao ver dbt docs generate no seu projeto local com dbt v1, o site parece diferente do descrito na página de referência dos comandos de documentação, que se aplica a dbt v2. Qual conduta é a mais correta?",
-        o: [
-          "Concluir que o comando está quebrado e reinstalar o Python",
-          "Tratar como erro de YAML e apagar os arquivos de descrição",
-          "Trocar para dbt docs serve --port 0 para corrigir o visual",
-          "Notar que a página descreve dbt v2, conferir a versão com dbt --version e anotar essa versão junto dos prints"
-        ],
+        o: ["Concluir que o comando está quebrado e reinstalar o Python do ambiente local do projeto", "Tratar como erro de YAML e apagar os arquivos de descrição de todos os modelos", "Trocar para dbt docs serve --port 0 para corrigir o visual do site gerado", "Notar que a página descreve dbt v2 e anotar a versão (dbt --version) junto dos prints"],
         c: [3],
         x: "A página do comando diz que se aplica ao dbt v2.0 e posteriores e compara com o layout da v1; a página de documentação lembra que o dbt Docs v2 só funciona com dbt v2 e que usuários de v1 têm o dbt Docs básico. Então a diferença visual é esperada, e a conduta é conferir a versão e registrá-la. Reinstalar o Python não muda o produto. Apagar descrições não tem relação com o visual. A porta não afeta a aparência do site."
       },
       {
         id: "a24q4", s: 3, t: "t4",
         e: "Você quer que o texto longo que descreve o mart orders seja reaproveitado em mais de um YAML e mantido em um só lugar. Qual a forma documentada de fazer isso?",
-        o: [
-          "Escrever um docs block em arquivo .md e chamá-lo no YAML com doc('nome_do_bloco')",
-          "Copiar o texto em cada YAML e torcer para ficarem iguais",
-          "Colocar o texto em um comentário SQL dentro do modelo",
-          "Criar um modelo ephemeral com o texto como coluna"
-        ],
+        o: ["Criar um docs block em .md e chamá-lo no YAML com doc('nome_do_bloco')", "Copiar o texto em cada YAML e torcer para ficarem sempre iguais", "Colocar o texto em um comentário SQL dentro do modelo, acima do select", "Criar um modelo ephemeral que tenha o texto como uma coluna fixa"],
         c: [0],
         x: "A página de documentação descreve docs blocks como Markdown reutilizável em arquivos separados, entre as tags docs e enddocs, referenciados com a função doc() na chave description do YAML. Copiar o texto à mão cria divergência ao longo do tempo. Comentário SQL não aparece como descrição no site. Um modelo ephemeral com texto como coluna não serve a documentação e ainda polui o DAG."
       },
       {
         id: "a24q5", s: 3, t: "t4",
         e: "Para o portfólio, você declarou uma exposure para um dashboard que consome o mart customers. Qual alternativa descreve corretamente o que ela exige e entrega, segundo a documentação?",
-        o: [
-          "Exige só uma url e entrega alertas por e-mail ao dono",
-          "Exige type e owner (e é esperado um depends_on com ref), e cria uma página no site e um nó no grafo, além de permitir selecionar os recursos que a alimentam",
-          "Exige um contrato em todos os modelos e entrega testes automáticos",
-          "Exige uma conta na plataforma e entrega métricas de uso em tempo real"
-        ],
+        o: ["Exige só uma url e entrega alertas por e-mail ao dono, quando o dashboard cai", "Exige type e owner (e depends_on com ref), e cria uma página no site e um nó no grafo", "Exige um contrato em todos os modelos e entrega testes automáticos para o dashboard", "Exige uma conta na plataforma e entrega métricas de uso em tempo real do dashboard"],
         c: [1],
         x: "A página lista como obrigatórios name, type e owner, com depends_on esperado, e diz que a exposure popula uma página própria na documentação e permite rodar, testar e listar os recursos que a alimentam, com seletores como +exposure:nome. Dizer que exige só url e envia alertas não corresponde: a url é opcional. Contratos em todos os modelos não são requisito de exposures. E exposures manuais são YAML no projeto, sem exigir conta nem fornecer métricas de uso."
       },
       {
         id: "a24q6", s: 3, t: "t4",
         e: "Um colega diz que o contrato torna os data tests desnecessários em qualquer projeto, já que declarar not_null no contrato resolve tudo. Como corrigir essa ideia usando a documentação?",
-        o: [
-          "Ele está certo: toda constraint é imposta por todos os bancos",
-          "Contratos validam forma e dependem da plataforma para constraints; testes validam conteúdo, e só alguns podem ser trocados por constraints se a plataforma as impuser, o modelo for table ou incremental e o contrato estiver completo",
-          "Testes só funcionam em modelos com contrato desativado",
-          "Contratos validam o conteúdo das linhas, por isso substituem qualquer teste singular"
-        ],
+        o: ["Ele está certo: toda constraint é imposta por todos os bancos, então o contrato já basta", "Contratos validam forma; testes validam conteúdo, e só alguns podem virar constraints se a plataforma as impuser", "Testes só funcionam em modelos com contrato desativado, pois o contrato bloqueia a execução deles", "Contratos validam o conteúdo das linhas, por isso substituem qualquer teste singular, inclusive os de regra de negócio"],
         c: [1],
         x: "A página explica que o contrato define a forma e o teste valida o conteúdo; a substituição só é possível sob condições: plataforma que impõe a constraint, modelo table ou incremental e contrato completo. Dizer que todo banco impõe toda constraint ignora as tabelas de suporte por plataforma. Testes não dependem de o contrato estar desativado. E contratos não validam o conteúdo das linhas, então não substituem regras de negócio de um teste singular."
       }

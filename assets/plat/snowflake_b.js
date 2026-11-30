@@ -157,42 +157,42 @@
       {
         id: "a17q1", s: 2, t: "s7",
         e: "Uma tabela de pedidos com poucos GB tem consultas lentas. Um colega propõe definir uma clustering key com seis colunas para acelerar tudo. Qual é a avaliação mais alinhada à documentação?",
-        o: ["Definir a chave nas seis colunas, pois mais colunas sempre melhoram o pruning", "Primeiro analisar o Query Profile; clustering é pensado para tabelas muito grandes com filtros repetidos e tem custo de créditos e armazenamento", "Clustering é gratuito e automático em qualquer tabela, então não há o que avaliar", "Trocar a tabela por tabela temporária para ganhar pruning"],
+        o: ["Definir a chave nas seis colunas, pois mais colunas sempre melhoram o pruning","Primeiro analisar o Query Profile; clustering tem custo e é para tabelas grandes","Clustering é gratuito e automático em qualquer tabela, então não há o que avaliar","Trocar a tabela por uma tabela temporária para ganhar pruning nas consultas"],
         c: [1],
         x: "A doc diz que clustering keys fazem sentido para tabelas muito grandes (tipicamente vários terabytes) com consultas seletivas ou ordenadas pelas mesmas colunas, e recomenda testar consultas representativas antes. Também recomenda no máximo 3 ou 4 colunas, então seis colunas contraria a orientação. Dizer que é gratuito erra porque reclustering consome créditos e aumenta armazenamento. Tabela temporária não está ligada ao pruning. Mais colunas não melhora sempre: a ordem e a cardinalidade importam."
       },
       {
         id: "a17q2", s: 2, t: "s7",
         e: "Você roda a mesma consulta duas vezes na mesma sessão e a segunda retorna quase instantaneamente. No Query Profile da segunda, quase nada foi processado. Qual é a explicação mais provável?",
-        o: ["O warehouse foi redimensionado automaticamente para Large", "O resultado persistido foi reutilizado, já que USE_CACHED_RESULT é TRUE por padrão e a consulta era idêntica", "As micro-partições foram reorganizadas pelo clustering na hora", "A consulta foi enviada para o Fail-safe"],
+        o: ["O warehouse foi redimensionado automaticamente para Large durante a consulta","O resultado persistido foi reutilizado: a consulta era idêntica e USE_CACHED_RESULT é TRUE","As micro-partições foram reorganizadas pelo clustering na hora da consulta","A consulta foi enviada ao Fail-safe e executada a partir de lá, sem usar o warehouse nem o cache"],
         c: [1],
         x: "Com USE_CACHED_RESULT habilitado (padrão) e consulta idêntica, sem mudança nos dados e com privilégios válidos, o Snowflake pode devolver o resultado persistido sem reexecutar. Redimensionamento automático não existe nesse cenário e não explica ausência de processamento. Reclustering não acontece em segundos por causa de uma repetição. Fail-safe é recuperação feita só pela Snowflake, não um mecanismo de desempenho de consulta."
       },
       {
         id: "a17q3", s: 2, t: "s7",
         e: "Um warehouse de BI atende dezenas de analistas ao mesmo tempo e as consultas ficam em fila nos horários de pico, embora cada consulta seja leve. O que a documentação indica como caminho mais adequado?",
-        o: ["Multi-cluster warehouse (escalar para fora), na edição Enterprise", "Apenas aumentar o tamanho para 6X-Large", "Desligar o auto-suspend para sempre", "Criar clustering key em todas as tabelas"],
+        o: ["Multi-cluster warehouse (escalar para fora), na edição Enterprise","Apenas aumentar o tamanho para 6X-Large, sem mudar a quantidade de clusters","Desligar o auto-suspend para sempre e manter o warehouse ligado","Criar clustering key em todas as tabelas usadas pelas consultas"],
         c: [0],
         x: "Multi-cluster foi desenhado para fila e desempenho com muitos usuários simultâneos e exige Enterprise. A doc diz que redimensionar não foi pensado para resolver concorrência, então o tamanho máximo erra e gasta muito mais crédito por hora. Desligar auto-suspend não reduz fila e mantém custo. Clustering key ajuda pruning em tabelas grandes, não a concorrência de consultas leves."
       },
       {
         id: "a17q4", s: 2, t: "s7",
         e: "No Query Profile, a consulta mostra Partitions scanned quase igual a Partitions total, e um operador Filter descarta a maior parte das linhas depois do TableScan. O que isso sugere?",
-        o: ["O pruning está funcionando muito bem", "O pruning foi ineficiente: a ordem de armazenamento pode não combinar com o filtro", "A consulta usou o cache de resultado", "O warehouse está em Fail-safe"],
+        o: ["O pruning está funcionando muito bem e a consulta já está totalmente otimizada","O pruning foi ineficiente; a ordem dos dados pode não combinar com o filtro","A consulta usou o cache de resultado persistido da execução anterior","O warehouse está em Fail-safe e por isso lê todas as partições"],
         c: [1],
         x: "Ler quase todas as partições e filtrar depois indica que os metadados não permitiram pular partições, ou seja, pruning ineficiente, conforme a página do Query Profile. Pruning bom mostraria partições lidas como fração pequena do total. Se tivesse usado cache de resultado, quase nada seria processado. Fail-safe não é estado de warehouse."
       },
       {
         id: "a17q5", s: 2, t: "s7",
         e: "Sua consulta de transformação grande mostra Bytes spilled to remote storage altos e demora muito. Qual ação é coerente com a documentação do Query Profile? (Escolha duas)",
-        o: ["Testar um warehouse maior, aceitando custo maior por hora e medindo o resultado", "Processar os dados em lotes menores", "Criar um monitor de recursos, que elimina o spilling", "Trocar USE_CACHED_RESULT para FALSE, o que libera memória"],
+        o: ["Testar um warehouse maior, aceitando o custo por hora e medindo o resultado","Processar os dados em lotes menores, para caber na memória disponível","Criar um monitor de recursos, que passa a eliminar o spilling das consultas","Trocar USE_CACHED_RESULT para FALSE, o que libera memória no warehouse"],
         c: [0, 1],
         x: "A página do Query Profile sugere, para consultas grandes demais para a memória, considerar um warehouse maior ou processar em lotes menores, pois o spilling para armazenamento remoto é o que mais prejudica o desempenho. Resource monitor controla créditos, não memória. USE_CACHED_RESULT controla reuso de resultado e não altera a memória disponível durante a execução."
       },
       {
         id: "a17q6", s: 2, t: "s7",
         e: "Você configurou AUTO_SUSPEND de 5 segundos em um warehouse que recebe consultas a cada 2 minutos e percebe que cada consulta parece começar do zero. Qual a leitura correta com base na documentação?",
-        o: ["O cache do warehouse é perdido a cada suspensão e cada retomada cobra o mínimo de 60 segundos, então o valor deve acompanhar o intervalo entre consultas", "Auto-suspend curto nunca afeta o desempenho", "O cache de resultado é apagado a cada suspensão, sem exceção", "O pruning deixa de existir quando o warehouse suspende"],
+        o: ["O cache se perde ao suspender e cada retomada cobra 60 s; ajuste ao intervalo entre consultas","Auto-suspend curto nunca afeta o desempenho nem o custo das consultas seguintes","O cache de resultado é apagado a cada suspensão do warehouse, sem exceção alguma","O pruning deixa de existir quando o warehouse suspende e depois é religado"],
         c: [0],
         x: "A doc diz que o cache do warehouse some ao suspender e que cada início cobra no mínimo 60 segundos, recomendando ajustar o auto-suspend ao intervalo das consultas. Afirmar que nunca afeta o desempenho contraria isso. O cache de resultado é persistido e segue regras próprias de 24 horas, não é apagado pela suspensão do warehouse. Pruning usa metadados da tabela e independe do estado do warehouse."
       }
@@ -391,28 +391,28 @@
       {
         id: "a18q1", s: 2, t: "s8",
         e: "Você quer ser avisada ao consumir 75 por cento da cota mensal de um warehouse e que ele seja suspenso, deixando terminar as consultas em andamento, ao chegar a 100 por cento. Qual configuração atende?",
-        o: ["Gatilho ON 75 PERCENT DO NOTIFY e ON 100 PERCENT DO SUSPEND", "Gatilho ON 75 PERCENT DO SUSPEND_IMMEDIATE apenas", "Dois gatilhos NOTIFY em 100 por cento", "Budget com ação SUSPEND automática"],
+        o: ["Gatilho ON 75 PERCENT DO NOTIFY e ON 100 PERCENT DO SUSPEND","Gatilho ON 75 PERCENT DO SUSPEND_IMMEDIATE apenas, sem nenhum aviso","Dois gatilhos NOTIFY em 100 por cento, um para cada responsável","Budget com ação SUSPEND automática no lugar do resource monitor"],
         c: [0],
         x: "NOTIFY só envia aviso e SUSPEND suspende depois que as instruções em execução terminam, que é exatamente o pedido. SUSPEND_IMMEDIATE cancela consultas em curso e dispararia cedo demais em 75 por cento. Dois NOTIFY em 100 por cento não suspendem nada. Budget sozinho só alerta, não suspende, a menos que você configure ações personalizadas, então não atende o pedido."
       },
       {
         id: "a18q2", s: 2, t: "s8",
         e: "Um pico de custo aconteceu há 20 minutos e você consulta WAREHOUSE_METERING_HISTORY em ACCOUNT_USAGE, mas não vê esse período. O que explica isso e o que fazer?",
-        o: ["A view está quebrada; recriar o warehouse", "A view tem latência de até 3 horas; aguardar ou usar uma fonte mais imediata como o INFORMATION_SCHEMA para consultas recentes", "A view só guarda 7 dias e apagou o dado", "O resource monitor apagou o histórico"],
+        o: ["A view está quebrada; recriar o warehouse para ela voltar a funcionar com os dados novos","A view tem latência de até 3 horas; aguardar ou usar o INFORMATION_SCHEMA","A view só guarda 7 dias de dados e já apagou o que você procura","O resource monitor apagou o histórico para economizar créditos"],
         c: [1],
         x: "ACCOUNT_USAGE não é em tempo real: WAREHOUSE_METERING_HISTORY pode atrasar até 3 horas. Para atividade recente de consultas, a função INFORMATION_SCHEMA.QUERY_HISTORY não tem a mesma espera documentada (janela de 7 dias). A view guarda 365 dias, não 7, então o dado não foi apagado. Recriar o warehouse não ajuda e resource monitor não apaga histórico de uso."
       },
       {
         id: "a18q3", s: 2, t: "s8",
         e: "Sua equipe usa Snowpipe e clustering automático e quer limitar gasto com eles, além dos warehouses. Qual afirmação é correta segundo a documentação?",
-        o: ["Um resource monitor de conta já controla todo o consumo serverless", "Resource monitors não rastreiam serverless nem serviços de IA; budgets cobrem esses serviços com alerta mensal", "Serverless não consome créditos", "Só é possível controlar serverless desligando a conta"],
+        o: ["Um resource monitor de conta já controla todo o consumo serverless e de IA, sem precisar de mais nada","Resource monitors não rastreiam serverless nem IA; budgets cobrem esses serviços","Serverless não consome créditos, então não precisa de controle","Só é possível controlar serverless desligando a conta inteira"],
         c: [1],
         x: "A página de resource monitors afirma que eles cobrem apenas warehouses e que serverless e serviços de IA devem ser acompanhados por budgets. Budgets cobrem Snowpipe, clustering automático e outros. Dizer que o monitor de conta cobre serverless contraria a doc. Serverless consome créditos, então a alternativa que nega isso erra, e desligar a conta não é a abordagem documentada."
       },
       {
         id: "a18q4", s: 2, t: "s8",
         e: "Um warehouse recebe uma consulta a cada 3 minutos e foi configurado com AUTO_SUSPEND de 30 segundos. O time reclama que está lento e o custo não caiu. Qual a análise mais coerente?",
-        o: ["Auto-suspend menor que o intervalo entre consultas causa suspender e retomar, com mínimo de 60 segundos por início e perda de cache", "AUTO_RESUME deve estar FALSE", "O mínimo de 60 segundos só vale para o primeiro início do mês", "Aumentar o tamanho para 6X-Large reduz o custo"],
+        o: ["Auto-suspend menor que o intervalo entre consultas gera retomadas de 60 s e perda de cache","AUTO_RESUME deve estar FALSE para o warehouse não religar sozinho a cada consulta","O mínimo de 60 segundos só vale para o primeiro início de cada mês de uso","Aumentar o tamanho para 6X-Large reduz o custo total das consultas por hora"],
         c: [0],
         x: "A doc de considerações explica que valor menor que o intervalo das consultas gera ciclos de suspender e retomar, cada início cobrando o mínimo de 60 segundos, além de perder o cache do warehouse. O mínimo vale a cada início, não só o primeiro do mês. AUTO_RESUME em FALSE exigiria retomada manual e não explica o custo. Tamanho maior aumenta o consumo por hora, não reduz custo."
       },
@@ -616,7 +616,7 @@
       {
         id: "a19q1", s: 2, t: "s9",
         e: "Alguém executou um UPDATE errado numa tabela há duas horas. A retenção do Time Travel está no padrão. Qual abordagem é adequada para ver e recuperar os dados anteriores?",
-        o: ["Abrir um caso com o suporte para recuperar via Fail-safe", "Usar AT ou BEFORE (por exemplo, BEFORE com o ID da consulta) e criar uma tabela por clone nesse ponto", "Aumentar o tamanho do warehouse para reverter o UPDATE", "Recriar a tabela do zero, pois o histórico não é acessível"],
+        o: ["Abrir um caso com o suporte para recuperar via Fail-safe os dados antigos","Usar BEFORE com o ID da consulta (ou AT) e clonar a tabela nesse ponto","Aumentar o tamanho do warehouse para reverter o UPDATE automaticamente","Recriar a tabela do zero, pois o histórico não é acessível ao usuário"],
         c: [1],
         x: "Dentro da retenção (padrão de 1 dia), Time Travel permite consultar e clonar a tabela como era antes da instrução usando BEFORE com STATEMENT ou AT com OFFSET ou TIMESTAMP. Fail-safe só entra depois do fim do Time Travel e é para uso da Snowflake, via suporte, então não é o primeiro passo. Warehouse maior não reverte dados. O histórico é acessível dentro da retenção, logo recriar do zero é desnecessário."
       },
@@ -630,28 +630,28 @@
       {
         id: "a19q3", s: 2, t: "s9",
         e: "Um colega afirma que, como existe Fail-safe de 7 dias, não precisa se preocupar com backup depois que a retenção do Time Travel acabar. Qual a resposta correta?",
-        o: ["Correto: o Fail-safe permite que ele mesmo restaure os dados com um comando", "Incorreto: Fail-safe é de uso exclusivo da Snowflake e exige pedido ao suporte, não sendo meio de acesso a dados históricos", "Correto: o Fail-safe dura 90 dias configuráveis", "Incorreto: Fail-safe é o mesmo que Time Travel com outro nome"],
+        o: ["Correto: o Fail-safe permite que ele mesmo restaure os dados com um comando próprio","Incorreto: Fail-safe é de uso exclusivo da Snowflake e exige pedido ao suporte","Correto: o Fail-safe dura 90 dias configuráveis pelo próprio usuário","Incorreto: Fail-safe é o mesmo que Time Travel, só com outro nome"],
         c: [1],
         x: "A doc afirma que Fail-safe é para uso apenas da Snowflake em falhas operacionais extremas e que não é meio de acessar dados históricos após o Time Travel; é preciso abrir caso de suporte. Não existe comando de usuário para isso. A duração é de 7 dias não configuráveis, não 90 configuráveis. E não é o mesmo que Time Travel, pois este é acessível ao usuário dentro da retenção."
       },
       {
         id: "a19q4", s: 2, t: "s9",
         e: "Você clona um schema com 200 tabelas para testes e logo em seguida consulta o armazenamento. O que se espera segundo a documentação sobre o espaço usado pelo clone?",
-        o: ["Dobra imediatamente, pois os dados são copiados fisicamente", "Inicialmente nenhum armazenamento adicional, pois compartilha micro-partições; cresce quando há mudanças", "O clone nunca usa armazenamento adicional, mesmo com mudanças", "O clone só funciona se a tabela de origem estiver suspensa"],
+        o: ["Dobra imediatamente, pois os dados são copiados fisicamente para o clone","Sem armazenamento extra no início, pois compartilha micro-partições; cresce com mudanças","O clone nunca usa armazenamento adicional, mesmo quando há mudanças depois","O clone só funciona se a tabela de origem estiver suspensa ou sem uso"],
         c: [1],
         x: "Um clone compartilha todas as micro-partições existentes da origem no momento da clonagem, então começa sem armazenamento extra; cada mudança cria partições novas pertencentes só ao clone, e aí o espaço cresce. Por isso a primeira alternativa está errada, e dizer que nunca usa espaço também erra. Tabelas não precisam estar suspensas; clonar não exige isso, embora DDL durante a clonagem possa causar conflitos de nome."
       },
       {
         id: "a19q5", s: 2, t: "s9",
         e: "Sua conta provedora compartilha um banco com a conta de um parceiro. Quais afirmações sobre Secure Data Sharing estão corretas segundo a documentação? (Escolha duas)",
-        o: ["Nenhum dado é copiado entre as contas; o consumidor paga a computação das consultas", "Os objetos compartilhados são somente leitura para o consumidor", "O consumidor pode executar UPDATE nas tabelas compartilhadas", "Direct share funciona entre quaisquer regiões sem requisitos adicionais"],
+        o: ["Nenhum dado é copiado entre contas; o consumidor paga a computação das consultas","Os objetos compartilhados são somente leitura para o consumidor da conta","O consumidor pode executar UPDATE nas tabelas compartilhadas se tiver privilégio","Direct share funciona entre quaisquer regiões sem requisitos adicionais de configuração"],
         c: [0, 1],
         x: "A doc afirma que nenhum dado é copiado ou transferido e que o consumidor paga só computação; também diz que todos os objetos compartilhados são somente leitura. UPDATE pelo consumidor contraria isso. Direct shares funcionam apenas na mesma região; entre regiões ou nuvens é preciso listing com cross-cloud auto-fulfillment, então a última alternativa erra."
       },
       {
         id: "a19q6", s: 2, t: "s9",
         e: "Uma tabela permanente em conta Standard foi configurada para retenção de 30 dias, mas o comando falha. Qual é a explicação coerente com a documentação sobre edições?",
-        o: ["Na edição Standard a retenção só pode ser 0 ou 1 dia; 30 dias exige Enterprise ou superior (até 90)", "O valor mínimo permitido é 90 dias", "Tabelas permanentes não têm Time Travel", "O parâmetro correto é FAILSAFE_DAYS"],
+        o: ["Na Standard a retenção vai só até 1 dia; 30 dias exige Enterprise ou superior","O valor mínimo permitido para a retenção é de 90 dias em qualquer edição","Tabelas permanentes não têm Time Travel, que só existe em tabelas temporárias","O parâmetro correto é FAILSAFE_DAYS, definido por tabela no CREATE TABLE"],
         c: [0],
         x: "Segundo a página de Time Travel, na Standard a retenção pode ser 0 ou o padrão de 1 dia; tabelas permanentes podem ir de 0 a 90 dias na Enterprise ou superior. Não existe mínimo de 90. Tabelas permanentes têm Time Travel. O parâmetro usado é DATA_RETENTION_TIME_IN_DAYS, e o Fail-safe não é configurável. Confira a página oficial para regras atuais."
       }
@@ -850,35 +850,35 @@
       {
         id: "a20q2", s: 2, t: "s10",
         e: "Na entrevista pedem um número do seu projeto de portfólio. Qual resposta é mais alinhada ao uso de números verdadeiros?",
-        o: ["Dizer que processa milhões de linhas por dia em produção, mesmo sendo laboratório", "Citar os créditos do relatório de WAREHOUSE_METERING_HISTORY da conta de teste, com a data e o print no repositório", "Inventar um percentual de melhora para soar convincente", "Evitar qualquer número"],
+        o: ["Dizer que processa milhões de linhas por dia em produção, mesmo sendo laboratório","Citar os créditos de WAREHOUSE_METERING_HISTORY, com data e print no repositório","Inventar um percentual de melhora para soar mais convincente na entrevista","Evitar qualquer número e falar só de forma geral sobre o projeto"],
         c: [1],
         x: "O número deve vir do que você mediu e pode mostrar, como o relatório de uso do próprio projeto, deixando claro que é conta de teste com dados de amostra. Afirmar produção sem ser verdade e inventar percentuais quebra a integridade e costuma ser descoberto com perguntas de acompanhamento. Evitar todo número desperdiça a evidência que o projeto gera, e o relatório de custo foi feito justamente para isso."
       },
       {
         id: "a20q3", s: 2, t: "s10",
         e: "Uma colega quer se preparar para o SnowPro Core e pergunta o que a página oficial do exame confirma sobre custo e preparo. Qual alternativa descreve corretamente o que foi lido?",
-        o: ["175 dólares americanos por tentativa e recomendação de 6 ou mais meses de experiência prática, sem exame prerrequisito", "Exame gratuito para todos e validade de 10 anos", "Cobrança mensal recorrente de assinatura", "Exige obrigatoriamente um curso instrutor-led pago"],
+        o: ["175 dólares por tentativa, 6 ou mais meses de experiência recomendados, sem prerrequisito","Exame gratuito para todos os candidatos, com validade de 10 anos após a aprovação","Cobrança mensal recorrente de assinatura enquanto o candidato estudar","Exige obrigatoriamente um curso instrutor-led pago antes de agendar o exame"],
         c: [0],
         x: "A página do Core mostra o custo de 175 dólares americanos por tentativa, recomenda 6 meses ou mais de experiência prática e não lista exame prerrequisito. Não mostra validade, então afirmar dez anos é inventar. Não fala de assinatura mensal. Também não exige curso pago obrigatório. Para questões, duração e domínios, é preciso abrir o guia de estudo oficial; preços mudam, então confira de novo."
       },
       {
         id: "a20q4", s: 2, t: "s10",
         e: "Você quer incluir Cortex AI Functions no projeto para classificar textos, mas está na conta de teste e quer evitar gastos inesperados. Qual postura é mais coerente com a documentação lida?",
-        o: ["Usar à vontade, pois funções de IA são sempre gratuitas na conta de teste", "Ler as páginas de custo e disponibilidade antes, lembrando que há regiões selecionadas, itens em preview e que o trial pede cartão para recursos de IA", "Habilitar em todas as funções e conferir o custo depois", "Substituir o resource monitor por essas funções"],
+        o: ["Usar à vontade, pois funções de IA são sempre gratuitas na conta de teste de qualquer região","Ler antes as páginas de custo e disponibilidade: há regiões limitadas e preview","Habilitar em todas as funções e só conferir o custo depois de usar tudo","Substituir o resource monitor por essas funções para controlar o gasto"],
         c: [1],
         x: "A página de AISQL informa regiões selecionadas, funções em preview e custos em páginas separadas; a página do trial diz que cartão é exigido para habilitar recursos de IA. Assumir gratuidade ou habilitar tudo e conferir depois contraria o objetivo de custo mínimo. Resource monitors nem cobrem serviços de IA, e as funções de IA não os substituem; a doc de monitores aponta budgets para isso."
       },
       {
         id: "a20q5", s: 2, t: "s10",
         e: "Sobre Snowpark, quais afirmações estão de acordo com a documentação? (Escolha duas)",
-        o: ["Há bibliotecas para Java, Python e Scala", "Construir um DataFrame já busca todos os dados para o cliente", "As transformações são empurradas para o Snowflake, sem precisar de um cluster separado", "Snowpark só funciona com dados fora do Snowflake"],
+        o: ["Há bibliotecas Snowpark para Java, Python e Scala","Construir um DataFrame já busca todos os dados para o cliente","As transformações são empurradas para o Snowflake, sem cluster separado","Snowpark só funciona com dados que estão fora do Snowflake"],
         c: [0, 2],
         x: "A página do Snowpark afirma que há bibliotecas para Java, Python e Scala e que a transformação pesada é empurrada para o Snowflake, sem cluster separado. A execução é preguiçosa: criar o DataFrame não recupera dados, e uma ação como collect envia o SQL. Por isso a alternativa sobre buscar tudo no cliente erra, e a ideia de funcionar só fora do Snowflake contraria o propósito do recurso."
       },
       {
         id: "a20q6", s: 2, t: "s10",
         e: "Você montou o repositório final e quer verificar se algum segredo foi parar no histórico do git antes de divulgar. Qual conjunto de ações é mais adequado?",
-        o: ["Olhar só o último commit; o histórico não importa", "Buscar no histórico completo por padrões de senha e chave, conferir o .gitignore e, se achar algo, rotacionar o segredo antes de reescrever histórico", "Apenas apagar a pasta local", "Confiar que o GitHub remove segredos sozinho"],
+        o: ["Olhar só o último commit, porque o histórico antigo não importa","Buscar no histórico completo por senhas e chaves e rotacionar o segredo se achar","Apenas apagar a pasta local do computador, que já remove o problema do repositório remoto","Confiar que o GitHub remove segredos sozinho de qualquer repositório"],
         c: [1],
         x: "Segredos podem estar em commits antigos mesmo que o arquivo atual esteja limpo, então a busca precisa cobrir todo o histórico, e .gitignore evita novos acidentes. A doc do GitHub diz que o primeiro passo diante de um segredo exposto é rotacionar; reescrever histórico é complementar. Olhar só o último commit deixa passar o antigo, apagar a pasta local não altera o remoto e não se deve contar que a plataforma limpe isso automaticamente."
       }

@@ -159,28 +159,28 @@ C.dias[8] = {
     {
       id: 'd8q2', s: 2, t: '2.2',
       e: 'A payment application processes Pub/Sub messages with a pull subscriber on GKE. Duplicated processing causes double charges, and the charge API is not idempotent. The subscribers run in one region. What should you do FIRST at the Pub/Sub layer?',
-      o: ['Switch the subscription to push delivery so Pub/Sub controls retries.', 'Enable exactly-once delivery on the pull subscription and use acknowledgment with response.', 'Increase the topic message retention to 31 days.', 'Create an ordering key per payment and disable acknowledgments.'],
+      o: ["Switch the subscription to push delivery so that Pub/Sub controls the retries.", "Enable exactly-once delivery on the pull subscription and acknowledge with response.", "Increase the topic message retention to 31 days so that messages can be replayed.", "Create an ordering key per payment and disable acknowledgments to avoid redelivery."],
       c: [1],
       x: 'Exactly-once delivery em assinatura pull, dentro de uma região, impede reentrega após ack bem-sucedido, e o ack com resposta confirma se o ack valeu. Push não suporta exactly-once e ainda tem retries automáticos que geram duplicatas. Aumentar a retenção do tópico não tem relação com duplicatas, só permite replay. Ordering key garante ordem, não unicidade, e desabilitar acks causaria reentrega contínua. Ainda assim, como a API não é idempotente, vale enviar uma chave de idempotência ao chamar o serviço de cobrança.'
     },
     {
       id: 'd8q3', s: 2, t: '2.2',
       e: 'A subscriber occasionally receives a malformed message that throws an exception, is nacked, and is redelivered endlessly, blocking the throughput of the consumer. Developers want to examine such messages later without stopping the flow. Which configuration meets this requirement?',
-      o: ['Reduce the acknowledgment deadline to 10 seconds.', 'Enable message ordering on the subscription.', 'Configure a dead-letter topic with a maximum number of delivery attempts, and grant the Pub/Sub service account the required roles.', 'Enable exactly-once delivery so the message is delivered only once.'],
+      o: ["Reduce the acknowledgment deadline to 10 seconds so failures are detected sooner.", "Enable message ordering on the subscription to process messages in sequence.", "Configure a dead-letter topic with a maximum number of delivery attempts.", "Enable exactly-once delivery so the message is delivered only once to the consumer."],
       c: [2],
       x: 'O dead-letter topic com limite de tentativas encaminha a mensagem veneno para outro tópico após N falhas, liberando o fluxo e permitindo inspeção; é preciso dar publisher no dead-letter e subscriber na assinatura de origem à conta de serviço do Pub/Sub. Reduzir o ack deadline só acelera as reentregas. Ordenação piora o problema, pois mensagens da mesma chave ficam presas atrás da que falha. Exactly-once não impede que uma mensagem com nack seja reentregue, só evita reentrega depois de um ack.'
     },
     {
       id: 'd8q4', s: 2, t: '2.2',
       e: 'A bug in a streaming consumer wrote incorrect values for the past 5 hours. All messages were acknowledged. The subscription was created with default settings. Which statement is correct about replaying the data?',
-      o: ['Seek to a timestamp cannot redeliver acknowledged messages under any configuration.', 'You can seek back only if acknowledged messages are retained, for example with retain acknowledged messages enabled on the subscription, or topic retention.', 'You must recreate the topic and republish from the source.', 'Dead-letter topics automatically store all acknowledged messages for replay.'],
+      o: ["Seek to a timestamp cannot redeliver acknowledged messages under any subscription configuration.", "Seek back works only if acknowledged messages are retained, via subscription or topic retention.", "You must recreate the topic and republish the messages from the original source.", "Dead-letter topics automatically store all acknowledged messages for replay."],
       c: [1],
       x: 'Seek para timestamp reentrega mensagens já confirmadas, mas somente se elas ainda estiverem retidas: com a opção de reter mensagens confirmadas na assinatura (ou retenção no tópico). Na configuração padrão isso não está ativo, então é preciso planejar antes do incidente. A afirmação de que seek não reentrega mensagens confirmadas é falsa, pois seek é justamente o mecanismo de replay. Recriar o tópico não recupera nada. Dead-letter guarda apenas mensagens que excederam tentativas de entrega, não as confirmadas.'
     },
     {
       id: 'd8q5', s: 2, t: '2.2',
       e: 'A bank must process events for each account in the order they were published, while still scaling across millions of accounts. Which two actions should you take? Choose two.',
-      o: ['Publish messages with the account ID as the ordering key.', 'Enable message ordering on the subscription.', 'Create one topic per account.', 'Use a push subscription with a single worker to avoid parallelism.', 'Disable the acknowledgment deadline.'],
+      o: ["Publish messages with the account ID as the ordering key.", "Enable message ordering on the subscription.", "Create one separate topic for each account.", "Use a push subscription with a single worker to avoid parallelism.", "Disable the acknowledgment deadline on the subscription."],
       c: [0, 1],
       x: 'A ordem por entidade exige chave de ordenação (o id da conta) na publicação e a ordenação habilitada na assinatura; isso mantém ordem por chave e paralelismo entre chaves diferentes. Um tópico por conta não escala para milhões e gera enorme custo de gestão. Um único worker em push elimina escala e nem sozinho garante ordem sem as chaves. Desabilitar o ack deadline não existe como forma de ordenar e levaria a reentregas sem controle.'
     },
@@ -194,14 +194,14 @@ C.dias[8] = {
     {
       id: 'd8q7', s: 2, t: '2.1',
       e: 'A web application must call an external partner API that allows only 20 requests per second. Each call must be retried independently on failure and some calls must run 30 minutes in the future. Which service fits BEST?',
-      o: ['Cloud Tasks with a queue configured with a rate limit and retry settings.', 'Pub/Sub pull subscription with ordering keys.', 'Cloud Storage subscription writing to a bucket.', 'Dataflow streaming job with a fixed window.'],
+      o: ["Cloud Tasks with a queue that sets rate limits and retries.", "Pub/Sub pull subscription with ordering keys per partner call.", "Cloud Storage subscription writing the messages to a bucket.", "Dataflow streaming job with a fixed window per request."],
       c: [0],
       x: 'Cloud Tasks é feito para despachar tarefas individuais a um alvo HTTP com limite de taxa, retry por tarefa e agendamento no futuro (schedule time). Pub/Sub não tem agendamento por mensagem nem limite de taxa de despacho para um alvo, apenas flow control no cliente. Cloud Storage subscription apenas arquiva mensagens em arquivos. Dataflow com janela fixa é para processamento analítico de fluxo, não para chamadas controladas de API por tarefa.'
     },
     {
       id: 'd8q8', s: 2, t: '2.2',
       e: 'A subscriber needs 90 seconds to process each message. Monitoring shows many duplicate deliveries and a growing backlog although the subscribers are healthy. Which change addresses the root cause?',
-      o: ['Add a dead-letter topic with 100 delivery attempts.', 'Switch to a Cloud Storage subscription.', 'Increase the acknowledgment deadline (or rely on automatic lease extension) to exceed the processing time.', 'Reduce the topic message retention.'],
+      o: ["Add a dead-letter topic with 100 delivery attempts for the slow messages.", "Switch to a Cloud Storage subscription to decouple the processing.", "Increase the acknowledgment deadline to exceed the processing time.", "Reduce the topic message retention so the backlog is cleared sooner."],
       c: [2],
       x: 'Com ack deadline padrão de 10 segundos e processamento de 90, as mensagens expiram antes do ack e são reentregues: duplicatas e backlog. Aumentar o prazo (até 600 segundos) ou usar a extensão automática da biblioteca resolve a causa. Dead-letter só tiraria as mensagens do fluxo depois das tentativas, perdendo processamento. Cloud Storage subscription muda o destino, não o prazo. Reduzir retenção do tópico não afeta o prazo de ack.'
     },
@@ -215,7 +215,7 @@ C.dias[8] = {
     {
       id: 'd8q10', s: 2, t: '2.2',
       e: 'Which two statements about Pub/Sub delivery guarantees are correct? Choose two.',
-      o: ['Exactly-once delivery is supported on pull subscriptions within a cloud region.', 'Push subscriptions support exactly-once delivery.', 'By default, Pub/Sub provides at-least-once delivery, so consumers should be idempotent.', 'BigQuery subscriptions guarantee exactly-once delivery to the table.', 'Message ordering guarantees global order across all keys.'],
+      o: ["Exactly-once delivery is supported on pull subscriptions in a region.", "Push subscriptions support exactly-once delivery in the same way as pull.", "By default Pub/Sub delivers at-least-once, so consumers should be idempotent.", "BigQuery subscriptions guarantee exactly-once delivery to the table.", "Message ordering guarantees global order across all keys of the topic."],
       c: [0, 2],
       x: 'Corretas: exactly-once existe para assinaturas pull dentro de uma região, e o padrão é at-least-once, exigindo consumidores idempotentes. Push não suporta exactly-once. BigQuery subscription é uma assinatura de exportação e não oferece essa garantia, então pode haver duplicatas na tabela. A ordenação vale por chave de ordenação, nunca globalmente entre chaves.'
     }
@@ -408,63 +408,63 @@ C.dias[9] = {
     {
       id: 'd9q1', s: 2, t: '2.2',
       e: 'A company has hundreds of existing Spark jobs on Hadoop and wants to move to Google Cloud quickly with minimal code changes. Which service should it use to run them?',
-      o: ['Dataflow with a rewrite to Apache Beam.', 'Dataproc, using ephemeral clusters or Serverless for Apache Spark.', 'BigQuery scheduled queries.', 'Cloud Functions triggered by Pub/Sub.'],
+      o: ["Dataflow with a rewrite to Apache Beam pipelines.", "Dataproc with ephemeral clusters or Serverless for Spark.", "BigQuery scheduled queries running on a daily schedule.", "Cloud Functions triggered by Pub/Sub messages."],
       c: [1],
       x: 'Dataproc (ou Serverless for Apache Spark) executa Spark e Hadoop com pouca ou nenhuma mudança de código, atendendo à migração rápida. Reescrever centenas de jobs em Beam com Dataflow é viável, mas contraria o requisito de mínimas mudanças. Consultas agendadas do BigQuery exigiriam reescrever tudo em SQL. Cloud Functions não é plataforma de processamento distribuído para jobs Spark e tem limites de tempo e memória.'
     },
     {
       id: 'd9q2', s: 2, t: '2.2',
       e: 'A batch Dataflow job runs nightly and has no deadline before morning. The team wants to reduce its cost as much as possible without changing the code. What should they do?',
-      o: ['Enable Flexible Resource Scheduling (FlexRS) for the job.', 'Convert the job to streaming mode.', 'Disable autoscaling and use the largest machine type.', 'Move the job to a different Cloud Storage bucket.'],
+      o: ["Enable Flexible Resource Scheduling (FlexRS) for the job.", "Convert the job to streaming mode to process data continuously.", "Disable autoscaling and use the largest machine type available.", "Move the job to a different Cloud Storage bucket in the same region."],
       c: [0],
       x: 'FlexRS foi criado para batch tolerante a atraso: agenda o job com flexibilidade de horário e usa mistura de VMs Spot e padrão com desconto, sem mudar código. Converter para streaming aumenta custo e não se aplica a dados limitados. Desabilitar autoscaling com máquinas grandes tende a gastar mais. Trocar de bucket não altera o custo de processamento.'
     },
     {
       id: 'd9q3', s: 2, t: '2.2',
       e: 'A Beam pipeline sums transaction amounts per customer. It is slow because it uses GroupByKey and then sums the values in a Python loop. What is the BEST improvement?',
-      o: ['Replace the logic with CombinePerKey(sum) so partial sums happen before the shuffle.', 'Use a larger side input with all transactions.', 'Switch to the DirectRunner for production.', 'Add a Flatten transform before the GroupByKey.'],
+      o: ["Use CombinePerKey(sum) so partial sums happen before the shuffle.", "Use a larger side input holding all transactions for each customer.", "Switch to the DirectRunner for production to avoid the shuffle.", "Add a Flatten transform before the GroupByKey to merge the inputs."],
       c: [0],
       x: 'Soma é associativa e comutativa, então CombinePerKey permite pré-agregar em cada worker e embaralhar apenas somas parciais, reduzindo tráfego de rede e memória. Side input com todas as transações seria enorme e não serve a esse propósito. DirectRunner é local e não é para produção em escala. Flatten apenas une PCollections e não muda o custo do shuffle.'
     },
     {
       id: 'd9q4', s: 2, t: '2.2',
       e: 'A streaming Dataflow pipeline must be updated with a bug fix. The team cannot lose in-flight data or duplicate results. The new code keeps the same pipeline graph. Which approach is BEST?',
-      o: ['Cancel the job and start a new one from scratch.', 'Update the running job by launching a replacement job with the update option.', 'Delete the Pub/Sub subscription and recreate it.', 'Drain the job and delete its staging bucket.'],
+      o: ["Cancel the job and start a new one from scratch with the fixed code.", "Launch a replacement job with the update option on the running job.", "Delete the Pub/Sub subscription and recreate it before restarting.", "Drain the job and delete its staging bucket before the new release."],
       c: [1],
       x: 'O update de job em andamento substitui o pipeline preservando o estado, desde que o grafo seja compatível, sem perder dados nem duplicar. Cancel descarta o trabalho em voo e perde estado de janelas. Apagar a assinatura perde as mensagens pendentes. Drain seria uma opção válida se o update fosse incompatível, mas apagar o bucket de staging não faz sentido e quebraria o relançamento.'
     },
     {
       id: 'd9q5', s: 2, t: '2.2',
       e: 'A team wants to reduce worker CPU, memory and disk usage in a streaming Dataflow job and improve its autoscaling responsiveness. Which two options help? Choose two.',
-      o: ['Enable Streaming Engine.', 'Enable FlexRS.', 'Move window state and shuffle to the Dataflow service backend rather than worker disks.', 'Switch to the DirectRunner.', 'Use Dataflow Shuffle for batch only.'],
+      o: ["Enable Streaming Engine on the job.", "Enable FlexRS for the streaming job.", "Offload window state and shuffle to the service backend.", "Switch to the DirectRunner for production.", "Use Dataflow Shuffle for batch pipelines only."],
       c: [0, 2],
       x: 'Streaming Engine é a funcionalidade que move estado de janelas e shuffle de streaming para o back-end do serviço, aliviando os workers e melhorando o autoscaling; a opção de mover estado e shuffle descreve exatamente esse mecanismo. FlexRS é exclusivo de batch. DirectRunner executa localmente e não é solução de produção. Dataflow Shuffle é o equivalente para batch e, sozinho, não ajuda um job de streaming.'
     },
     {
       id: 'd9q6', s: 2, t: '2.2',
       e: 'You need to enrich a stream of orders with a 2,000-row currency table that changes rarely. The pipeline runs on Dataflow. What is the MOST efficient approach?',
-      o: ['Perform a CoGroupByKey with the table on every element.', 'Query BigQuery for each order inside the DoFn.', 'Pass the table as a side input (for example AsDict) to the ParDo.', 'Publish the table to Pub/Sub for each order.'],
+      o: ["Perform a CoGroupByKey with the table on every element.", "Query BigQuery for each single order inside the DoFn.", "Pass the table as a side input (AsDict) to the ParDo.", "Publish the table to Pub/Sub again for each order."],
       c: [2],
       x: 'Side input é ideal para conjuntos pequenos de referência: cada worker recebe a tabela inteira e faz lookup local, sem shuffle e sem chamadas externas. CoGroupByKey faz shuffle e se justifica para dados grandes de ambos os lados. Consultar o BigQuery por pedido gera latência, custo e limites de cota. Publicar a tabela no Pub/Sub para cada pedido é um desenho sem sentido que multiplica tráfego.'
     },
     {
       id: 'd9q7', s: 2, t: '2.2',
       e: 'A data engineer needs to ingest CSV files from Cloud Storage into BigQuery using a prebuilt solution, with no custom code, and run it on demand with different file paths. Which option meets this requirement?',
-      o: ['Write a custom Beam pipeline and run it from a laptop.', 'Launch a Google-provided Dataflow template (Text Files on Cloud Storage to BigQuery) with runtime parameters.', 'Create a Dataproc cluster and install a custom script.', 'Use a Pub/Sub push subscription.'],
+      o: ["Write a custom Beam pipeline and run it from a developer laptop each time.", "Launch the Google-provided Text Files on Cloud Storage to BigQuery Dataflow template.", "Create a Dataproc cluster and install a custom script to load each file.", "Use a Pub/Sub push subscription that receives the CSV files from the bucket."],
       c: [1],
       x: 'Os templates fornecidos pelo Google resolvem cenários comuns sem código e aceitam parâmetros em tempo de execução, como caminhos de arquivo. Escrever pipeline próprio contraria o requisito de nenhum código. Dataproc com script personalizado é mais operação. Pub/Sub push não lê arquivos do Cloud Storage; é um mecanismo de entrega de mensagens.'
     },
     {
       id: 'd9q8', s: 2, t: '2.2',
       e: 'A company stores sales data in BigQuery and needs a daily aggregation that joins two tables and writes the result to another BigQuery table. The team wants the simplest and cheapest approach. What should they choose?',
-      o: ['A Dataflow batch pipeline reading from BigQuery.', 'A Dataproc cluster with Spark SQL.', 'A scheduled query or Dataform workflow running SQL inside BigQuery.', 'A Data Fusion pipeline running on a persistent instance.'],
+      o: ["A Dataflow batch pipeline reading from and writing to BigQuery.", "A Dataproc cluster running Spark SQL jobs on a schedule.", "A scheduled query or Dataform workflow running SQL in BigQuery.", "A Data Fusion pipeline running on a persistent instance."],
       c: [2],
       x: 'Quando os dados já estão no BigQuery e a lógica cabe em SQL, consulta agendada ou Dataform executa dentro do serviço, sem mover dados e sem infraestrutura. Dataflow, Dataproc e Data Fusion exigem tirar os dados do BigQuery, provisionar recursos e operar um pipeline, custando mais e complicando sem ganho. Data Fusion ainda mantém custo fixo da instância.'
     },
     {
       id: 'd9q9', s: 2, t: '2.2',
       e: 'A streaming pipeline stops repeatedly because one malformed JSON message throws an exception in a DoFn, and Dataflow keeps retrying that element. How should the pipeline be redesigned?',
-      o: ['Increase max workers to retry faster.', 'Catch the exception in the DoFn and emit the bad record to a tagged side output that is written to an error table.', 'Switch the job to batch mode.', 'Disable the Streaming Engine.'],
+      o: ["Increase the maximum number of workers so the failing element is retried faster.", "Catch the exception in the DoFn and route bad records to an error-table side output.", "Switch the job to batch mode so that the failing element is skipped automatically.", "Disable the Streaming Engine so that the retries are handled by the workers."],
       c: [1],
       x: 'Em streaming, o item que falha é repetido indefinidamente e trava o pipeline. Capturar a exceção e enviar o registro ruim para uma saída com tag (dead-letter dentro do pipeline) mantém o fluxo e preserva o dado para análise. Aumentar workers não muda o fato de o mesmo elemento falhar. Modo batch não se aplica a fonte ilimitada e não resolve o erro. Desabilitar Streaming Engine não tem relação com a falha do elemento.'
     },
@@ -646,70 +646,70 @@ C.dias[10] = {
     {
       id: 'd10q1', s: 2, t: '2.2',
       e: 'A mobile game sends events to Pub/Sub. Some players are offline and upload events up to 15 minutes after they happened. The analytics team needs per-minute counts based on when the event occurred. Which design is BEST?',
-      o: ['Fixed windows on processing time with no allowed lateness.', 'Fixed windows of 1 minute on event time, with allowed lateness of 15 minutes and late firings.', 'Global window with a count trigger of 100 elements.', 'Session windows with a gap of 1 minute.'],
+      o: ["Fixed windows on processing time with no allowed lateness for late events.", "Fixed 1-minute windows on event time, with 15 minutes of allowed lateness.", "A global window with a count trigger of 100 elements, ignoring event time.", "Session windows with a gap of 1 minute, grouped by player activity."],
       c: [1],
       x: 'Contagem por minuto de acordo com o momento do evento exige janela fixa de 1 minuto no tempo de evento; o allowed lateness de 15 minutos aceita os dados dos jogadores offline e os late firings atualizam o resultado. Janela por tempo de processamento agrupa pela chegada, não pela ocorrência, e com lateness zero descarta atrasados. Janela global com gatilho por contagem não produz minutos. Session windows agrupam por inatividade, não por minuto de calendário.'
     },
     {
       id: 'd10q2', s: 2, t: '2.2',
       e: 'A streaming pipeline computes a 30-minute moving average that must be refreshed every 5 minutes. Which windowing strategy should you use?',
-      o: ['Fixed windows of 30 minutes.', 'Session windows with a 5-minute gap.', 'Sliding windows with a size of 30 minutes and a period of 5 minutes.', 'Global window with no trigger.'],
+      o: ["Fixed windows of 30 minutes with no overlap between windows.", "Session windows with a 5-minute gap between the events.", "Sliding windows of 30 minutes with a 5-minute period.", "A global window with no trigger, emitting results at the end."],
       c: [2],
       x: 'Média móvel com atualização periódica é o caso da janela deslizante (sliding): tamanho de 30 minutos e período de 5 minutos, de modo que cada evento participa de várias janelas. Janelas fixas de 30 minutos só emitem a cada 30 minutos e não se sobrepõem. Sessões dependem de lacunas de inatividade, não de períodos regulares. Janela global sem gatilho nunca emite resultado em um fluxo ilimitado.'
     },
     {
       id: 'd10q3', s: 2, t: '2.2',
       e: 'A Dataflow streaming job aggregates events in fixed windows using the default trigger and default allowed lateness. Analysts notice that a small number of events that arrive minutes late never show up in the totals. What is the cause?',
-      o: ['The default allowed lateness is zero, so data arriving after the watermark passes the end of the window is dropped.', 'Pub/Sub deletes messages older than 10 seconds.', 'Streaming Engine removes late events.', 'The DirectRunner is being used.'],
+      o: ["The default allowed lateness is zero, so late data past the window end is dropped.", "Pub/Sub deletes messages older than 10 seconds before the pipeline reads them.", "Streaming Engine removes late events to reduce the state kept in the service.", "The DirectRunner is being used, which does not support late data at all."],
       c: [0],
       x: 'O allowed lateness padrão é zero: depois que o watermark passa o fim da janela, o dado atrasado é descartado silenciosamente. A correção é definir allowed lateness e um gatilho de late firing. O Pub/Sub retém mensagens por dias, não segundos, e não descarta por idade em 10 segundos. Streaming Engine apenas muda onde o estado é mantido e não filtra eventos. Usar o DirectRunner não explica o comportamento em um job Dataflow.'
     },
     {
       id: 'd10q4', s: 2, t: '2.2',
       e: 'A dashboard needs a fast approximate count every 10 seconds for each 1-minute window, and the final correct count when the window completes. The destination table is overwritten per (window, key). Which two settings should you use? Choose two.',
-      o: ['Early firings every 10 seconds of processing time.', 'Accumulating mode so each firing contains the total so far.', 'Discarding mode with an append-only destination.', 'A global window with no trigger.', 'Session windows with a 10-second gap.'],
+      o: ["Early firings every 10 seconds of processing time.", "Accumulating mode so each firing contains the total so far.", "Discarding mode with an append-only destination.", "A global window with the default trigger and no early firings.", "Session windows with a 10-second gap between events."],
       c: [0, 1],
       x: 'Disparos antecipados a cada 10 segundos entregam os valores parciais rápidos, e o modo ACCUMULATING emite o total até o momento, adequado a um destino que sobrescreve por (janela, chave). Discarding com destino append emitiria deltas e exigiria somar depois, o que não é o requisito de sobrescrita. Janela global sem gatilho nunca emite. Session windows agrupam por inatividade e não por janelas de 1 minuto.'
     },
     {
       id: 'd10q5', s: 2, t: '2.2',
       e: 'A Dataflow pipeline reads from Pub/Sub and writes counts to BigQuery. Publishers sometimes retry and send the same business event twice with different Pub/Sub message IDs. The event payload contains a unique event_id attribute. How can you remove these duplicates at the source?',
-      o: ['Increase the ack deadline of the subscription.', 'Use the id_label option in the Pub/Sub read pointing to the event_id attribute.', 'Switch the subscription to push.', 'Disable autoscaling.'],
+      o: ["Increase the ack deadline of the subscription so retries stop.", "Set id_label in the Pub/Sub read to the event_id attribute.", "Switch the subscription to push so that Pub/Sub removes duplicates.", "Disable autoscaling so that the workers do not process messages twice."],
       c: [1],
       x: 'O Pub/Sub atribui messageIds diferentes para cada publicação, então a deduplicação automática por messageId não pega reenvios do publicador. A opção id_label aponta para um atributo seu (event_id) e o Dataflow deduplica por ele. Aumentar o ack deadline evita reentregas, mas não duplicatas geradas na publicação. Push não resolve e não tem exactly-once. Desabilitar autoscaling não tem relação com duplicidade.'
     },
     {
       id: 'd10q6', s: 2, t: '2.2',
       e: 'You must analyze user activity where each session ends after 20 minutes of inactivity, and report the number of page views per user session. Which window type fits?',
-      o: ['Fixed windows of 20 minutes.', 'Sliding windows of 20 minutes every minute.', 'Global window per user.', 'Session windows with a gap duration of 20 minutes, keyed by user.'],
+      o: ["Fixed windows of 20 minutes, aligned to the clock.", "Sliding windows of 20 minutes, emitted every minute.", "A global window per user with no gap duration.", "Session windows with a gap of 20 minutes, keyed by user."],
       c: [3],
       x: 'Session windows têm tamanho variável definido por lacunas de inatividade e são calculadas por chave: a sessão do usuário se encerra após 20 minutos sem eventos. Janelas fixas cortariam a sessão em intervalos arbitrários. Sliding duplicaria eventos em várias janelas sem refletir sessões. A janela global por usuário acumularia tudo sem delimitar sessões.'
     },
     {
       id: 'd10q7', s: 2, t: '2.2',
       e: 'A team writes streaming aggregates to BigQuery and requires that results are not duplicated if Dataflow retries a bundle after a worker failure. Which approach is MOST appropriate?',
-      o: ['Write with the legacy streaming insert API and ignore insert IDs.', 'Write using the BigQuery Storage Write API connector with exactly-once semantics, or write idempotently with MERGE on a key.', 'Run the pipeline with a single worker so retries never happen.', 'Use FlexRS to reduce retries.'],
+      o: ["Write with the legacy streaming insert API and ignore insert IDs for speed.", "Use the Storage Write API connector with exactly-once semantics, or idempotent MERGE.", "Run the pipeline with a single worker so that bundle retries never happen again.", "Use FlexRS so that fewer retries happen after worker failures in the pipeline."],
       c: [1],
       x: 'A Storage Write API oferece semântica exactly-once na gravação, e MERGE por chave torna a escrita idempotente; ambos neutralizam retentativas de bundles. A inserção legada sem insertId aceita duplicatas. Um único worker não elimina falhas ou retentativas e prejudica escala. FlexRS é para batch e não trata duplicatas.'
     },
     {
       id: 'd10q8', s: 2, t: '2.2',
       e: 'A streaming Dataflow job reading a Pub/Sub subscription shows a growing backlog and the pipeline watermark is falling behind real time. What does this indicate and what should you do?',
-      o: ['The job processes data faster than expected; reduce workers.', 'Windows are closing too early; set allowed lateness to zero.', 'The pipeline cannot keep up with the input; investigate bottlenecks and scale up workers or fix slow steps.', 'The topic retention is too long; reduce it to 1 hour.'],
+      o: ["The job processes data faster than expected, so you should reduce workers.", "Windows are closing too early, so you should set allowed lateness to zero.", "The pipeline cannot keep up with the input; find bottlenecks and scale workers.", "The topic retention is too long, so you should reduce it to 1 hour."],
       c: [2],
       x: 'Como o watermark da fonte Pub/Sub depende do backlog, o atraso crescente indica que o pipeline não acompanha a entrada: investigue etapas lentas, hot keys, limites de quota e aumente workers ou o máximo do autoscaling. Reduzir workers pioraria. Allowed lateness zero faria descartar mais dados e não resolve o gargalo. Retenção do tópico não influencia a velocidade de processamento.'
     },
     {
       id: 'd10q9', s: 2, t: '2.2',
       e: 'A company discovers a logic bug that produced wrong hourly aggregates for the last two days. Raw events are archived in Cloud Storage. Which approach re-computes the results with the LEAST new code?',
-      o: ['Rewrite the pipeline in SQL and ignore the windowing logic.', 'Run the same Beam pipeline logic in batch mode over the archived files and write corrected results idempotently.', 'Cancel the streaming job and discard the data.', 'Replay the data by changing the Pub/Sub topic name.'],
+      o: ["Rewrite the pipeline in SQL and ignore the windowing logic entirely.", "Run the same Beam logic in batch over the archived files, writing idempotently.", "Cancel the streaming job and discard the data from the last two days.", "Replay the data by changing the name of the Pub/Sub topic to a new one."],
       c: [1],
       x: 'Beam usa o mesmo código para batch e streaming, então rodar o mesmo pipeline em batch sobre o bruto arquivado recalcula as janelas igual e exige pouco código novo; gravar de forma idempotente evita duplicar. Reescrever em SQL cria novo código e risco de divergir da lógica. Cancelar e descartar perde o dado. Mudar o nome do tópico não reentrega nada; o replay seria por seek na assinatura, e só se as mensagens ainda estiverem retidas.'
     },
     {
       id: 'd10q10', s: 2, t: '2.2',
       e: 'Which two statements about watermarks and lateness in Beam are correct? Choose two.',
-      o: ['The watermark is a heuristic estimate that event-time data up to a point has arrived, not a guarantee.', 'Late data is always preserved regardless of allowed lateness.', 'With the default allowed lateness, data older than the watermark and outside the window is dropped.', 'The watermark is computed from the processing time of the workers.', 'Sliding windows make every event belong to exactly one window.'],
+      o: ["The watermark is a heuristic estimate of event-time completeness, not a guarantee.", "Late data is always preserved regardless of the allowed lateness setting.", "With the default allowed lateness, late data behind the watermark is dropped.", "The watermark is computed from the processing time of the workers in the job.", "Sliding windows make every event belong to exactly one window of the stream."],
       c: [0, 2],
       x: 'O watermark é uma estimativa heurística de completude no tempo de evento, e com allowed lateness padrão (zero) o dado que chega depois do fim da janela e do watermark é descartado. Dizer que dados atrasados são sempre preservados é falso, pois depende do lateness. O watermark não vem do tempo de processamento dos workers, mas do progresso do tempo de evento da fonte. Em janelas deslizantes um evento pode pertencer a várias janelas, não a uma só.'
     }
@@ -905,7 +905,7 @@ C.dias[11] = {
     {
       id: 'd11q2', s: 1, t: '1.4',
       e: 'An online retailer runs an on-premises Oracle database for orders. Analysts need the data in BigQuery with latency of seconds to minutes, without custom code and without impacting the source heavily. Which service meets this requirement?',
-      o: ['Database Migration Service to Cloud SQL.', 'Datastream with BigQuery as the destination.', 'Storage Transfer Service with daily exports.', 'Transfer Appliance.'],
+      o: ["Database Migration Service to Cloud SQL for the analysts.", "Datastream with BigQuery as the destination.", "Storage Transfer Service with daily full exports.", "Transfer Appliance, shipping the data offline in batches."],
       c: [1],
       x: 'Datastream faz CDC serverless lendo logs do banco (inclusive Oracle) e entregando no BigQuery com baixa latência e pouco impacto na origem. DMS migra o banco para outro banco operacional (Cloud SQL, AlloyDB), não para análise no BigQuery. Storage Transfer Service move arquivos, e exportações diárias não atendem a segundos ou minutos. Transfer Appliance é carga offline de volume, não replicação contínua.'
     },
@@ -940,14 +940,14 @@ C.dias[11] = {
     {
       id: 'd11q7', s: 1, t: '1.4',
       e: 'Every night a marketing team needs data from Google Ads and YouTube loaded into BigQuery. They want a managed solution with no code. What should they use?',
-      o: ['A custom Dataproc job calling the Ads API.', 'BigQuery Data Transfer Service with a scheduled transfer.', 'Transfer Appliance.', 'Database Migration Service.'],
+      o: ["A custom Dataproc job that calls the Ads API each night.", "BigQuery Data Transfer Service scheduled nightly.", "Transfer Appliance, a physical device for offline transfer.", "Database Migration Service, configured for the Ads accounts."],
       c: [1],
       x: 'O BigQuery Data Transfer Service tem conectores gerenciados para Google Ads e YouTube e agenda cargas recorrentes sem código. Um job Dataproc personalizado exige desenvolver e operar a integração. Transfer Appliance é transporte físico de grande volume. DMS migra bancos de dados e não lê dados de produtos de publicidade.'
     },
     {
       id: 'd11q8', s: 2, t: '2.2',
       e: 'A company has applications that use the Apache Kafka protocol and Kafka Connect, and wants Google to operate the brokers. It does not want to rewrite client code. Which service should it use?',
-      o: ['Cloud Pub/Sub with schema validation.', 'Google Cloud Managed Service for Apache Kafka.', 'Cloud Tasks.', 'Cloud Storage subscription.'],
+      o: ["Cloud Pub/Sub with schema validation on the topics.", "Google Cloud Managed Service for Apache Kafka.", "Cloud Tasks queues for the client calls.", "A Cloud Storage subscription on the topic."],
       c: [1],
       x: 'O Managed Service for Apache Kafka mantém o protocolo e o ecossistema Kafka (incluindo Connect) e transfere a operação dos brokers ao Google. Pub/Sub exigiria reescrever clientes para outra API. Cloud Tasks é fila de tarefas HTTP. Cloud Storage subscription é um tipo de assinatura do Pub/Sub que grava arquivos e não substitui o protocolo Kafka.'
     },
@@ -1115,49 +1115,49 @@ C.dias[13] = {
     {
       id: 'd13q3', s: 2, t: '2.3',
       e: 'Analysts maintain 40 SQL transformations in BigQuery with dependencies between tables. They want automatic dependency ordering, data quality assertions, version control and scheduled runs. Which service fits BEST?',
-      o: ['Forty separate scheduled queries.', 'Dataform.', 'Cloud Scheduler calling a Cloud Function per query.', 'Dataflow batch pipelines.'],
+      o: ["Forty separate scheduled queries.", "Dataform with SQLX workflow definitions.", "Cloud Scheduler calling a Cloud Function per query.", "Dataflow batch pipelines."],
       c: [1],
       x: 'Dataform organiza modelos SQLX com ref() para montar o grafo de dependências, assertions para qualidade, Git para versionamento e agendamento, tudo executado no BigQuery. Quarenta consultas agendadas separadas não têm dependências nem testes e são difíceis de manter na ordem correta. Scheduler com funções repete esse problema e adiciona código. Dataflow tiraria os dados do BigQuery e exigiria código Beam sem necessidade.'
     },
     {
       id: 'd13q4', s: 2, t: '2.3',
       e: 'An Airflow DAG was created with a start_date six months ago and a daily schedule, and it is deployed for the first time with catchup enabled. What happens, and how should the team avoid unwanted cost? Choose two.',
-      o: ['Airflow creates runs for every missed daily interval since start_date.', 'Airflow runs only the most recent interval regardless of catchup.', 'Setting catchup to False runs only the latest interval and avoids the burst of historical runs.', 'catchup only affects sensors, not DAG runs.', 'Composer automatically deletes old runs before they execute.'],
+      o: ["Airflow creates runs for every missed daily interval since start_date.", "Airflow runs only the most recent interval regardless of catchup.", "Setting catchup to False runs only the latest interval.", "catchup only affects sensors, not DAG runs or the scheduler.", "Composer automatically deletes old runs before they execute."],
       c: [0, 2],
       x: 'Com catchup habilitado, o Airflow cria execuções de cada intervalo perdido desde start_date (aqui, cerca de 180), o que pode gerar custo e carga; definir catchup como False executa apenas o intervalo mais recente, e backfills específicos podem ser feitos de modo controlado. Dizer que roda só o mais recente independentemente do parâmetro é falso. Catchup afeta execuções de DAG e não só sensores. O Composer não apaga execuções antes que elas rodem.'
     },
     {
       id: 'd13q5', s: 2, t: '2.3',
       e: 'A team wants a job to run at 02:00 every day. The job itself is a single Cloud Run service endpoint that accepts an HTTP POST. There are no dependencies. What is the SIMPLEST solution?',
-      o: ['Create a Cloud Composer environment with one DAG.', 'Create a Cloud Scheduler job that sends an HTTP request to the Cloud Run endpoint.', 'Create a Dataflow streaming job.', 'Use Dataform with a workflow configuration.'],
+      o: ["Create a Cloud Composer environment with a single DAG for the job.", "Create a Cloud Scheduler job that calls the Cloud Run endpoint over HTTP.", "Create a Dataflow streaming job that triggers the service each night.", "Use Dataform with a workflow configuration to call the endpoint."],
       c: [1],
       x: 'Para apenas disparar um endpoint HTTP em horário fixo, Cloud Scheduler é a solução mais simples e barata. Composer traria um ambiente sempre ligado para uma única chamada. Dataflow streaming é para processamento contínuo e não para agendar um POST. Dataform orquestra transformações SQL no BigQuery e não chama endpoints de Cloud Run.'
     },
     {
       id: 'd13q6', s: 5, t: '5.2',
       e: 'A company wants every change to its data pipelines to be peer reviewed, tested automatically and deployed to production in a repeatable way. Infrastructure such as buckets and Pub/Sub topics must also be consistent between environments. Which approach meets these requirements?',
-      o: ['Developers edit DAGs directly in the production bucket from the console.', 'Store code and Terraform in Git, run tests in Cloud Build on pull requests, and deploy on merge using separate dev and prod projects.', 'Share one project for dev and prod and separate them with labels.', 'Export the configuration to a spreadsheet and apply it by hand.'],
+      o: ["Developers edit DAGs directly in the production bucket from the console as needed.", "Keep code and Terraform in Git, test with Cloud Build on pull requests, and deploy on merge.", "Share one project for dev and prod and separate them with labels and naming rules.", "Export the configuration to a spreadsheet and apply each change by hand in order."],
       c: [1],
       x: 'Git com revisão por pull request, Cloud Build executando testes e implantação, e Terraform para infraestrutura como código entregam repetibilidade, auditoria e consistência, com ambientes isolados em projetos separados. Edição direta em produção contorna revisão e testes. Rótulos não isolam IAM, quotas nem dados entre dev e prod. Planilha com aplicação manual é propensa a erros e não é auditável.'
     },
     {
       id: 'd13q7', s: 2, t: '2.3',
       e: 'A Composer DAG has a sensor that waits up to 6 hours for a file in Cloud Storage. The environment is running out of worker slots because many sensors occupy workers while waiting. Which change helps MOST?',
-      o: ['Use deferrable sensors or reschedule mode so workers are released while waiting.', 'Increase the sensor poke interval to 1 second.', 'Convert all sensors to PythonOperators with sleep loops.', 'Disable retries on the sensors.'],
+      o: ["Use deferrable sensors or reschedule mode to free workers while waiting.", "Increase the sensor poke interval to 1 second to check the file sooner.", "Convert all sensors to PythonOperators that use sleep loops while waiting.", "Disable retries on the sensors so that they stop occupying slots."],
       c: [0],
       x: 'Sensores em modo deferrable ou reschedule liberam o worker entre verificações, evitando ocupar slots por horas. Reduzir o intervalo para 1 segundo aumenta a pressão e as chamadas. PythonOperator com sleep ocupa o worker durante toda a espera, o que piora o problema. Desabilitar retries não libera slots e reduz a resiliência.'
     },
     {
       id: 'd13q8', s: 2, t: '2.3',
       e: 'A DAG task loads data into a BigQuery table using an append write disposition. After a transient failure the task is retried, and the table contains duplicate rows. What should the team change?',
-      o: ['Make the task idempotent, for example by writing to a date partition with WRITE_TRUNCATE or using MERGE on a key.', 'Remove retries from the DAG.', 'Increase the Composer environment size.', 'Switch the DAG schedule to every minute.'],
+      o: ["Make the task idempotent, for example with WRITE_TRUNCATE on a partition or MERGE.", "Remove retries from the DAG so that failures are never repeated.", "Increase the Composer environment size so that failures are less likely.", "Switch the DAG schedule to every minute so that failed loads are refreshed."],
       c: [0],
       x: 'Retries e backfills reexecutam tarefas, então elas precisam ser idempotentes: gravar na partição da data lógica com WRITE_TRUNCATE ou usar MERGE por chave produz o mesmo resultado em qualquer número de execuções. Remover retries perde a resiliência a falhas transitórias e não resolve reexecuções manuais. Aumentar o ambiente não altera a lógica de escrita. Agendar a cada minuto aumentaria as execuções e as duplicatas.'
     },
     {
       id: 'd13q9', s: 5, t: '5.2',
       e: 'A data engineering team wants to detect broken DAG files before deployment to Composer, so invalid imports never reach production. Which two practices help? Choose two.',
-      o: ['Run a CI test in Cloud Build that loads the DAGs folder with DagBag and fails on import errors.', 'Test the DAG for the first time in production on a low-traffic night.', 'Run linting and unit tests for custom operators and functions on every pull request.', 'Ask each developer to inspect the code visually and approve in chat.', 'Disable the Airflow scheduler until all DAGs are verified in production.'],
+      o: ["Run a Cloud Build CI test that loads the DAGs with DagBag and fails on import errors.", "Test the DAG for the first time in production on a low-traffic night and fix errors then.", "Run linting and unit tests for custom operators on every pull request.", "Ask each developer to inspect the code visually and approve it in chat.", "Disable the Airflow scheduler until all DAGs are verified in production."],
       c: [0, 2],
       x: 'Um teste de CI que carrega a pasta de DAGs com DagBag falha em erros de importação e ciclos antes do deploy, e lint mais testes unitários em cada pull request detectam problemas de lógica cedo. Testar pela primeira vez em produção expõe os clientes ao erro. Revisão apenas visual sem automação não é confiável nem repetível. Desabilitar o scheduler em produção para verificar não é prática e interrompe os fluxos.'
     },

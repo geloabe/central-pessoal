@@ -228,9 +228,9 @@
         e: "A Dataflow streaming job runs in a subnet where workers have no external IP addresses. The job reads from Pub/Sub and writes to BigQuery, but it fails because workers cannot reach Google APIs. What should the data engineer do?",
         o: [
           "Enable Private Google Access on the subnet used by the workers",
-          "Assign an external IP address to every worker",
-          "Create a VPC peering connection with the default network",
-          "Open TCP port 12345 between the workers"
+          "Assign an external IP address to every worker and keep the subnet unchanged",
+          "Create a VPC peering connection with the default network of the project",
+          "Open TCP port 12345 between the workers using a firewall rule"
         ],
         c: [0],
         x: "A opção “Enable Private Google Access on the subnet used by the workers” está certa: sem IP externo, os workers só alcançam a VPC, e o Private Google Access, ligado por sub-rede, libera as APIs do Google (Pub/Sub e BigQuery). “Assign an external IP address to every worker” erra: funcionaria, mas quebra o requisito de não ter IP externo. “Create a VPC peering connection with the default network” erra: peering liga redes por IP interno e não dá acesso às APIs do Google. “Open TCP port 12345 between the workers” erra: a porta 12345 é tráfego entre workers, não o caminho até as APIs, e nem é necessária com Streaming Engine."
@@ -239,46 +239,46 @@
         id: "d24q2", s: 2, t: "2.1",
         e: "A batch Dataflow job without Dataflow Shuffle runs with workers that have no external IP. Workers start but the job stalls, and logs show workers cannot connect to each other. Private Google Access is enabled. What is the most likely fix?",
         o: [
-          "Create a firewall rule allowing TCP 12346 between the worker VMs using the worker network tag",
+          "Allow TCP 12346 between the worker VMs with a firewall rule on the worker network tag",
           "Create a firewall rule allowing TCP 12345 from the internet to the workers",
-          "Deploy a Cloud NAT gateway in the region",
-          "Move the job to a different region"
+          "Deploy a Cloud NAT gateway in the region so that the workers can reach each other through it",
+          "Move the job to a different region and keep the same network configuration"
         ],
         c: [0],
-        x: "A opção “Create a firewall rule allowing TCP 12346 between the worker VMs using the worker network…” está certa: em batch, os workers trocam dados pela porta TCP 12346, e a regra de ingress deve permitir esse tráfego entre eles, usando a tag dataflow ou a tag própria. “Create a firewall rule allowing TCP 12345 from the internet to the workers” erra: 12345 é de streaming e abrir para a internet é inseguro e desnecessário. “Deploy a Cloud NAT gateway in the region” erra: o NAT dá saída para a internet, e o problema é a comunicação interna. “Move the job to a different region” erra: a região não causa o bloqueio por firewall."
+        x: "A opção “Allow TCP 12346 between the worker VMs with a firewall rule on the worker network tag” está certa: em batch, os workers trocam dados pela porta TCP 12346, e a regra de ingress deve permitir esse tráfego entre eles, usando a tag dataflow ou a tag própria. “Create a firewall rule allowing TCP 12345 from the internet to the workers” erra: 12345 é de streaming e abrir para a internet é inseguro e desnecessário. “Deploy a Cloud NAT gateway in the region” erra: o NAT dá saída para a internet, e o problema é a comunicação interna. “Move the job to a different region” erra: a região não causa o bloqueio por firewall."
       },
       {
         id: "d24q3", s: 2, t: "2.1",
         e: "Project A has a VPC peered with the VPC of project B. The VPC of project B is peered with the VPC of project C. VMs in project A must reach a database in project C using internal IP addresses, but connections fail. What should the engineer do?",
         o: [
-          "Create a direct VPC peering connection between the VPC of project A and the VPC of project C",
-          "Add a firewall rule in project B allowing all traffic from project A",
-          "Deploy Cloud NAT in project B",
-          "Enable Private Google Access in project A"
+          "Create a direct VPC peering between the VPC of project A and the VPC of project C",
+          "Add a firewall rule in project B allowing all traffic coming from project A toward project C",
+          "Deploy Cloud NAT in project B so that traffic from project A can be forwarded",
+          "Enable Private Google Access in project A for the subnets that host the VMs"
         ],
         c: [0],
-        x: "A opção “Create a direct VPC peering connection between the VPC of project A and the VPC…” está certa: o peering não é transitivo, então A só alcança C com um peering direto entre eles (outra saída seria colocar os projetos numa Shared VPC). “Add a firewall rule in project B allowing all traffic from project A” erra: o problema é de rota e de peering, não de porta, e o tráfego nem atravessa B. “Deploy Cloud NAT in project B” erra: NAT serve para saída à internet, não para rotas entre VPCs. “Enable Private Google Access in project A” erra: PGA só dá acesso às APIs do Google."
+        x: "A opção “Create a direct VPC peering between the VPC of project A and the VPC of project C” está certa: o peering não é transitivo, então A só alcança C com um peering direto entre eles (outra saída seria colocar os projetos numa Shared VPC). “Add a firewall rule in project B allowing all traffic coming from project A toward project C” erra: o problema é de rota e de peering, não de porta, e o tráfego nem atravessa B. “Deploy Cloud NAT in project B” erra: NAT serve para saída à internet, não para rotas entre VPCs. “Enable Private Google Access in project A” erra: PGA só dá acesso às APIs do Google."
       },
       {
         id: "d24q4", s: 2, t: "2.1",
         e: "A Dataflow pipeline in project A, in its own VPC, must read from a Cloud SQL instance with a private IP in project B. Peering between the two VPCs was configured, but the connection from project A fails. The team wants to keep private IP only. What should the engineer do?",
         o: [
-          "Create a Private Service Connect endpoint in the VPC of project A that connects to the Cloud SQL instance",
-          "Assign a public IP to the instance and authorize 0.0.0.0/0",
-          "Deploy Cloud NAT in project A",
-          "Add network tags to the workers"
+          "Create a Private Service Connect endpoint in project A for the Cloud SQL instance",
+          "Assign a public IP to the instance and authorize 0.0.0.0/0 to simplify the connection",
+          "Deploy Cloud NAT in project A so that the workers can reach the private instance",
+          "Add network tags to the workers and reuse the same peering configuration"
         ],
         c: [0],
-        x: "A opção “Create a Private Service Connect endpoint in the VPC of project A that connects…” está certa: o acesso privado antigo (private services access) conecta de uma única VPC, e o Private Service Connect permite conectar de várias redes, mantendo só IP interno (a Shared VPC entre os projetos também resolveria). “Assign a public IP to the instance and authorize 0.0.0.0/0” erra: expõe o banco à internet e quebra o requisito. “Deploy Cloud NAT in project A” erra: NAT é para saída à internet, não para chegar a um banco privado. “Add network tags to the workers” erra: tags só escolhem alvos de firewall e não criam rota."
+        x: "A opção “Create a Private Service Connect endpoint in project A for the Cloud SQL instance” está certa: o acesso privado antigo (private services access) conecta de uma única VPC, e o Private Service Connect permite conectar de várias redes, mantendo só IP interno (a Shared VPC entre os projetos também resolveria). “Assign a public IP to the instance and authorize 0.0.0.0/0” erra: expõe o banco à internet e quebra o requisito. “Deploy Cloud NAT in project A” erra: NAT é para saída à internet, não para chegar a um banco privado. “Add network tags to the workers” erra: tags só escolhem alvos de firewall e não criam rota."
       },
       {
         id: "d24q5", s: 1, t: "1.4",
         e: "A company must send a sustained high volume of data every day from its data center to Google Cloud. It requires stable low latency and the traffic must not traverse the public internet. Which connectivity option should the data engineer choose?",
         o: [
           "Dedicated or Partner Cloud Interconnect",
-          "HA VPN with two tunnels",
-          "Transfer Appliance",
-          "Public internet with TLS"
+          "HA VPN with two tunnels over the public internet",
+          "Transfer Appliance shipped to Google every day",
+          "Public internet with TLS on every connection"
         ],
         c: [0],
         x: "A opção “Dedicated or Partner Cloud Interconnect” está certa: o Interconnect liga o datacenter à rede do Google sem usar a internet pública, com banda alta, latência estável e previsível. “HA VPN with two tunnels” erra: a HA VPN passa pela internet pública, e cada túnel suporta cerca de 1 a 3 Gbps. “Transfer Appliance” erra: o Transfer Appliance é um envio físico para carga única, não para fluxo diário contínuo. “Public internet with TLS” erra: usa a internet pública, justamente o que o requisito proíbe, e sem garantia de latência."
@@ -287,62 +287,62 @@
         id: "d24q6", s: 1, t: "1.1",
         e: "A data engineer with valid permissions in a project exports BigQuery tables to a Cloud Storage bucket owned by a personal project. Security wants to prevent this kind of data exfiltration even when credentials are valid. What should be implemented?",
         o: [
-          "A VPC Service Controls perimeter around the projects and services holding the data",
-          "A VPC firewall egress deny rule for all VMs",
-          "Customer-managed encryption keys on the source tables",
-          "Remove the BigQuery Data Viewer role from the engineer"
+          "A VPC Service Controls perimeter around the projects that hold the data",
+          "A VPC firewall egress deny rule applied to all VMs in the network of the data projects",
+          "Customer-managed encryption keys on the source BigQuery tables",
+          "Remove the BigQuery Data Viewer role from the engineer in the project"
         ],
         c: [0],
-        x: "A opção “A VPC Service Controls perimeter around the projects and services holding the data” está certa: o perímetro do VPC Service Controls barra a cópia de dados por APIs para fora dele, mesmo com credencial válida. “A VPC firewall egress deny rule for all VMs” erra: o firewall controla pacotes entre máquinas, e a exportação é uma chamada de API do Google. “Customer-managed encryption keys on the source tables” erra: CMEK criptografa em repouso, mas quem tem permissão lê e exporta normalmente. “Remove the BigQuery Data Viewer role from the engineer” erra: remover o papel tira o acesso legítimo e não trata exfiltração por quem precisa dele."
+        x: "A opção “A VPC Service Controls perimeter around the projects that hold the data” está certa: o perímetro do VPC Service Controls barra a cópia de dados por APIs para fora dele, mesmo com credencial válida. “A VPC firewall egress deny rule applied to all VMs in the network of the data projects” erra: o firewall controla pacotes entre máquinas, e a exportação é uma chamada de API do Google. “Customer-managed encryption keys on the source BigQuery tables” erra: CMEK criptografa em repouso, mas quem tem permissão lê e exporta normalmente. “Remove the BigQuery Data Viewer role from the engineer” erra: remover o papel tira o acesso legítimo e não trata exfiltração por quem precisa dele."
       },
       {
         id: "d24q7", s: 1, t: "1.1",
         e: "A Cloud KMS key version used as a CMEK for a Cloud Storage bucket may have been compromised. Choose two actions that follow the recommended process.",
         o: [
           "Create a new primary key version and re-encrypt the data with it",
-          "After validating the re-encrypted data, disable or schedule destruction of the compromised key version",
+          "After validating the data, disable or schedule destruction of the compromised key version",
           "Schedule destruction of the compromised key version immediately, before copying any data",
-          "Enable automatic rotation and keep the existing data as it is",
+          "Enable automatic rotation and keep the existing data encrypted as it is",
           "Place the bucket inside a VPC Service Controls perimeter and keep the old key"
         ],
         c: [0, 1],
-        x: "As opções “Create a new primary key version and re-encrypt the data with it” e “After validating the re-encrypted data, disable or schedule destruction…” estão certas: primeiro nova versão primária e reencriptação (ou novo recurso com a nova chave), depois validação e só então desabilitar ou destruir a antiga. “Schedule destruction of the compromised key version immediately, before copying any data” erra: a decifragem precisa da versão antiga, e destruir antes de reencriptar causa perda de dados. “Enable automatic rotation and keep the existing data as it is” erra: a rotação não reencripta os dados já gravados, que continuam sob a chave comprometida. “Place the bucket inside a VPC Service Controls perimeter and keep the old key” erra: o perímetro protege contra exfiltração por API e não troca a chave exposta."
+        x: "As opções “Create a new primary key version and re-encrypt the data with it” e “After validating the data, disable or schedule destruction of…” estão certas: primeiro nova versão primária e reencriptação (ou novo recurso com a nova chave), depois validação e só então desabilitar ou destruir a antiga. “Schedule destruction of the compromised key version immediately, before copying any data” erra: a decifragem precisa da versão antiga, e destruir antes de reencriptar causa perda de dados. “Enable automatic rotation and keep the existing data encrypted as it is” erra: a rotação não reencripta os dados já gravados, que continuam sob a chave comprometida. “Place the bucket inside a VPC Service Controls perimeter and keep the old key” erra: o perímetro protege contra exfiltração por API e não troca a chave exposta."
       },
       {
         id: "d24q8", s: 1, t: "1.1",
         e: "A Dataflow job runs in project A and must write results to a BigQuery dataset in project B. The company follows the principle of least privilege. What should the engineer do?",
         o: [
-          "Grant the job's worker service account write access on the target dataset in project B and permission to run BigQuery jobs in project A",
-          "Grant the worker service account the Owner role on project B",
-          "Create a service account key and store it in the pipeline code",
-          "Grant Editor on the organization to the engineer who launches the job"
+          "Grant the worker service account write access on the dataset in project B and BigQuery job permission in project A",
+          "Grant the worker service account the Owner role on project B so that the job has every permission it needs",
+          "Create a service account key and store it in the pipeline code so that the job can authenticate to BigQuery",
+          "Grant Editor on the organization to the engineer who launches the job, so that every pipeline can write anywhere"
         ],
         c: [0],
-        x: "A opção “Grant the job's worker service account write access on the target dataset in project B…” está certa: a conta de serviço dos workers precisa de escrita só no dataset de B e de permissão para criar jobs no projeto onde eles rodam, que é o A. “Grant the worker service account the Owner role on project B” erra: Owner do projeto é amplo demais. “Create a service account key and store it in the pipeline code” erra: chave no código é risco de vazamento, e contas de serviço devem ser usadas sem exportar chaves. “Grant Editor on the organization to the engineer who launches the job” erra: Editor na organização viola o menor privilégio e nem é a identidade que o job usa."
+        x: "A opção “Grant the worker service account write access on the dataset in project B and BigQuery…” está certa: a conta de serviço dos workers precisa de escrita só no dataset de B e de permissão para criar jobs no projeto onde eles rodam, que é o A. “Grant the worker service account the Owner role on project B” erra: Owner do projeto é amplo demais. “Create a service account key and store it in the pipeline code” erra: chave no código é risco de vazamento, e contas de serviço devem ser usadas sem exportar chaves. “Grant Editor on the organization to the engineer who launches the job” erra: Editor na organização viola o menor privilégio e nem é a identidade que o job usa."
       },
       {
         id: "d24q9", s: 2, t: "2.1",
         e: "A company wants Datastream to replicate from a Cloud SQL database that has only a private IP address. The company does not want to expose the database to the internet. What should the data engineer configure?",
         o: [
-          "A private connectivity configuration with a free /29 range, plus a reverse proxy VM that forwards the database port to the Cloud SQL private IP",
-          "Allowlist the Datastream public IP addresses on the instance and enable a public IP",
-          "Cloud NAT in the Datastream project",
-          "A Cloud Interconnect attachment between Datastream and Cloud SQL"
+          "Private connectivity with a free /29 range plus a reverse proxy VM forwarding to the Cloud SQL private IP",
+          "Allowlist the Datastream public IP addresses and enable a public IP on the Cloud SQL instance",
+          "Create a Cloud NAT gateway in the Datastream project so that it can reach the private IP address",
+          "Create a Cloud Interconnect attachment between Datastream and the Cloud SQL private network"
         ],
         c: [0],
-        x: "A opção “A private connectivity configuration with a free /29 range, plus a reverse proxy VM…” está certa: a conectividade privada do Datastream usa peering com uma faixa /29 livre, e, para um Cloud SQL, a documentação pede um proxy reverso (VM que repassa a porta). “Allowlist the Datastream public IP addresses on the instance and enable a public IP” erra: expõe o banco com IP público, contra o requisito. “Cloud NAT in the Datastream project” erra: NAT serve para saída à internet de máquinas, não cria rota privada para o banco. “A Cloud Interconnect attachment between Datastream and Cloud SQL” erra: Interconnect liga redes locais ao Google, e não é a forma de ligar o Datastream a um banco na nuvem."
+        x: "A opção “Private connectivity with a free /29 range plus a reverse proxy VM forwarding to…” está certa: a conectividade privada do Datastream usa peering com uma faixa /29 livre, e, para um Cloud SQL, a documentação pede um proxy reverso (VM que repassa a porta). “Allowlist the Datastream public IP addresses and enable a public IP on the Cloud SQL instance” erra: expõe o banco com IP público, contra o requisito. “Create a Cloud NAT gateway in the Datastream project so that it can reach the private IP address” erra: NAT serve para saída à internet de máquinas, não cria rota privada para o banco. “Create a Cloud Interconnect attachment between Datastream and the Cloud SQL private network” erra: Interconnect liga redes locais ao Google, e não é a forma de ligar o Datastream a um banco na nuvem."
       },
       {
         id: "d24q10", s: 1, t: "1.1",
         e: "A contractors group has the Editor role on a folder containing many projects. Security must make sure the group can never delete BigQuery datasets in any project of that folder, while keeping all its other access. What is the best approach?",
         o: [
-          "Create an IAM deny policy on the folder denying the dataset deletion permission for the group",
-          "Remove the Editor role at the project level for each project",
-          "Create an allow policy at the dataset level without delete permissions",
-          "Add a VPC Service Controls perimeter around the folder"
+          "Create an IAM deny policy on the folder denying dataset deletion for the group",
+          "Remove the Editor role at the project level for each project in the folder",
+          "Create an allow policy on each dataset that omits the delete permissions",
+          "Add a VPC Service Controls perimeter around the folder and all of the projects inside it"
         ],
         c: [0],
-        x: "A opção “Create an IAM deny policy on the folder denying the dataset deletion permission…” está certa: a IAM deny policy na pasta é herdada por cada projeto da pasta, é avaliada antes das permissões concedidas e nega a ação apesar do papel Editor. “Remove the Editor role at the project level for each project” erra: o papel foi concedido na pasta, e não se retira no projeto um papel herdado. “Create an allow policy at the dataset level without delete permissions” erra: política de permissão só soma acesso e não anula um papel herdado. “Add a VPC Service Controls perimeter around the folder” erra: o perímetro controla saída de dados por API, não impede um usuário autorizado de apagar um dataset."
+        x: "A opção “Create an IAM deny policy on the folder denying dataset deletion for the group” está certa: a IAM deny policy na pasta é herdada por cada projeto da pasta, é avaliada antes das permissões concedidas e nega a ação apesar do papel Editor. “Remove the Editor role at the project level for each project” erra: o papel foi concedido na pasta, e não se retira no projeto um papel herdado. “Create an allow policy on each dataset that omits the delete permissions” erra: política de permissão só soma acesso e não anula um papel herdado. “Add a VPC Service Controls perimeter around the folder” erra: o perímetro controla saída de dados por API, não impede um usuário autorizado de apagar um dataset."
       },
       {
         id: "d24q11", s: 2, t: "2.1",
@@ -350,8 +350,8 @@
         o: [
           "Create a Cloud NAT gateway for the cluster subnet region",
           "Build a custom image with the libraries or stage them in Cloud Storage",
-          "Enable Private Google Access on the subnet",
-          "Create VPC peering with the default network",
+          "Enable Private Google Access on the subnet of the cluster",
+          "Create VPC peering with the default network of the project",
           "Allow ingress TCP 443 from 0.0.0.0/0 to the cluster VMs"
         ],
         c: [0, 1],
@@ -361,22 +361,22 @@
         id: "d24q12", s: 1, t: "1.1",
         e: "An email column in a BigQuery table is protected by a policy tag. Analysts must see a masked value, and the privacy team must see the original value. Which setup should the data engineer use?",
         o: [
-          "Grant the Masked Reader role to the analysts and the Fine-Grained Reader role to the privacy team on the policy tag and its data policy",
-          "Grant Fine-Grained Reader to all users and hide the column in a view",
-          "Grant BigQuery Admin to the privacy team only",
-          "Move the table into a VPC Service Controls perimeter"
+          "Grant Masked Reader to analysts and Fine-Grained Reader to the privacy team on the policy tag",
+          "Grant Fine-Grained Reader to all users and hide the column from analysts using a view",
+          "Grant BigQuery Admin to the privacy team only and leave the analysts as they are",
+          "Move the table into a VPC Service Controls perimeter and restrict the analysts and the privacy team there"
         ],
         c: [0],
-        x: "A opção “Grant the Masked Reader role to the analysts and the Fine-Grained Reader role…” está certa: o Masked Reader mostra o valor mascarado e o Fine-Grained Reader mostra o original, ambos ligados à tag e à política de dados da coluna. “Grant Fine-Grained Reader to all users and hide the column in a view” erra: Fine-Grained Reader para qualquer pessoa mostra o valor original aos analistas. “Grant BigQuery Admin to the privacy team only” erra: o papel de administrador é amplo e não cria mascaramento para os analistas. “Move the table into a VPC Service Controls perimeter” erra: o perímetro controla saída por API, não o que cada usuário vê numa coluna."
+        x: "A opção “Grant Masked Reader to analysts and Fine-Grained Reader to the privacy team on…” está certa: o Masked Reader mostra o valor mascarado e o Fine-Grained Reader mostra o original, ambos ligados à tag e à política de dados da coluna. “Grant Fine-Grained Reader to all users and hide the column from analysts using a view” erra: Fine-Grained Reader para qualquer pessoa mostra o valor original aos analistas. “Grant BigQuery Admin to the privacy team only” erra: o papel de administrador é amplo e não cria mascaramento para os analistas. “Move the table into a VPC Service Controls perimeter” erra: o perímetro controla saída por API, não o que cada usuário vê numa coluna."
       },
       {
         id: "d24q13", s: 2, t: "2.1",
         e: "A security team wants a firewall rule to apply only to the VMs running the ingestion pipeline. Users with permission to edit instances must not be able to change which VMs the rule applies to. How should the rule target the VMs?",
         o: [
           "Use a dedicated service account as the target of the rule",
-          "Use a network tag as the target of the rule",
-          "Apply the rule to all instances in the network",
-          "Use an instance name pattern as the target"
+          "Use a network tag as the target of the rule on the ingestion VMs",
+          "Apply the rule to all instances in the network and filter by source range",
+          "Use an instance name pattern as the target of the rule"
         ],
         c: [0],
         x: "A opção “Use a dedicated service account as the target of the rule” está certa: a conta de serviço só muda com permissão específica (Service Account User) e com reinício da VM, e quem só edita a instância não escolhe o alvo da regra. “Use a network tag as the target of the rule” erra: tags são texto livre, e quem edita a instância as altera. “Apply the rule to all instances in the network” erra: a regra valeria para tudo, contra o requisito. “Use an instance name pattern as the target” erra: o firewall do Google Cloud não escolhe alvos por padrão de nome de instância."

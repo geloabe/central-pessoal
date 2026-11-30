@@ -332,15 +332,15 @@
    "t": "1.1",
    "e": "A company stores customer support chat transcripts as text files in Cloud Storage. The transcripts contain email addresses and phone numbers typed freely by customers. The analytics team needs the transcripts for sentiment analysis but must not see this PII, and there is no need to recover the originals. What should the data engineer do?",
    "o": [
-    "Run a Sensitive Data Protection de-identification job that replaces detected email and phone infoTypes with the infoType name",
+    "Run a Sensitive Data Protection de-identification job that replaces email and phone infoTypes with their names",
     "Apply BigQuery policy tags to the transcript column and grant Fine-Grained Reader only to the privacy team",
-    "Place the bucket in a VPC Service Controls perimeter and keep the analysts outside it",
+    "Place the bucket in a VPC Service Controls perimeter and keep the analysts outside of it entirely",
     "Encrypt the bucket with a customer-managed encryption key and share the key only with the privacy team"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Run a Sensitive Data Protection de-identification job that replaces detected email…” está certa: o PII está em texto livre, e Sensitive Data Protection inspeciona infoTypes dentro do texto e os substitui (infoType replacement), sem necessidade de reversão. “Apply BigQuery policy tags to the transcript column and grant Fine-Grained Reader…” erra: policy tags protegem colunas inteiras conhecidas, não trechos dentro de um campo de texto, e esconderiam a coluna toda, inutilizando a análise. “Place the bucket in a VPC Service Controls perimeter and keep the analysts outside it” erra: VPC SC controla de onde as APIs são chamadas e a exfiltração, não remove PII do conteúdo. “Encrypt the bucket with a customer-managed encryption key and share the key…” erra: CMEK é criptografia em repouso; quem acessa o bucket via IAM continua lendo o texto em claro."
+   "x": "A opção “Run a Sensitive Data Protection de-identification job that replaces email and…” está certa: o PII está em texto livre, e Sensitive Data Protection inspeciona infoTypes dentro do texto e os substitui (infoType replacement), sem necessidade de reversão. “Apply BigQuery policy tags to the transcript column and grant Fine-Grained Reader…” erra: policy tags protegem colunas inteiras conhecidas, não trechos dentro de um campo de texto, e esconderiam a coluna toda, inutilizando a análise. “Place the bucket in a VPC Service Controls perimeter and keep the analysts outside of it entirely” erra: VPC SC controla de onde as APIs são chamadas e a exfiltração, não remove PII do conteúdo. “Encrypt the bucket with a customer-managed encryption key and share the key…” erra: CMEK é criptografia em repouso; quem acessa o bucket via IAM continua lendo o texto em claro."
   },
   {
    "id": "d15q2",
@@ -348,9 +348,9 @@
    "t": "1.1",
    "e": "A bank wants to replace national ID numbers with tokens before loading data into BigQuery. The same ID must always produce the same token so analysts can join tables, and the privacy team must be able to recover the original ID when legally required. Which transformation should be used?",
    "o": [
-    "Crypto hash of the ID",
-    "Masking with the character # for all digits",
-    "Bucketing the IDs into ranges",
+    "A crypto hash of the ID, which cannot be reversed back to the original value",
+    "Masking with the character # for all digits of the ID, keeping only the length of the number",
+    "Bucketing the IDs into ranges so that each range shares one value",
     "Deterministic encryption with a Cloud KMS wrapped key and a surrogate infoType"
    ],
    "c": [
@@ -364,15 +364,15 @@
    "t": "4.1",
    "e": "A BigQuery table in an Enterprise edition reservation has a column named ssn. Finance analysts must see the full value. Marketing analysts must still be able to run queries that include the column, but see only the last four characters. What is the simplest approach with the least duplication of data?",
    "o": [
-    "Create a second table for marketing with the column truncated and refresh it nightly",
-    "Add a row-level access policy that filters marketing users out of the table",
-    "Attach a policy tag to the column, create a data policy with a last-four-characters masking rule, and grant Masked Reader to marketing and Fine-Grained Reader to finance",
-    "Move the column to a separate dataset and remove all marketing access to it"
+    "Create a second table for marketing with the column truncated and refresh it every night with a scheduled query",
+    "Add a row-level access policy that filters marketing users out of the table so they cannot read any of its rows",
+    "Attach a policy tag to the column with a last-four masking data policy: Masked Reader for marketing, Fine-Grained Reader for finance",
+    "Move the column to a separate dataset and remove all marketing access to that dataset, keeping a join key"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Attach a policy tag to the column, create a data policy with a last-four-characters…” está certa: policy tag mais data policy de mascaramento (últimos quatro caracteres) com BigQuery Masked Reader para marketing e Fine-Grained Reader para finance entrega mascaramento dinâmico sem cópia. “Create a second table for marketing with the column truncated and refresh it nightly” erra: funciona, mas duplica dados e cria um pipeline para manter. “Add a row-level access policy that filters marketing users out of the table” erra: row-level policy filtra linhas, não mascara colunas, e bloquearia a tabela inteira para marketing. “Move the column to a separate dataset and remove all marketing access to it” erra: remover o acesso impede que a consulta inclua a coluna, contrariando o requisito de ver os quatro últimos caracteres."
+   "x": "A opção “Attach a policy tag to the column with a last-four masking data policy: Masked…” está certa: policy tag mais data policy de mascaramento (últimos quatro caracteres) com BigQuery Masked Reader para marketing e Fine-Grained Reader para finance entrega mascaramento dinâmico sem cópia. “Create a second table for marketing with the column truncated and refresh it every night with a scheduled query” erra: funciona, mas duplica dados e cria um pipeline para manter. “Add a row-level access policy that filters marketing users out of the table” erra: row-level policy filtra linhas, não mascara colunas, e bloquearia a tabela inteira para marketing. “Move the column to a separate dataset and remove all marketing access to that dataset, keeping a join key” erra: remover o acesso impede que a consulta inclua a coluna, contrariando o requisito de ver os quatro últimos caracteres."
   },
   {
    "id": "d15q4",
@@ -382,9 +382,9 @@
    "o": [
     "Set the organization policy constraint gcp.resourceLocations to allow only in:eu-locations",
     "Create the datasets in the EU multi-region or in an EU region",
-    "Enable Data Access audit logs on the organization",
+    "Enable Data Access audit logs on the organization to record every operation",
     "Change the location of existing US datasets by editing dataset properties",
-    "Create a VPC Service Controls perimeter around all projects"
+    "Create a VPC Service Controls perimeter around all projects of the organization"
    ],
    "c": [
     0,
@@ -398,15 +398,15 @@
    "t": "1.1",
    "e": "A data engineer with valid credentials in the production project runs a query that exports a sensitive BigQuery table to a Cloud Storage bucket in a personal project outside the organization. The security team wants to make this kind of action impossible even for users who hold the correct IAM roles. What should be implemented?",
    "o": [
-    "Grant the engineer only the BigQuery Data Viewer role",
-    "Set the organization policy gcp.resourceLocations to the home region",
-    "Enable Admin Activity audit logs for the production project",
-    "Create a VPC Service Controls perimeter around the production projects with no egress rule to the personal project"
+    "Grant the engineer only the BigQuery Data Viewer role on the production dataset, removing the other roles",
+    "Set the organization policy gcp.resourceLocations to the home region of the company",
+    "Enable Admin Activity audit logs for the production project and review them weekly",
+    "Place the production projects in a VPC Service Controls perimeter with no egress rule to that project"
    ],
    "c": [
     3
    ],
-   "x": "A opção “Create a VPC Service Controls perimeter around the production projects with no egress…” está certa: VPC SC bloqueia chamadas de API que levam dados para fora do perímetro mesmo com IAM correto, que é o requisito de exfiltração. “Grant the engineer only the BigQuery Data Viewer role” erra: o usuário já tem acesso legítimo de leitura, e reduzir papéis não impede quem precisa ler de exportar. “Set the organization policy gcp.resourceLocations to the home region” erra: restringe onde recursos são criados, não para onde dados podem ser enviados, e o bucket externo poderia estar na mesma região. “Enable Admin Activity audit logs for the production project” erra: Admin Activity é sempre ligado e apenas registra, não previne."
+   "x": "A opção “Place the production projects in a VPC Service Controls perimeter with no egress…” está certa: VPC SC bloqueia chamadas de API que levam dados para fora do perímetro mesmo com IAM correto, que é o requisito de exfiltração. “Grant the engineer only the BigQuery Data Viewer role” erra: o usuário já tem acesso legítimo de leitura, e reduzir papéis não impede quem precisa ler de exportar. “Set the organization policy gcp.resourceLocations to the home region” erra: restringe onde recursos são criados, não para onde dados podem ser enviados, e o bucket externo poderia estar na mesma região. “Enable Admin Activity audit logs for the production project” erra: Admin Activity é sempre ligado e apenas registra, não previne."
   },
   {
    "id": "d15q6",
@@ -414,15 +414,15 @@
    "t": "1.1",
    "e": "An auditor asks who downloaded objects from a Cloud Storage bucket containing customer contracts during the last quarter. Admin Activity logs show only bucket configuration changes. What should the data engineer do to provide this evidence for future requests?",
    "o": [
-    "Query INFORMATION_SCHEMA.JOBS in BigQuery",
-    "Enable Data Access audit logs (DATA_READ) for Cloud Storage and route them to a log sink in BigQuery",
-    "Create a Policy Denied log filter",
-    "Increase the retention of the _Required log bucket"
+    "Query INFORMATION_SCHEMA.JOBS in BigQuery to find the downloads of the bucket in the last quarter",
+    "Enable DATA_READ Data Access audit logs for Cloud Storage and route them to BigQuery",
+    "Create a Policy Denied log filter in Cloud Logging and search the last quarter",
+    "Increase the retention of the _Required log bucket to cover the last quarter"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Enable Data Access audit logs (DATA_READ) for Cloud Storage and route them to a log sink…” está certa: leituras de objeto são Data Access logs, desligados por padrão no Cloud Storage; habilitar DATA_READ e rotear para um sink no BigQuery dá retenção e consulta SQL (vale apenas dali em diante, não retroage). “Query INFORMATION_SCHEMA.JOBS in BigQuery” erra: INFORMATION_SCHEMA.JOBS lista jobs do BigQuery, não downloads de objetos. “Create a Policy Denied log filter” erra: Policy Denied registra acessos negados por política, não leituras permitidas. “Increase the retention of the _Required log bucket” erra: o bucket _Required guarda Admin Activity e System Event, que não contêm leituras de objeto."
+   "x": "A opção “Enable DATA_READ Data Access audit logs for Cloud Storage and route them to BigQuery” está certa: leituras de objeto são Data Access logs, desligados por padrão no Cloud Storage; habilitar DATA_READ e rotear para um sink no BigQuery dá retenção e consulta SQL (vale apenas dali em diante, não retroage). “Query INFORMATION_SCHEMA.JOBS in BigQuery” erra: INFORMATION_SCHEMA.JOBS lista jobs do BigQuery, não downloads de objetos. “Create a Policy Denied log filter” erra: Policy Denied registra acessos negados por política, não leituras permitidas. “Increase the retention of the _Required log bucket” erra: o bucket _Required guarda Admin Activity e System Event, que não contêm leituras de objeto."
   },
   {
    "id": "d15q7",
@@ -430,15 +430,15 @@
    "t": "1.1",
    "e": "After a VPC Service Controls perimeter was enabled, a nightly job running from a partner network starts failing with 403 errors when calling BigQuery. The engineer needs to find exactly which perimeter rule blocked the request. Where should the engineer look first?",
    "o": [
-    "Cloud Monitoring dashboards for BigQuery slot utilization",
-    "The Policy Denied audit logs, which include the VPC Service Controls violation details",
-    "The BigQuery query plan of the failed job",
-    "Data Catalog taxonomy permissions"
+    "Cloud Monitoring dashboards for BigQuery slot utilization in the project during the failures",
+    "The Policy Denied audit logs with the VPC Service Controls violation details",
+    "The BigQuery query plan of the failed job and its execution stages",
+    "Data Catalog taxonomy permissions on the tables used by the job"
    ],
    "c": [
     1
    ],
-   "x": "A opção “The Policy Denied audit logs, which include the VPC Service Controls violation details” está certa: violações de VPC SC geram audit logs do tipo Policy Denied com identificador e detalhes da violação (origem, serviço, regra), que permitem criar a ingress rule correta. “Cloud Monitoring dashboards for BigQuery slot utilization” erra: uso de slots não explica um 403 de política. “The BigQuery query plan of the failed job” erra: o job nem chega a executar, então não há plano de execução. “Data Catalog taxonomy permissions” erra: taxonomias de policy tags controlam acesso a colunas, não o perímetro de serviço; o erro de coluna tem mensagem própria sobre acesso negado à tag."
+   "x": "A opção “The Policy Denied audit logs with the VPC Service Controls violation details” está certa: violações de VPC SC geram audit logs do tipo Policy Denied com identificador e detalhes da violação (origem, serviço, regra), que permitem criar a ingress rule correta. “Cloud Monitoring dashboards for BigQuery slot utilization” erra: uso de slots não explica um 403 de política. “The BigQuery query plan of the failed job” erra: o job nem chega a executar, então não há plano de execução. “Data Catalog taxonomy permissions” erra: taxonomias de policy tags controlam acesso a colunas, não o perímetro de serviço; o erro de coluna tem mensagem própria sobre acesso negado à tag."
   },
   {
    "id": "d15q8",
@@ -447,14 +447,14 @@
    "e": "A team of developers needs realistic customer data to test a new pipeline. Production data contains PII and is subject to strict compliance rules. Which approach follows best practice?",
    "o": [
     "Grant developers the BigQuery Data Viewer role on the production dataset and let them copy what they need",
-    "Create a dev dataset in the production project and give developers access to it",
-    "Share the production service account key with the development team",
-    "Create a separate dev project loaded with de-identified or sampled and masked copies of production data, and give developers access only to that project"
+    "Create a dev dataset in the production project and give developers access to it for testing",
+    "Share the production service account key with the development team so they can run the pipeline",
+    "Create a separate dev project with de-identified or masked copies of production data for developers"
    ],
    "c": [
     3
    ],
-   "x": "A opção “Create a separate dev project loaded with de-identified or sampled and masked copies…” está certa: projeto separado é uma fronteira forte de IAM, e os dados de-identificados dão realismo sem expor PII. “Grant developers the BigQuery Data Viewer role on the production dataset and let them…” erra: dá acesso real ao PII, violando a conformidade. “Create a dev dataset in the production project and give developers access to it” erra: um dataset no projeto de produção mistura ambientes, e a cópia continua com PII sem de-identificação; a fronteira de projeto é preferível. “Share the production service account key with the development team” erra: compartilhar chave de service account é prática insegura e concede acesso total à produção."
+   "x": "A opção “Create a separate dev project with de-identified or masked copies of production data for developers” está certa: projeto separado é uma fronteira forte de IAM, e os dados de-identificados dão realismo sem expor PII. “Grant developers the BigQuery Data Viewer role on the production dataset and let them…” erra: dá acesso real ao PII, violando a conformidade. “Create a dev dataset in the production project and give developers access to it” erra: um dataset no projeto de produção mistura ambientes, e a cópia continua com PII sem de-identificação; a fronteira de projeto é preferível. “Share the production service account key with the development team” erra: compartilhar chave de service account é prática insegura e concede acesso total à produção."
   },
   {
    "id": "d15q9",
@@ -462,10 +462,10 @@
    "t": "3.4",
    "e": "Before changing a source system that contains customer email addresses, a governance lead wants to know which downstream BigQuery tables and reports derive from that column, down to the column level. Which capability should be used?",
    "o": [
-    "Cloud Audit Logs Data Access",
-    "BigQuery INFORMATION_SCHEMA.TABLES",
+    "Cloud Audit Logs Data Access on the BigQuery datasets",
+    "BigQuery INFORMATION_SCHEMA.TABLES for each dataset",
     "Knowledge Catalog (Dataplex Universal Catalog) lineage",
-    "BigQuery dry run"
+    "A BigQuery dry run of every downstream query and report"
    ],
    "c": [
     2
@@ -478,17 +478,17 @@
    "t": "1.1",
    "e": "A company wants only the HR group to read the salary column of a BigQuery table, even though many users hold the BigQuery Data Viewer role on the table. Choose two.",
    "o": [
-    "Create a taxonomy and policy tag, attach the tag to the salary column, and enforce access control on the taxonomy",
+    "Create a taxonomy and a policy tag, attach it to the salary column, and enforce access control",
     "Grant the Fine-Grained Reader role on the policy tag to the HR group only",
-    "Create a row-level access policy for the HR group",
-    "Remove BigQuery Data Viewer from the dataset so only HR keeps it",
-    "Enable Data Access audit logs on the table"
+    "Create a row-level access policy for the HR group on the salary table",
+    "Remove BigQuery Data Viewer from the whole dataset so that only HR keeps access to it",
+    "Enable Data Access audit logs on the table to see who reads salaries"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Create a taxonomy and policy tag, attach the tag to the salary column, and enforce access…” e “Grant the Fine-Grained Reader role on the policy tag to the HR group only” estão corretas: o column-level security exige a policy tag na coluna, o controle de acesso ativo na taxonomia e o papel Fine-Grained Reader apenas para o grupo HR; sem o papel na tag, mesmo quem tem Data Viewer falha ao consultar a coluna. “Create a row-level access policy for the HR group” erra: row-level policy filtra linhas, não colunas. “Remove BigQuery Data Viewer from the dataset so only HR keeps it” erra: retirar Data Viewer impede qualquer pessoa de ler a tabela, inclusive as demais colunas de que outros precisam. “Enable Data Access audit logs on the table” erra: audit logs registram acesso, não o impedem."
+   "x": "As opções “Create a taxonomy and a policy tag, attach it to the salary column, and enforce access control” e “Grant the Fine-Grained Reader role on the policy tag to the HR group only” estão corretas: o column-level security exige a policy tag na coluna, o controle de acesso ativo na taxonomia e o papel Fine-Grained Reader apenas para o grupo HR; sem o papel na tag, mesmo quem tem Data Viewer falha ao consultar a coluna. “Create a row-level access policy for the HR group” erra: row-level policy filtra linhas, não colunas. “Remove BigQuery Data Viewer from the whole dataset so that only HR keeps access to it” erra: retirar Data Viewer impede qualquer pessoa de ler a tabela, inclusive as demais colunas de que outros precisam. “Enable Data Access audit logs on the table” erra: audit logs registram acesso, não o impedem."
   }
  ]
 };
@@ -778,15 +778,15 @@
    "t": "1.2",
    "e": "An analyst ran a faulty DELETE statement on a BigQuery table three days ago that removed about 40,000 rows. The dataset uses default settings. What is the fastest way to recover the deleted rows?",
    "o": [
-    "Open a ticket with Cloud Customer Care to use fail-safe storage",
-    "Restore from a Cloud Storage export of the table made last month",
-    "Fail over to the secondary region replica of the dataset",
-    "Query the table with FOR SYSTEM_TIME AS OF a timestamp before the DELETE and write the result to a new table or MERGE it back"
+    "Open a ticket with Cloud Customer Care to use fail-safe storage, since three days have passed",
+    "Restore from a Cloud Storage export of the table that the team made last month and reload the lost rows",
+    "Fail over to the secondary region replica of the dataset and query the data there",
+    "Query the table FOR SYSTEM_TIME AS OF a time before the DELETE and write the result to a new table"
    ],
    "c": [
     3
    ],
-   "x": "A opção “Query the table with FOR SYSTEM_TIME AS OF a timestamp before the DELETE and write…” está certa: três dias está dentro da janela padrão de time travel de 7 dias, então a consulta no passado recupera as linhas imediatamente e sem suporte. “Open a ticket with Cloud Customer Care to use fail-safe storage” erra: fail-safe só vale depois da janela de time travel, não é consultável e exige chamado, sendo mais lento. “Restore from a Cloud Storage export of the table made last month” erra: exportação antiga não tem as alterações dos últimos dias e dá mais trabalho. “Fail over to the secondary region replica of the dataset” erra: a réplica também recebeu o DELETE; replicação não protege de erro lógico e failover não desfaz a operação."
+   "x": "A opção “Query the table FOR SYSTEM_TIME AS OF a time before the DELETE and write the…” está certa: três dias está dentro da janela padrão de time travel de 7 dias, então a consulta no passado recupera as linhas imediatamente e sem suporte. “Open a ticket with Cloud Customer Care to use fail-safe storage” erra: fail-safe só vale depois da janela de time travel, não é consultável e exige chamado, sendo mais lento. “Restore from a Cloud Storage export of the table that the team made last month and reload the lost rows” erra: exportação antiga não tem as alterações dos últimos dias e dá mais trabalho. “Fail over to the secondary region replica of the dataset” erra: a réplica também recebeu o DELETE; replicação não protege de erro lógico e failover não desfaz a operação."
   },
   {
    "id": "d16q3",
@@ -794,15 +794,15 @@
    "t": "1.2",
    "e": "A BigQuery table was dropped by mistake ten days ago. The dataset uses the default time travel window. The data is business critical. What is the only remaining option to recover it?",
    "o": [
-    "Use FOR SYSTEM_TIME AS OF with a timestamp from ten days ago",
-    "Contact Cloud Customer Care to request recovery from fail-safe storage and then copy the data",
-    "Restore the table from a table snapshot, which BigQuery creates automatically every day",
-    "Wait for the cross-region replica to promote the dropped table"
+    "Use FOR SYSTEM_TIME AS OF with a timestamp from ten days ago, before the drop",
+    "Contact Cloud Customer Care to request recovery from fail-safe storage, then copy the data",
+    "Restore the table from a table snapshot, which BigQuery creates automatically every day, and copy it back",
+    "Wait for the cross-region replica to promote the dropped table automatically"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Contact Cloud Customer Care to request recovery from fail-safe storage and then copy…” está certa: com janela padrão de 7 dias, o time travel já expirou, mas o fail-safe cobre mais 7 dias e a recuperação é feita via Cloud Customer Care. “Use FOR SYSTEM_TIME AS OF with a timestamp from ten days ago” erra: dez dias está fora da janela de time travel e a consulta falha. “Restore the table from a table snapshot, which BigQuery creates automatically every day” erra: snapshots não são criados automaticamente; precisam ser criados por você ou por agendamento. “Wait for the cross-region replica to promote the dropped table” erra: a réplica replica também a exclusão e a promoção de réplica não recupera tabela apagada."
+   "x": "A opção “Contact Cloud Customer Care to request recovery from fail-safe storage, then copy the data” está certa: com janela padrão de 7 dias, o time travel já expirou, mas o fail-safe cobre mais 7 dias e a recuperação é feita via Cloud Customer Care. “Use FOR SYSTEM_TIME AS OF with a timestamp from ten days ago” erra: dez dias está fora da janela de time travel e a consulta falha. “Restore the table from a table snapshot, which BigQuery creates automatically every day” erra: snapshots não são criados automaticamente; precisam ser criados por você ou por agendamento. “Wait for the cross-region replica to promote the dropped table” erra: a réplica replica também a exclusão e a promoção de réplica não recupera tabela apagada."
   },
   {
    "id": "d16q4",
@@ -811,14 +811,14 @@
    "e": "A retailer runs its analytics warehouse in BigQuery Enterprise Plus. It needs to survive the complete loss of the primary region with a recovery point objective of about 15 minutes and a recovery time of a few minutes, while keeping operational effort low. What should the data engineer configure?",
    "o": [
     "Create a nightly scheduled query that copies all tables to a dataset in another region",
-    "Create the dataset in the US multi-region and rely on its built-in redundancy",
-    "Use managed disaster recovery: replicate the dataset to a secondary region and attach it to a failover reservation",
-    "Export tables to a dual-region Cloud Storage bucket every hour"
+    "Create the dataset in the US multi-region and rely on its built-in redundancy alone",
+    "Use managed disaster recovery with a secondary region replica and a failover reservation",
+    "Export tables to a dual-region Cloud Storage bucket every hour and reload them after a failure"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Use managed disaster recovery: replicate the dataset to a secondary region and attach it…” está certa: managed DR do BigQuery (Enterprise Plus) combina réplica de dataset e reserva de failover, com meta de RPO de 15 minutos e RTO de minutos, de forma gerenciada. “Create a nightly scheduled query that copies all tables to a dataset in another region” erra: cópia noturna dá RPO de até 24 horas e exige reconstruir reservas e consultas na hora do desastre. “Create the dataset in the US multi-region and rely on its built-in redundancy” erra: multirregião sozinha não é estratégia de DR entre regiões segundo a documentação. “Export tables to a dual-region Cloud Storage bucket every hour” erra: exportação horária dá RPO de uma hora, exige recarga com RTO alto e muito trabalho operacional."
+   "x": "A opção “Use managed disaster recovery with a secondary region replica and a failover reservation” está certa: managed DR do BigQuery (Enterprise Plus) combina réplica de dataset e reserva de failover, com meta de RPO de 15 minutos e RTO de minutos, de forma gerenciada. “Create a nightly scheduled query that copies all tables to a dataset in another region” erra: cópia noturna dá RPO de até 24 horas e exige reconstruir reservas e consultas na hora do desastre. “Create the dataset in the US multi-region and rely on its built-in redundancy” erra: multirregião sozinha não é estratégia de DR entre regiões segundo a documentação. “Export tables to a dual-region Cloud Storage bucket every hour” erra: exportação horária dá RPO de uma hora, exige recarga com RTO alto e muito trabalho operacional."
   },
   {
    "id": "d16q5",
@@ -842,17 +842,17 @@
    "t": "1.2",
    "e": "A company runs a production database on Cloud SQL for PostgreSQL in us-central1. Requirements: automatic recovery from a zone failure, and the ability to restore service in another region after a regional disaster, accepting a manual step. Choose two.",
    "o": [
-    "Enable high availability so a standby instance in another zone takes over automatically",
-    "Create a cross-region read replica that can be promoted during a regional disaster",
-    "Add more vCPUs to the primary instance",
-    "Enable query insights on the instance",
-    "Create a read replica in the same zone as the primary"
+    "Enable high availability so a standby in another zone takes over automatically",
+    "Create a cross-region read replica to promote during a regional disaster",
+    "Add more vCPUs and memory to the primary instance to speed up recovery",
+    "Enable query insights on the instance to monitor slow queries",
+    "Create a read replica in the same zone as the primary instance"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Enable high availability so a standby instance in another zone takes over automatically” e “Create a cross-region read replica that can be promoted during a regional disaster” estão corretas: HA cria standby em outra zona com replicação síncrona e failover automático, cobrindo a falha de zona; a réplica entre regiões, promovida manualmente, cobre o desastre regional aceitando o passo manual. “Add more vCPUs to the primary instance” erra: mais vCPU melhora desempenho, não disponibilidade. “Enable query insights on the instance” erra: query insights é diagnóstico de desempenho. “Create a read replica in the same zone as the primary” erra: réplica na mesma zona cai junto com a zona e não ajuda na falha regional."
+   "x": "As opções “Enable high availability so a standby in another zone takes over automatically” e “Create a cross-region read replica to promote during a regional disaster” estão corretas: HA cria standby em outra zona com replicação síncrona e failover automático, cobrindo a falha de zona; a réplica entre regiões, promovida manualmente, cobre o desastre regional aceitando o passo manual. “Add more vCPUs and memory to the primary instance to speed up recovery” erra: mais vCPU melhora desempenho, não disponibilidade. “Enable query insights on the instance” erra: query insights é diagnóstico de desempenho. “Create a read replica in the same zone as the primary” erra: réplica na mesma zona cai junto com a zona e não ajuda na falha regional."
   },
   {
    "id": "d16q7",
@@ -860,15 +860,15 @@
    "t": "5.5",
    "e": "A media company stores raw video metadata files in Cloud Storage. The application must keep using one bucket name and endpoint if a region fails, and the business wants objects replicated to a second region with a recovery point objective of about 15 minutes. What is the most appropriate configuration?",
    "o": [
-    "A regional bucket with a scheduled Storage Transfer Service job to another region each night",
-    "A dual-region bucket with turbo replication enabled",
-    "A regional bucket with object versioning enabled",
+    "A regional bucket with a nightly Storage Transfer Service job to another region",
+    "A dual-region bucket with turbo replication enabled for the metadata files",
+    "A regional bucket with object versioning enabled for older versions",
     "Two regional buckets and application logic that writes to both"
    ],
    "c": [
     1
    ],
-   "x": "A opção “A dual-region bucket with turbo replication enabled” está certa: dual-region mantém um nome de bucket com dados em duas regiões, o failover é transparente, e turbo replication tem meta de RPO de 15 minutos. “A regional bucket with a scheduled Storage Transfer Service job to another region each…” erra: cópia noturna dá RPO de horas e muda o bucket em caso de falha. “A regional bucket with object versioning enabled” erra: versionamento protege contra apagamento e sobrescrita, mas os dados continuam em uma só região. “Two regional buckets and application logic that writes to both” erra: funciona, mas transfere a complexidade e o risco de inconsistência para a aplicação, contra o requisito de simplicidade com um nome de bucket."
+   "x": "A opção “A dual-region bucket with turbo replication enabled” está certa: dual-region mantém um nome de bucket com dados em duas regiões, o failover é transparente, e turbo replication tem meta de RPO de 15 minutos. “A regional bucket with a nightly Storage Transfer Service job to another region” erra: cópia noturna dá RPO de horas e muda o bucket em caso de falha. “A regional bucket with object versioning enabled” erra: versionamento protege contra apagamento e sobrescrita, mas os dados continuam em uma só região. “Two regional buckets and application logic that writes to both” erra: funciona, mas transfere a complexidade e o risco de inconsistência para a aplicação, contra o requisito de simplicidade com um nome de bucket."
   },
   {
    "id": "d16q8",
@@ -876,15 +876,15 @@
    "t": "1.2",
    "e": "A data team transforms raw orders into reporting tables in BigQuery using Dataform. Occasionally duplicate order_id values and null customer_id values reach the reporting tables and break dashboards. The team wants the pipeline to stop before publishing bad data. What should it do?",
    "o": [
-    "Add Dataform assertions (uniqueKey on order_id and nonNull on customer_id) as dependencies of the reporting tables",
-    "Add a LIMIT clause to the reporting queries",
-    "Schedule a daily export of the reporting tables to Cloud Storage",
-    "Enable BI Engine on the reporting dataset"
+    "Add Dataform assertions (uniqueKey, nonNull) as dependencies of the reporting tables",
+    "Add a LIMIT clause to the reporting queries so that fewer bad rows reach the reports",
+    "Schedule a daily export of the reporting tables to Cloud Storage for later review",
+    "Enable BI Engine on the reporting dataset to speed up the reporting queries"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Add Dataform assertions (uniqueKey on order_id and nonNull on customer_id)…” está certa: assertions uniqueKey e nonNull do Dataform são consultas que falham quando acham problemas e, como dependências, bloqueiam as ações seguintes, evitando publicar dado ruim. “Add a LIMIT clause to the reporting queries” erra: LIMIT não valida nada. “Schedule a daily export of the reporting tables to Cloud Storage” erra: exportar copia o dado ruim sem detectar problemas. “Enable BI Engine on the reporting dataset” erra: BI Engine acelera consultas, não valida qualidade."
+   "x": "A opção “Add Dataform assertions (uniqueKey, nonNull) as dependencies of the reporting tables” está certa: assertions uniqueKey e nonNull do Dataform são consultas que falham quando acham problemas e, como dependências, bloqueiam as ações seguintes, evitando publicar dado ruim. “Add a LIMIT clause to the reporting queries” erra: LIMIT não valida nada. “Schedule a daily export of the reporting tables to Cloud Storage” erra: exportar copia o dado ruim sem detectar problemas. “Enable BI Engine on the reporting dataset” erra: BI Engine acelera consultas, não valida qualidade."
   },
   {
    "id": "d16q9",
@@ -892,15 +892,15 @@
    "t": "1.2",
    "e": "A streaming Dataflow pipeline reads JSON events from Pub/Sub and writes them to BigQuery. Occasionally a malformed event causes a parsing exception that repeatedly fails the pipeline. The business requires that no event is lost and that bad events can be analyzed and reprocessed later. What should the engineer do?",
    "o": [
-    "Catch the exception and silently drop the malformed event",
-    "Increase the number of Dataflow workers",
-    "Send malformed events to a dead-letter output (side output) written to a separate BigQuery table or Pub/Sub topic, and continue processing valid events",
-    "Disable acknowledgements in the Pub/Sub subscription"
+    "Catch the exception and silently drop the malformed event so that the pipeline moves on",
+    "Increase the number of Dataflow workers so that the retries finish more quickly",
+    "Send malformed events to a dead-letter table or topic and keep processing valid events",
+    "Disable acknowledgements in the Pub/Sub subscription so that failed events are not retried"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Send malformed events to a dead-letter output (side output) written to a separate…” está certa: o padrão dead-letter com side output isola os registros inválidos sem parar o fluxo e sem perdê-los, permitindo análise e reprocessamento. “Catch the exception and silently drop the malformed event” erra: descartar perde eventos, contra o requisito. “Increase the number of Dataflow workers” erra: mais workers não corrigem uma exceção de parsing determinística. “Disable acknowledgements in the Pub/Sub subscription” erra: desativar acks causaria reentrega contínua e não resolve o dado inválido."
+   "x": "A opção “Send malformed events to a dead-letter table or topic and keep processing valid events” está certa: o padrão dead-letter com side output isola os registros inválidos sem parar o fluxo e sem perdê-los, permitindo análise e reprocessamento. “Catch the exception and silently drop the malformed event” erra: descartar perde eventos, contra o requisito. “Increase the number of Dataflow workers” erra: mais workers não corrigem uma exceção de parsing determinística. “Disable acknowledgements in the Pub/Sub subscription” erra: desativar acks causaria reentrega contínua e não resolve o dado inválido."
   },
   {
    "id": "d16q10",
@@ -911,14 +911,14 @@
     "Rely on time travel with the default window for recent accidental changes",
     "Create a monthly table snapshot with a 365-day expiration",
     "Create a monthly full copy of the table using CREATE TABLE AS SELECT",
-    "Increase the fail-safe period to one year",
-    "Create a clone every month and never expire it"
+    "Increase the fail-safe period to one year for the table",
+    "Create a clone every month and keep it without any expiration"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Rely on time travel with the default window for recent accidental changes” e “Create a monthly table snapshot with a 365-day expiration” estão corretas: time travel resolve erros recentes sem custo operacional, e snapshots mensais com expiração de 365 dias guardam pontos no tempo cobrando só a diferença em relação à tabela base. “Create a monthly full copy of the table using CREATE TABLE AS SELECT” erra: cópia completa duplica o armazenamento da tabela grande a cada mês, o que é o mais caro. “Increase the fail-safe period to one year” erra: o fail-safe é fixo em 7 dias e não pode ser estendido. “Create a clone every month and never expire it” erra: clone é gravável e útil para testes, mas sem expiração acumula custo e não é feito para retenção de auditoria; snapshot é o recurso certo."
+   "x": "As opções “Rely on time travel with the default window for recent accidental changes” e “Create a monthly table snapshot with a 365-day expiration” estão corretas: time travel resolve erros recentes sem custo operacional, e snapshots mensais com expiração de 365 dias guardam pontos no tempo cobrando só a diferença em relação à tabela base. “Create a monthly full copy of the table using CREATE TABLE AS SELECT” erra: cópia completa duplica o armazenamento da tabela grande a cada mês, o que é o mais caro. “Increase the fail-safe period to one year” erra: o fail-safe é fixo em 7 dias e não pode ser estendido. “Create a clone every month and keep it without any expiration” erra: clone é gravável e útil para testes, mas sem expiração acumula custo e não é feito para retenção de auditoria; snapshot é o recurso certo."
   }
  ]
 };
@@ -1193,15 +1193,15 @@
    "t": "4.1",
    "e": "A sales dashboard built in Looker Studio queries a 60 GB aggregated BigQuery table. About 300 users open it each morning and complain of 8 to 15 second load times. The business wants sub-second responses with minimal changes to the dashboard queries. What should the data engineer do?",
    "o": [
-    "Export the table to Cloud Storage and use a CSV data source",
-    "Create a BI Engine capacity reservation for the project and location, optionally limited to the table as a preferred table",
-    "Convert the table to a Bigtable table",
-    "Increase the on-demand slot limit for the project"
+    "Export the table to Cloud Storage and use a CSV data source in the dashboard",
+    "Create a BI Engine capacity reservation for the project and location of the table",
+    "Convert the table to a Bigtable table and query it from the dashboard",
+    "Increase the on-demand slot limit for the project to speed up the queries for all dashboard users"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Create a BI Engine capacity reservation for the project and location, optionally limited…” está certa: BI Engine mantém em memória as colunas e partições consultadas e entrega subsegundo sem mudar as consultas do dashboard. “Export the table to Cloud Storage and use a CSV data source” erra: CSV é mais lento, perde o SQL e a governança. “Convert the table to a Bigtable table” erra: migrar para Bigtable exige reescrever o acesso e é uma mudança desproporcional. “Increase the on-demand slot limit for the project” erra: o limite de slots não é o gargalo de latência de leitura; o problema é a latência de leitura repetida, não a falta de slots."
+   "x": "A opção “Create a BI Engine capacity reservation for the project and location of the table” está certa: BI Engine mantém em memória as colunas e partições consultadas e entrega subsegundo sem mudar as consultas do dashboard. “Export the table to Cloud Storage and use a CSV data source” erra: CSV é mais lento, perde o SQL e a governança. “Convert the table to a Bigtable table” erra: migrar para Bigtable exige reescrever o acesso e é uma mudança desproporcional. “Increase the on-demand slot limit for the project” erra: o limite de slots não é o gargalo de latência de leitura; o problema é a latência de leitura repetida, não a falta de slots."
   },
   {
    "id": "d17q2",
@@ -1209,10 +1209,10 @@
    "t": "4.1",
    "e": "A BigQuery fact table receives new rows every few minutes. Dozens of dashboards run the same query that sums revenue by store and day over the entire history. The team wants lower query cost and latency with the least maintenance, and results must reflect recent data automatically. Which solution fits best?",
    "o": [
-    "A logical view with the aggregation query",
+    "A logical view with the aggregation query on top of the table",
     "A materialized view that aggregates revenue by store and day",
     "A scheduled query that rewrites a summary table once a day",
-    "Query result caching only"
+    "Query result caching only, without precomputing the aggregation"
    ],
    "c": [
     1
@@ -1225,15 +1225,15 @@
    "t": "4.3",
    "e": "The finance team owns a BigQuery dataset in project A with a table containing salary and employee names. The HR analytics team in project B must query only department-level averages and must not have any access to the underlying table. What should be done?",
    "o": [
-    "Grant the HR analytics team BigQuery Data Viewer on the finance dataset",
-    "Copy the table to project B every night",
-    "Create a view in a separate dataset that returns department averages, authorize it on the finance dataset, and grant the HR team access only to the view dataset",
-    "Export a CSV with the averages and email it every week"
+    "Grant the HR analytics team BigQuery Data Viewer on the finance dataset and trust them to use averages",
+    "Copy the table to project B every night and let the HR analytics team query the full copy",
+    "Create an authorized view of department averages in a separate dataset and share only that dataset with HR",
+    "Export a CSV with the averages and email it every week to the HR analytics team"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Create a view in a separate dataset that returns department averages, authorize it…” está certa: a authorized view lê a tabela de origem em nome do usuário, que só precisa de acesso ao dataset da view, entregando agregados sem dar acesso aos dados base. “Grant the HR analytics team BigQuery Data Viewer on the finance dataset” erra: Data Viewer no dataset dá acesso à tabela completa com salários. “Copy the table to project B every night” erra: a cópia exporia os mesmos dados no projeto B e envelhece. “Export a CSV with the averages and email it every week” erra: CSV por e-mail é uma cópia manual, fora de governança, sem consulta interativa."
+   "x": "A opção “Create an authorized view of department averages in a separate dataset and share…” está certa: a authorized view lê a tabela de origem em nome do usuário, que só precisa de acesso ao dataset da view, entregando agregados sem dar acesso aos dados base. “Grant the HR analytics team BigQuery Data Viewer on the finance dataset” erra: Data Viewer no dataset dá acesso à tabela completa com salários. “Copy the table to project B every night” erra: a cópia exporia os mesmos dados no projeto B e envelhece. “Export a CSV with the averages and email it every week” erra: CSV por e-mail é uma cópia manual, fora de governança, sem consulta interativa."
   },
   {
    "id": "d17q4",
@@ -1241,15 +1241,15 @@
    "t": "4.3",
    "e": "A data provider wants to offer a curated BigQuery dataset to dozens of customers in different organizations. Customers should query it from their own projects without the provider copying data for each of them, and the provider must be able to revoke access at any time. What is the best approach?",
    "o": [
-    "Publish the dataset as a listing in a private Analytics Hub exchange and let customers subscribe",
-    "Export the dataset to Cloud Storage weekly and share the bucket URL",
+    "Publish a listing in a private Analytics Hub exchange and let customers subscribe",
+    "Export the dataset to Cloud Storage weekly and share the bucket URL with every customer",
     "Add each customer user as BigQuery Data Viewer on the provider dataset one by one",
     "Create one copy of the dataset per customer with a scheduled copy job"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Publish the dataset as a listing in a private Analytics Hub exchange and let customers…” está certa: o Analytics Hub entrega um linked dataset somente leitura por assinante, sem cópia, com o publisher controlando e podendo revogar a assinatura. “Export the dataset to Cloud Storage weekly and share the bucket URL” erra: exportação cria cópias que envelhecem e perde a consulta em SQL. “Add each customer user as BigQuery Data Viewer on the provider dataset one by one” erra: concede acesso direto ao projeto do provedor, é difícil de gerenciar em dezenas de organizações e mistura o custo de consulta com o provedor. “Create one copy of the dataset per customer with a scheduled copy job” erra: copiar para cada cliente multiplica armazenamento e manutenção, justamente o que o enunciado quer evitar."
+   "x": "A opção “Publish a listing in a private Analytics Hub exchange and let customers subscribe” está certa: o Analytics Hub entrega um linked dataset somente leitura por assinante, sem cópia, com o publisher controlando e podendo revogar a assinatura. “Export the dataset to Cloud Storage weekly and share the bucket URL” erra: exportação cria cópias que envelhecem e perde a consulta em SQL. “Add each customer user as BigQuery Data Viewer on the provider dataset one by one” erra: concede acesso direto ao projeto do provedor, é difícil de gerenciar em dezenas de organizações e mistura o custo de consulta com o provedor. “Create one copy of the dataset per customer with a scheduled copy job” erra: copiar para cada cliente multiplica armazenamento e manutenção, justamente o que o enunciado quer evitar."
   },
   {
    "id": "d17q5",
@@ -1257,15 +1257,15 @@
    "t": "4.1",
    "e": "A platform team suspects that a few queries are responsible for most of the BigQuery cost in the last 7 days. They want a ranked list of the most expensive queries across the project using SQL. What should they use?",
    "o": [
-    "Cloud Monitoring uptime checks",
-    "Cloud Audit Logs Admin Activity",
-    "Query the INFORMATION_SCHEMA.JOBS view and order by total_bytes_billed or total_slot_ms",
-    "The BigQuery query result cache"
+    "Cloud Monitoring uptime checks configured for the BigQuery endpoints",
+    "Cloud Audit Logs Admin Activity entries for the BigQuery jobs",
+    "Query INFORMATION_SCHEMA.JOBS and order by total_bytes_billed or total_slot_ms",
+    "The BigQuery query result cache, listing the cached queries of the project over the last week"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Query the INFORMATION_SCHEMA.JOBS view and order by total_bytes_billed or total_slot_ms” está certa: INFORMATION_SCHEMA.JOBS traz bytes cobrados, slot time, usuário e texto de cada job, permitindo ranquear as consultas mais caras. “Cloud Monitoring uptime checks” erra: uptime checks medem disponibilidade de endpoints, não custo de consultas. “Cloud Audit Logs Admin Activity” erra: Admin Activity registra mudanças de configuração, não o consumo de cada consulta. “The BigQuery query result cache” erra: o cache guarda resultados, não estatísticas de custo."
+   "x": "A opção “Query INFORMATION_SCHEMA.JOBS and order by total_bytes_billed or total_slot_ms” está certa: INFORMATION_SCHEMA.JOBS traz bytes cobrados, slot time, usuário e texto de cada job, permitindo ranquear as consultas mais caras. “Cloud Monitoring uptime checks” erra: uptime checks medem disponibilidade de endpoints, não custo de consultas. “Cloud Audit Logs Admin Activity” erra: Admin Activity registra mudanças de configuração, não o consumo de cada consulta. “The BigQuery query result cache” erra: o cache guarda resultados, não estatísticas de custo."
   },
   {
    "id": "d17q6",
@@ -1273,15 +1273,15 @@
    "t": "4.1",
    "e": "In the execution graph of a slow BigQuery join, one stage shows that the maximum compute time of a single worker is many times the average. Over 40% of the join keys on the large table are NULL. What is the most likely problem and fix?",
    "o": [
-    "The query is reading too many columns; replace SELECT * with a column list",
-    "The slot reservation is too small; buy more slots",
-    "Result caching is disabled; enable it",
-    "Data skew on the join key; filter or handle NULL keys before the join and aggregate early"
+    "The query is reading too many columns; replace SELECT * with an explicit column list for the join",
+    "The slot reservation is too small; buy more slots and rerun the query",
+    "Result caching is disabled; enable it so that repeated queries run faster",
+    "Data skew on the join key; handle NULL keys before the join and aggregate earlier"
    ],
    "c": [
     3
    ],
-   "x": "A opção “Data skew on the join key; filter or handle NULL keys before the join and aggregate early” está certa: máximo muito acima da média em um stage indica skew, e muitos NULL na chave concentram o trabalho em poucos workers; filtrar ou tratar a chave e agregar antes do join resolve. “The query is reading too many columns; replace SELECT * with a column list” erra: SELECT * é um problema de bytes lidos, mas não explica workers desbalanceados. “The slot reservation is too small; buy more slots” erra: mais slots não resolvem uma chave concentrada em poucos workers. “Result caching is disabled; enable it” erra: cache afeta repetição de consultas idênticas, não o desempenho de uma execução com skew."
+   "x": "A opção “Data skew on the join key; handle NULL keys before the join and aggregate earlier” está certa: máximo muito acima da média em um stage indica skew, e muitos NULL na chave concentram o trabalho em poucos workers; filtrar ou tratar a chave e agregar antes do join resolve. “The query is reading too many columns; replace SELECT * with an explicit column list for the join” erra: SELECT * é um problema de bytes lidos, mas não explica workers desbalanceados. “The slot reservation is too small; buy more slots” erra: mais slots não resolvem uma chave concentrada em poucos workers. “Result caching is disabled; enable it” erra: cache afeta repetição de consultas idênticas, não o desempenho de uma execução com skew."
   },
   {
    "id": "d17q7",
@@ -1289,17 +1289,17 @@
    "t": "4.1",
    "e": "A 5 TB BigQuery events table is queried by dashboards that always filter on event_date and usually on customer_id. Queries scan far more data than needed and are slow and costly. Choose two.",
    "o": [
-    "Partition the table by event_date",
-    "Cluster the table by customer_id",
+    "Partition the table by event_date so that queries prune partitions",
+    "Cluster the table by customer_id to sort the data inside each partition",
     "Create one table per day with a date suffix instead of partitioning",
-    "Add LIMIT 1000 to every dashboard query",
-    "Convert all columns to STRING to simplify filtering"
+    "Add LIMIT 1000 to every dashboard query to reduce the data read",
+    "Convert all columns to STRING to simplify the filtering logic"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Partition the table by event_date” e “Cluster the table by customer_id” estão corretas: partição por event_date poda partições inteiras e cluster por customer_id organiza os blocos para pular dados dentro de cada partição, reduzindo bytes lidos e tempo. “Create one table per day with a date suffix instead of partitioning” erra: tabelas fragmentadas por sufixo geram sobrecarga de metadados e são pior que a tabela particionada. “Add LIMIT 1000 to every dashboard query” erra: LIMIT não reduz bytes lidos em consulta sem cluster que precisa agregar. “Convert all columns to STRING to simplify filtering” erra: converter tudo para STRING piora compressão, tipos e filtros e não ajuda a podar dados."
+   "x": "As opções “Partition the table by event_date” e “Cluster the table by customer_id” estão corretas: partição por event_date poda partições inteiras e cluster por customer_id organiza os blocos para pular dados dentro de cada partição, reduzindo bytes lidos e tempo. “Create one table per day with a date suffix instead of partitioning” erra: tabelas fragmentadas por sufixo geram sobrecarga de metadados e são pior que a tabela particionada. “Add LIMIT 1000 to every dashboard query” erra: LIMIT não reduz bytes lidos em consulta sem cluster que precisa agregar. “Convert all columns to STRING to simplify the filtering logic” erra: converter tudo para STRING piora compressão, tipos e filtros e não ajuda a podar dados."
   },
   {
    "id": "d17q8",
@@ -1323,15 +1323,15 @@
    "t": "4.1",
    "e": "A dashboard refreshes every minute and each refresh runs the same BigQuery query, which includes WHERE event_ts >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY). The project is charged for the full scan every time. What explains this and what is the fix?",
    "o": [
-    "Cached results are only kept for one second; extend the cache duration in project settings",
-    "Queries with non-deterministic functions such as CURRENT_TIMESTAMP are not served from the cache; compute the time boundary outside the query and pass it as a parameter or literal",
-    "The dashboard user needs the BigQuery Admin role to use the cache",
-    "Cached results require a destination table; add one to the query"
+    "Cached results are only kept for one second, so extend the cache duration in the project settings",
+    "CURRENT_TIMESTAMP is non-deterministic and bypasses the cache; pass the time boundary as a parameter",
+    "The dashboard user needs the BigQuery Admin role to be able to read the cached results of queries",
+    "Cached results require a destination table to be stored, so one must be added to the query job"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Queries with non-deterministic functions such as CURRENT_TIMESTAMP are not served…” está certa: funções não determinísticas como CURRENT_TIMESTAMP() impedem o uso do cache, e passar o limite de tempo como parâmetro ou literal (por exemplo arredondado) permite acertos de cache gratuitos. “Cached results are only kept for one second; extend the cache duration in project settings” erra: o cache dura cerca de 24 horas e não é configurável por projeto. “The dashboard user needs the BigQuery Admin role to use the cache” erra: o cache não depende de papel de administrador. “Cached results require a destination table; add one to the query” erra: usar tabela de destino também desabilita o cache, é o oposto do necessário."
+   "x": "A opção “CURRENT_TIMESTAMP is non-deterministic and bypasses the cache; pass the time…” está certa: funções não determinísticas como CURRENT_TIMESTAMP() impedem o uso do cache, e passar o limite de tempo como parâmetro ou literal (por exemplo arredondado) permite acertos de cache gratuitos. “Cached results are only kept for one second, so extend the cache duration in the project settings” erra: o cache dura cerca de 24 horas e não é configurável por projeto. “The dashboard user needs the BigQuery Admin role to be able to read the cached results of queries” erra: o cache não depende de papel de administrador. “Cached results require a destination table to be stored, so one must be added to the query job” erra: usar tabela de destino também desabilita o cache, é o oposto do necessário."
   },
   {
    "id": "d17q10",
@@ -1339,15 +1339,15 @@
    "t": "4.3",
    "e": "A company stores customer data in a BigQuery dataset in the EU multi-region. An analyst tries to join it with a Google public dataset hosted in the US multi-region in a single query and gets a location error. What is the best way to proceed?",
    "o": [
-    "Use a legacy SQL query, which ignores locations",
-    "Grant the analyst BigQuery Admin on the public project",
-    "Create the working dataset in the US multi-region if policy allows, or copy the needed public tables into an EU dataset, then run the join",
-    "Set the query job location to Asia to match both datasets"
+    "Use a legacy SQL query, which ignores the locations of the datasets in the join and runs anywhere",
+    "Grant the analyst BigQuery Admin on the public project so that the join is allowed",
+    "Run the work in the US if policy allows, or copy the public tables into an EU dataset",
+    "Set the query job location to Asia to match both of the datasets in the join"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Create the working dataset in the US multi-region if policy allows, or copy the needed…” está certa: uma consulta só pode referenciar dados na mesma localização, então é preciso trazer os dados para a mesma localização (respeitando a política de residência de dados) ou copiar as tabelas públicas necessárias para o dataset na UE. “Use a legacy SQL query, which ignores locations” erra: o SQL legado também respeita localização. “Grant the analyst BigQuery Admin on the public project” erra: permissão não resolve incompatibilidade de localização. “Set the query job location to Asia to match both datasets” erra: definir uma terceira localização não faz os dados existirem nela."
+   "x": "A opção “Run the work in the US if policy allows, or copy the public tables into…” está certa: uma consulta só pode referenciar dados na mesma localização, então é preciso trazer os dados para a mesma localização (respeitando a política de residência de dados) ou copiar as tabelas públicas necessárias para o dataset na UE. “Use a legacy SQL query, which ignores the locations of the datasets in the join and runs anywhere” erra: o SQL legado também respeita localização. “Grant the analyst BigQuery Admin on the public project” erra: permissão não resolve incompatibilidade de localização. “Set the query job location to Asia to match both of the datasets in the join” erra: definir uma terceira localização não faz os dados existirem nela."
   }
  ],
  "lab": {
@@ -1688,14 +1688,14 @@
    "e": "A retail analytics team knows SQL well but has no ML engineers. Customer purchase history is already in BigQuery and they want to build a churn classifier and score customers daily, without exporting data or managing infrastructure. Which approach should they choose?",
    "o": [
     "Export the data to Cloud Storage and train a custom TensorFlow model on a GPU cluster",
-    "Use BigQuery ML with CREATE MODEL (for example a logistic regression or boosted tree classifier) and ML.PREDICT on a schedule",
-    "Load the data into Cloud SQL and run a stored procedure for scoring",
-    "Build a Dataflow pipeline that implements gradient boosting in Beam"
+    "Use BigQuery ML: CREATE MODEL with a classifier such as logistic regression, and ML.PREDICT on a schedule",
+    "Load the data into Cloud SQL and run a stored procedure that scores each customer every day",
+    "Build a Dataflow pipeline that implements gradient boosting in Beam and trains it on the history"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Use BigQuery ML with CREATE MODEL (for example a logistic regression or boosted tree…” está certa: BQML treina e prevê com SQL dentro do BigQuery, sem mover dados nem gerenciar infraestrutura, e ML.PREDICT pode rodar em consulta agendada. “Export the data to Cloud Storage and train a custom TensorFlow model on a GPU cluster” erra: exige exportar dados, engenharia de ML e infraestrutura de GPU, desnecessários para dados tabulares. “Load the data into Cloud SQL and run a stored procedure for scoring” erra: Cloud SQL não é plataforma de ML e obriga a mover os dados. “Build a Dataflow pipeline that implements gradient boosting in Beam” erra: implementar o algoritmo no Beam é complexo e não gerenciado; o BQML já oferece o modelo pronto."
+   "x": "A opção “Use BigQuery ML: CREATE MODEL with a classifier such as logistic regression, and ML.PREDICT…” está certa: BQML treina e prevê com SQL dentro do BigQuery, sem mover dados nem gerenciar infraestrutura, e ML.PREDICT pode rodar em consulta agendada. “Export the data to Cloud Storage and train a custom TensorFlow model on a GPU cluster” erra: exige exportar dados, engenharia de ML e infraestrutura de GPU, desnecessários para dados tabulares. “Load the data into Cloud SQL and run a stored procedure that scores each customer every day” erra: Cloud SQL não é plataforma de ML e obriga a mover os dados. “Build a Dataflow pipeline that implements gradient boosting in Beam” erra: implementar o algoritmo no Beam é complexo e não gerenciado; o BQML já oferece o modelo pronto."
   },
   {
    "id": "d18q2",
@@ -1703,15 +1703,15 @@
    "t": "4.2",
    "e": "A data engineer trains a BigQuery ML model using bucketized and scaled features computed in the training query. Later, analysts call ML.PREDICT with raw columns and the predictions are wrong because the raw values were not preprocessed. How should the model be created to avoid this?",
    "o": [
-    "Use the TRANSFORM clause in CREATE MODEL so preprocessing is stored in the model and applied automatically at prediction",
-    "Ask every analyst to repeat the preprocessing SQL manually before each prediction",
-    "Train the model with fewer features",
-    "Export the model weights and apply them in a spreadsheet"
+    "Use TRANSFORM in CREATE MODEL so that preprocessing is stored in the model and reused",
+    "Ask every analyst to repeat the same preprocessing SQL manually before each prediction call",
+    "Train the model with fewer features, so that less preprocessing is needed at all",
+    "Export the model weights and apply them in a spreadsheet for each prediction"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Use the TRANSFORM clause in CREATE MODEL so preprocessing is stored in the model…” está certa: com TRANSFORM, o pré-processamento fica dentro do modelo e ML.PREDICT aplica as mesmas transformações às colunas brutas, evitando o desvio entre treino e previsão. “Ask every analyst to repeat the preprocessing SQL manually before each prediction” erra: repetir manualmente é frágil e é a causa do erro. “Train the model with fewer features” erra: menos features não resolve a inconsistência de pré-processamento. “Export the model weights and apply them in a spreadsheet” erra: exportar pesos para planilha é impraticável e continua sem aplicar o pré-processamento."
+   "x": "A opção “Use TRANSFORM in CREATE MODEL so that preprocessing is stored in the model and reused” está certa: com TRANSFORM, o pré-processamento fica dentro do modelo e ML.PREDICT aplica as mesmas transformações às colunas brutas, evitando o desvio entre treino e previsão. “Ask every analyst to repeat the same preprocessing SQL manually before each prediction call” erra: repetir manualmente é frágil e é a causa do erro. “Train the model with fewer features” erra: menos features não resolve a inconsistência de pré-processamento. “Export the model weights and apply them in a spreadsheet” erra: exportar pesos para planilha é impraticável e continua sem aplicar o pré-processamento."
   },
   {
    "id": "d18q3",
@@ -1719,17 +1719,17 @@
    "t": "4.2",
    "e": "A bank builds a fraud classifier where only 0.4% of transactions are fraud. The first model shows 99.6% accuracy but misses most fraud cases. Choose two.",
    "o": [
-    "Set class weights (for example AUTO_CLASS_WEIGHTS=TRUE) or resample the training data",
-    "Evaluate with precision, recall, F1 or AUC and tune the decision threshold",
-    "Report accuracy only, because it is already very high",
-    "Evaluate the model on the training data to get stable metrics",
-    "Remove the label column to reduce bias"
+    "Set class weights (AUTO_CLASS_WEIGHTS=TRUE) or resample the training data",
+    "Evaluate with precision, recall, F1 or AUC and tune the threshold",
+    "Report accuracy only, because it is already very high for the model",
+    "Evaluate the model on the training data to get more stable metrics",
+    "Remove the label column from the training data to reduce the bias"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Set class weights (for example AUTO_CLASS_WEIGHTS=TRUE) or resample the training data” e “Evaluate with precision, recall, F1 or AUC and tune the decision threshold” estão corretas: pesos de classe ou reamostragem fazem o modelo dar importância à classe rara, e métricas como precisão, recall, F1 e AUC com ajuste de limiar mostram o desempenho real nos casos de fraude. “Report accuracy only, because it is already very high” erra: a acurácia é enganosa, pois um modelo que nunca prevê fraude já tem 99,6%. “Evaluate the model on the training data to get stable metrics” erra: avaliar no treino esconde o sobreajuste. “Remove the label column to reduce bias” erra: remover o rótulo impede o aprendizado supervisionado."
+   "x": "As opções “Set class weights (AUTO_CLASS_WEIGHTS=TRUE) or resample the training data” e “Evaluate with precision, recall, F1 or AUC and tune the threshold” estão corretas: pesos de classe ou reamostragem fazem o modelo dar importância à classe rara, e métricas como precisão, recall, F1 e AUC com ajuste de limiar mostram o desempenho real nos casos de fraude. “Report accuracy only, because it is already very high” erra: a acurácia é enganosa, pois um modelo que nunca prevê fraude já tem 99,6%. “Evaluate the model on the training data to get more stable metrics” erra: avaliar no treino esconde o sobreajuste. “Remove the label column from the training data to reduce the bias” erra: remover o rótulo impede o aprendizado supervisionado."
   },
   {
    "id": "d18q4",
@@ -1737,15 +1737,15 @@
    "t": "4.2",
    "e": "A churn model shows 99% AUC during evaluation but performs poorly in production. A review shows one feature, days_since_cancellation_request, which is populated only for customers who already asked to cancel. What is the root cause and fix?",
    "o": [
-    "Underfitting; use a simpler model",
-    "Data leakage; remove features not available at prediction time and split data by time",
-    "Too many training rows; sample fewer rows",
-    "Missing regularization; increase the learning rate"
+    "Underfitting; use a simpler model and train it for fewer iterations",
+    "Data leakage; remove features unavailable at prediction time and split by time",
+    "Too many training rows; sample fewer rows from the training data",
+    "Missing regularization; increase the learning rate and train the model for many more iterations"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Data leakage; remove features not available at prediction time and split data by time” está certa: a feature só existe depois do evento que se quer prever, o que revela o rótulo (vazamento), explicando a métrica irreal; deve-se remover a coluna e construir features só com dados anteriores ao momento da previsão, dividindo por tempo. “Underfitting; use a simpler model” erra: o sintoma é métrica altíssima, não subajuste. “Too many training rows; sample fewer rows” erra: mais ou menos linhas não corrige uma coluna que contém a resposta. “Missing regularization; increase the learning rate” erra: aumentar a taxa de aprendizado não afeta o vazamento."
+   "x": "A opção “Data leakage; remove features unavailable at prediction time and split by time” está certa: a feature só existe depois do evento que se quer prever, o que revela o rótulo (vazamento), explicando a métrica irreal; deve-se remover a coluna e construir features só com dados anteriores ao momento da previsão, dividindo por tempo. “Underfitting; use a simpler model” erra: o sintoma é métrica altíssima, não subajuste. “Too many training rows; sample fewer rows” erra: mais ou menos linhas não corrige uma coluna que contém a resposta. “Missing regularization; increase the learning rate” erra: aumentar a taxa de aprendizado não afeta o vazamento."
   },
   {
    "id": "d18q5",
@@ -1753,8 +1753,8 @@
    "t": "4.2",
    "e": "A utility company stores three years of daily energy consumption per region in BigQuery. It wants a next-30-days forecast that accounts for weekly and yearly seasonality, using SQL only. Which option is most appropriate?",
    "o": [
-    "A BigQuery ML k-means model",
-    "A BigQuery ML matrix factorization model",
+    "A BigQuery ML k-means model on the daily series",
+    "A BigQuery ML matrix factorization model on regions",
     "A BigQuery ML ARIMA_PLUS model with ML.FORECAST",
     "A logistic regression model on the date column"
    ],
@@ -1769,15 +1769,15 @@
    "t": "4.2",
    "e": "A data science team hosts a large custom model on a Vertex AI endpoint with GPUs. The analytics team wants to score rows stored in BigQuery with that model using SQL, without exporting data to files. What should they use?",
    "o": [
-    "Import the model into BigQuery ML as a TensorFlow SavedModel regardless of its size",
-    "Create a BigQuery ML remote model that references the Vertex AI endpoint through a connection and call ML.PREDICT",
-    "Copy the data to Bigtable and call the endpoint from the application",
-    "Export the table to CSV and send it to the endpoint manually"
+    "Import the model into BigQuery ML as a TensorFlow SavedModel regardless of its size or hardware",
+    "Create a BigQuery ML remote model over the endpoint via a connection and call ML.PREDICT",
+    "Copy the data to Bigtable and call the endpoint from the application code for each row",
+    "Export the table to CSV and send the files to the endpoint manually in batches"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Create a BigQuery ML remote model that references the Vertex AI endpoint through…” está certa: o modelo remoto aponta para o endpoint do Vertex AI por uma conexão, e a inferência é feita lá (com GPU) enquanto o SQL permanece no BigQuery. “Import the model into BigQuery ML as a TensorFlow SavedModel regardless of its size” erra: importar exige modelo compatível e pequeno o bastante para rodar dentro do BigQuery, e perderia a GPU do endpoint. “Copy the data to Bigtable and call the endpoint from the application” erra: move dados e exige código de aplicação. “Export the table to CSV and send it to the endpoint manually” erra: exportar CSV e envio manual não é uma solução escalável nem automatizada."
+   "x": "A opção “Create a BigQuery ML remote model over the endpoint via a connection and call ML.PREDICT” está certa: o modelo remoto aponta para o endpoint do Vertex AI por uma conexão, e a inferência é feita lá (com GPU) enquanto o SQL permanece no BigQuery. “Import the model into BigQuery ML as a TensorFlow SavedModel regardless of its size” erra: importar exige modelo compatível e pequeno o bastante para rodar dentro do BigQuery, e perderia a GPU do endpoint. “Copy the data to Bigtable and call the endpoint from the application” erra: move dados e exige código de aplicação. “Export the table to CSV and send the files to the endpoint manually in batches” erra: exportar CSV e envio manual não é uma solução escalável nem automatizada."
   },
   {
    "id": "d18q7",
@@ -1785,15 +1785,15 @@
    "t": "4.2",
    "e": "An e-commerce company has 3 million product descriptions in BigQuery and wants a feature that returns the 10 products most similar in meaning to a shopper's free-text query, with low latency. Which design is most appropriate?",
    "o": [
-    "Use LIKE '%query%' filters on the description column",
-    "Generate embeddings with ML.GENERATE_EMBEDDING, create a vector index, and use VECTOR_SEARCH with top_k of 10",
-    "Export descriptions to CSV and sort them alphabetically",
-    "Train a k-means model on product price"
+    "Use LIKE '%query%' filters on the description column of the product table",
+    "Generate embeddings with ML.GENERATE_EMBEDDING and use VECTOR_SEARCH with top_k of 10",
+    "Export descriptions to CSV and sort them alphabetically by the first word of each description",
+    "Train a k-means model on product price and return the nearest cluster"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Generate embeddings with ML.GENERATE_EMBEDDING, create a vector index, and use…” está certa: embeddings capturam significado, o índice vetorial dá busca aproximada rápida em milhões de vetores e VECTOR_SEARCH devolve os 10 mais próximos. “Use LIKE '%query%' filters on the description column” erra: LIKE é correspondência literal de texto, não encontra sinônimos nem semelhança de significado. “Export descriptions to CSV and sort them alphabetically” erra: ordenar alfabeticamente não tem relação com semelhança. “Train a k-means model on product price” erra: k-means por preço agrupa por valor e não por descrição."
+   "x": "A opção “Generate embeddings with ML.GENERATE_EMBEDDING and use VECTOR_SEARCH with top_k of 10” está certa: embeddings capturam significado, o índice vetorial dá busca aproximada rápida em milhões de vetores e VECTOR_SEARCH devolve os 10 mais próximos. “Use LIKE '%query%' filters on the description column” erra: LIKE é correspondência literal de texto, não encontra sinônimos nem semelhança de significado. “Export descriptions to CSV and sort them alphabetically” erra: ordenar alfabeticamente não tem relação com semelhança. “Train a k-means model on product price” erra: k-means por preço agrupa por valor e não por descrição."
   },
   {
    "id": "d18q8",
@@ -1801,17 +1801,17 @@
    "t": "4.2",
    "e": "A company wants a chatbot that answers questions using thousands of internal policy PDFs stored in Cloud Storage. The PDFs change every week and answers must be grounded in the current documents. The data lives in BigQuery and Cloud Storage. Choose two steps that belong to the solution.",
    "o": [
-    "Split the extracted text into chunks, generate embeddings for them, and store them in a BigQuery table (with a vector index if large)",
-    "At question time, embed the question, retrieve the nearest chunks with VECTOR_SEARCH, and include them in the prompt sent to the LLM",
-    "Fine-tune the LLM from scratch every time a PDF changes",
-    "Place all the PDFs in every prompt",
-    "Disable embeddings and search only by file name"
+    "Split the extracted text into chunks, embed them, and store them in BigQuery with a vector index if large",
+    "At question time, embed the question, retrieve nearest chunks with VECTOR_SEARCH, and add them to the prompt",
+    "Fine-tune the LLM from scratch every time a PDF changes, using the full set of documents again",
+    "Place all the PDFs in every prompt so that the model sees every policy on every question",
+    "Disable embeddings and search only by file name to pick the policy documents for each question"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Split the extracted text into chunks, generate embeddings for them, and store them…” e “At question time, embed the question, retrieve the nearest chunks with VECTOR_SEARCH,…” estão corretas: são as etapas centrais do RAG: indexar os documentos como embeddings e, na pergunta, recuperar os trechos mais próximos e colocá-los no prompt para ancorar a resposta; atualizar os documentos significa apenas reindexar. “Fine-tune the LLM from scratch every time a PDF changes” erra: ajustar o LLM a cada semana é caro e lento e não garante respostas atuais. “Place all the PDFs in every prompt” erra: milhares de PDFs não cabem na janela de contexto e seriam muito caros. “Disable embeddings and search only by file name” erra: o nome do arquivo não representa o conteúdo."
+   "x": "As opções “Split the extracted text into chunks, embed them, and store them in BigQuery…” e “At question time, embed the question, retrieve nearest chunks with VECTOR_SEARCH, and…” estão corretas: são as etapas centrais do RAG: indexar os documentos como embeddings e, na pergunta, recuperar os trechos mais próximos e colocá-los no prompt para ancorar a resposta; atualizar os documentos significa apenas reindexar. “Fine-tune the LLM from scratch every time a PDF changes” erra: ajustar o LLM a cada semana é caro e lento e não garante respostas atuais. “Place all the PDFs in every prompt” erra: milhares de PDFs não cabem na janela de contexto e seriam muito caros. “Disable embeddings and search only by file name” erra: o nome do arquivo não representa o conteúdo."
   },
   {
    "id": "d18q9",
@@ -1819,15 +1819,15 @@
    "t": "4.2",
    "e": "A company lets business users ask questions in natural language and uses a Gemini model to generate BigQuery SQL that is executed automatically. The security team is worried about wrong results, large bills and data exposure. Which design best reduces the risk?",
    "o": [
-    "Run the generated SQL with a read-only identity limited to authorized views, enforce dry run and maximum bytes billed, and have a human review new queries",
-    "Give the service account BigQuery Admin so the model can fix its own errors",
-    "Disable audit logs to reduce cost",
-    "Allow the model to choose any dataset in the organization for better answers"
+    "Run the generated SQL as a read-only identity on authorized views, with a bytes billed cap and human review",
+    "Give the service account BigQuery Admin so that the model can fix its own errors automatically",
+    "Disable audit logs to reduce cost, since the SQL is generated by a trusted Gemini model",
+    "Allow the model to choose any dataset in the organization for better answers to users"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Run the generated SQL with a read-only identity limited to authorized views, enforce dry…” está certa: menor privilégio e views autorizadas limitam o que pode ser lido, dry run e bytes máximos limitam custo, e a revisão humana reduz o risco de métricas erradas ou alucinadas. “Give the service account BigQuery Admin so the model can fix its own errors” erra: Admin permite escrita e remoção e amplia o dano de uma consulta errada ou de injeção de prompt. “Disable audit logs to reduce cost” erra: desligar auditoria remove a rastreabilidade. “Allow the model to choose any dataset in the organization for better answers” erra: acesso amplo aumenta a exposição de dados."
+   "x": "A opção “Run the generated SQL as a read-only identity on authorized views, with a bytes…” está certa: menor privilégio e views autorizadas limitam o que pode ser lido, dry run e bytes máximos limitam custo, e a revisão humana reduz o risco de métricas erradas ou alucinadas. “Give the service account BigQuery Admin so that the model can fix its own errors automatically” erra: Admin permite escrita e remoção e amplia o dano de uma consulta errada ou de injeção de prompt. “Disable audit logs to reduce cost” erra: desligar auditoria remove a rastreabilidade. “Allow the model to choose any dataset in the organization for better answers” erra: acesso amplo aumenta a exposição de dados."
   },
   {
    "id": "d18q10",
@@ -1835,15 +1835,15 @@
    "t": "4.2",
    "e": "A machine learning team trains models on features computed in BigQuery. In production, a recommendation service needs the same features at low latency, and the team wants consistent feature definitions between training and online serving plus a repeatable retraining workflow. Which combination fits best?",
    "o": [
-    "Vertex AI Feature Store for feature serving and Vertex AI Pipelines for the retraining workflow",
+    "Vertex AI Feature Store for serving and Vertex AI Pipelines for the retraining workflow",
     "BigQuery scheduled queries only, with the application querying BigQuery on every request",
-    "Cloud Storage CSV files read by the application at startup",
-    "A Cloud SQL replica of the BigQuery tables"
+    "Cloud Storage CSV files read by the application at startup of every instance",
+    "A Cloud SQL replica of the BigQuery tables that the service queries on request"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Vertex AI Feature Store for feature serving and Vertex AI Pipelines for the retraining…” está certa: o Feature Store serve features online com baixa latência e mantém a consistência entre treino e serving (com o BigQuery como armazenamento offline), e o Vertex AI Pipelines orquestra o retreinamento repetível. “BigQuery scheduled queries only, with the application querying BigQuery on every request” erra: consultar o BigQuery a cada requisição não entrega a latência de serving online e não garante consistência. “Cloud Storage CSV files read by the application at startup” erra: arquivos CSV não são versionados nem servem features frescas em baixa latência. “A Cloud SQL replica of the BigQuery tables” erra: Cloud SQL replicado cria cópia sem gestão de features e sem orquestração de ML."
+   "x": "A opção “Vertex AI Feature Store for serving and Vertex AI Pipelines for the retraining workflow” está certa: o Feature Store serve features online com baixa latência e mantém a consistência entre treino e serving (com o BigQuery como armazenamento offline), e o Vertex AI Pipelines orquestra o retreinamento repetível. “BigQuery scheduled queries only, with the application querying BigQuery on every request” erra: consultar o BigQuery a cada requisição não entrega a latência de serving online e não garante consistência. “Cloud Storage CSV files read by the application at startup” erra: arquivos CSV não são versionados nem servem features frescas em baixa latência. “A Cloud SQL replica of the BigQuery tables” erra: Cloud SQL replicado cria cópia sem gestão de features e sem orquestração de ML."
   }
  ],
  "lab": {
@@ -2186,15 +2186,15 @@
    "t": "5.3",
    "e": "A company runs about 800 slots worth of BigQuery processing continuously, 24 hours a day, with occasional spikes to 1,500 slots. Its on-demand bill is high and unpredictable. It needs CMEK. What should the data engineer recommend to reduce cost while handling spikes?",
    "o": [
-    "Stay on on-demand pricing and add custom quotas",
-    "Use the Standard edition with a baseline of 800 slots",
-    "Buy Enterprise edition capacity with a baseline sized near the steady load (using a commitment for it) and autoscaling for the spikes",
-    "Use Enterprise Plus with a baseline of 1,500 slots permanently"
+    "Stay on on-demand pricing and add custom quotas to cap the daily cost of the queries",
+    "Use the Standard edition with a baseline of 800 slots and rely on the default settings",
+    "Enterprise edition with a baseline near the steady load, a commitment for it, and autoscaling for spikes",
+    "Use Enterprise Plus with a baseline of 1,500 slots permanently, sized for the peak load"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Buy Enterprise edition capacity with a baseline sized near the steady load (using…” está certa: carga constante e previsível é mais barata em capacidade reservada, o commitment dá desconto para o baseline, o autoscaling cobre os picos pagando só quando usados, e a Enterprise suporta CMEK. “Stay on on-demand pricing and add custom quotas” erra: sob demanda tende a ser mais cara para carga constante e a quota só limita, não reduz custo. “Use the Standard edition with a baseline of 800 slots” erra: a Standard não tem baseline nem suporta CMEK. “Use Enterprise Plus with a baseline of 1,500 slots permanently” erra: um baseline de 1.500 slots paga a capacidade de pico continuamente e a Enterprise Plus não é necessária, pois não há requisito de DR ou conformidade."
+   "x": "A opção “Enterprise edition with a baseline near the steady load, a commitment for it,…” está certa: carga constante e previsível é mais barata em capacidade reservada, o commitment dá desconto para o baseline, o autoscaling cobre os picos pagando só quando usados, e a Enterprise suporta CMEK. “Stay on on-demand pricing and add custom quotas” erra: sob demanda tende a ser mais cara para carga constante e a quota só limita, não reduz custo. “Use the Standard edition with a baseline of 800 slots” erra: a Standard não tem baseline nem suporta CMEK. “Use Enterprise Plus with a baseline of 1,500 slots permanently” erra: um baseline de 1.500 slots paga a capacidade de pico continuamente e a Enterprise Plus não é necessária, pois não há requisito de DR ou conformidade."
   },
   {
    "id": "d19q2",
@@ -2202,7 +2202,7 @@
    "t": "5.3",
    "e": "A small analytics team runs ad hoc BigQuery queries a few times a week. Total scanned data is about 600 GB per month and there are no special security requirements. Which pricing model is likely the most cost-effective?",
    "o": [
-    "On-demand pricing",
+    "On-demand pricing, billed by the data scanned",
     "Enterprise edition with a 3-year commitment of 500 slots",
     "Enterprise Plus edition with managed disaster recovery",
     "Standard edition with a baseline of 100 slots"
@@ -2218,9 +2218,9 @@
    "t": "5.3",
    "e": "A company wants to move from on-demand to capacity pricing for its BigQuery workloads. Requirements: customer-managed encryption keys, column-level access control, and the lowest cost edition that supports these. Which edition should they choose?",
    "o": [
-    "Standard edition",
-    "Enterprise edition",
-    "Enterprise Plus edition",
+    "Standard edition with a baseline reservation",
+    "Enterprise edition, with a baseline reservation",
+    "Enterprise Plus edition with a baseline reservation",
     "Any edition, since all editions support these features"
    ],
    "c": [
@@ -2234,15 +2234,15 @@
    "t": "5.3",
    "e": "Heavy nightly ETL jobs in a shared BigQuery reservation are slowing down business dashboards in the morning when ETL overruns. The company wants isolation between the two workloads without wasting idle capacity. What should be done?",
    "o": [
-    "Move dashboards to on-demand and leave ETL in the reservation with no change",
-    "Create separate reservations for ETL and for BI with assignments for each project, keeping idle slot sharing enabled",
-    "Ask analysts to run dashboards later in the day",
-    "Convert all ETL jobs to interactive priority"
+    "Move dashboards to on-demand and leave ETL in the reservation with no other change to the setup",
+    "Create separate ETL and BI reservations with assignments, keeping idle slot sharing on",
+    "Ask analysts to run dashboards later in the day, after the ETL has surely finished",
+    "Convert all ETL jobs to interactive priority so that they finish earlier"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Create separate reservations for ETL and for BI with assignments for each project…” está certa: reservas separadas isolam as cargas, e o idle slot sharing deixa uma reserva usar a capacidade ociosa da outra, evitando desperdício. “Move dashboards to on-demand and leave ETL in the reservation with no change” erra: pode ajudar, mas muda o modelo de custo dos dashboards e não resolve o desenho; o enunciado pede isolamento dentro de capacidade reservada. “Ask analysts to run dashboards later in the day” erra: depende de comportamento humano e não isola. “Convert all ETL jobs to interactive priority” erra: prioridade interativa não cria isolamento e aumenta a competição por slots."
+   "x": "A opção “Create separate ETL and BI reservations with assignments, keeping idle slot sharing on” está certa: reservas separadas isolam as cargas, e o idle slot sharing deixa uma reserva usar a capacidade ociosa da outra, evitando desperdício. “Move dashboards to on-demand and leave ETL in the reservation with no other change to the setup” erra: pode ajudar, mas muda o modelo de custo dos dashboards e não resolve o desenho; o enunciado pede isolamento dentro de capacidade reservada. “Ask analysts to run dashboards later in the day” erra: depende de comportamento humano e não isola. “Convert all ETL jobs to interactive priority” erra: prioridade interativa não cria isolamento e aumenta a competição por slots."
   },
   {
    "id": "d19q5",
@@ -2250,17 +2250,17 @@
    "t": "5.1",
    "e": "A dataset in BigQuery holds highly compressible clickstream data with a measured physical-to-logical compression ratio of about 8 to 1, billed with the logical storage model. The team wants to cut storage cost. Choose two.",
    "o": [
-    "Switch the dataset to the physical storage billing model",
-    "Reduce the time travel window to 2 days, because physical billing charges for time travel bytes",
-    "Reduce the fail-safe period to 1 day",
-    "Enable BI Engine on the dataset",
-    "Convert the tables to external tables in a regional Cloud Storage bucket without any other change"
+    "Switch the dataset to the physical storage billing model for compressed bytes",
+    "Reduce the time travel window to 2 days, since physical billing charges for time travel",
+    "Reduce the fail-safe period to 1 day to cut the storage bytes",
+    "Enable BI Engine on the dataset to cache the clickstream tables",
+    "Convert the tables to external tables in a regional Cloud Storage bucket with no other change"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Switch the dataset to the physical storage billing model” e “Reduce the time travel window to 2 days, because physical billing charges for time travel…” estão corretas: com compressão alta, o armazenamento físico cobra os bytes compactados e tende a custar menos, e como no modelo físico time travel e fail-safe são cobrados, reduzir a janela de time travel para o mínimo de 2 dias diminui a conta. “Reduce the fail-safe period to 1 day” erra: o fail-safe é fixo em 7 dias e não é configurável. “Enable BI Engine on the dataset” erra: BI Engine acelera consultas e não reduz armazenamento. “Convert the tables to external tables in a regional Cloud Storage bucket without any…” erra: externalizar muda o desempenho e os recursos e não é uma otimização equivalente, além de a pergunta tratar de armazenamento do BigQuery."
+   "x": "As opções “Switch the dataset to the physical storage billing model” e “Reduce the time travel window to 2 days, since physical billing charges for time travel” estão corretas: com compressão alta, o armazenamento físico cobra os bytes compactados e tende a custar menos, e como no modelo físico time travel e fail-safe são cobrados, reduzir a janela de time travel para o mínimo de 2 dias diminui a conta. “Reduce the fail-safe period to 1 day” erra: o fail-safe é fixo em 7 dias e não é configurável. “Enable BI Engine on the dataset” erra: BI Engine acelera consultas e não reduz armazenamento. “Convert the tables to external tables in a regional Cloud Storage bucket with no other change” erra: externalizar muda o desempenho e os recursos e não é uma otimização equivalente, além de a pergunta tratar de armazenamento do BigQuery."
   },
   {
    "id": "d19q6",
@@ -2287,8 +2287,8 @@
     "Set maximum bytes billed on queries (job-level limit)",
     "Configure a custom quota for query usage per day on the project",
     "Create a Cloud Billing budget with alerts at 100 percent",
-    "Move the tables to long-term storage",
-    "Add a LIMIT 100 to every query"
+    "Move the tables to long-term storage to reduce the query price",
+    "Add a LIMIT 100 to every query to cap the bytes that are read"
    ],
    "c": [
     0,
@@ -2302,10 +2302,10 @@
    "t": "5.4",
    "e": "A finance lead wants to be notified by email when cloud spending reaches 50, 90 and 100 percent of a monthly amount for a project. No automatic cutoff is needed. What should be configured?",
    "o": [
-    "A BigQuery custom quota",
+    "A BigQuery custom quota for the project queries",
     "A Cloud Billing budget with threshold alert rules",
-    "A BigQuery reservation with a maximum slot count",
-    "A log sink to Cloud Storage"
+    "A BigQuery reservation with a maximum slot count for the project",
+    "A log sink to Cloud Storage for the billing data"
    ],
    "c": [
     1
@@ -2318,15 +2318,15 @@
    "t": "5.1",
    "e": "A nightly Spark job on Dataproc takes about 2 hours. The current persistent cluster runs 24 hours a day, mostly idle, and stores its data in HDFS. The goal is to minimize cost with the least operational effort. What should be done?",
    "o": [
-    "Keep the persistent cluster and resize it manually every evening",
-    "Move the data to Cloud Storage and run the job on an ephemeral cluster (or Serverless for Apache Spark) created and deleted per job, optionally with preemptible secondary workers",
-    "Use a larger machine type for the persistent cluster so the job finishes faster",
-    "Keep the cluster but disable autoscaling"
+    "Keep the persistent cluster and resize it manually every evening before the job runs",
+    "Move the data to Cloud Storage and use an ephemeral cluster or Serverless for Apache Spark per job",
+    "Use a larger machine type for the persistent cluster so that the job finishes faster",
+    "Keep the cluster but disable autoscaling so that the size stays fixed all day"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Move the data to Cloud Storage and run the job on an ephemeral cluster (or Serverless…” está certa: com os dados no Cloud Storage, o cluster vira descartável e você paga só durante as 2 horas, e workers preemptíveis reduzem ainda mais; Serverless elimina o cluster. “Keep the persistent cluster and resize it manually every evening” erra: redimensionar manualmente é trabalho operacional e o cluster segue existindo. “Use a larger machine type for the persistent cluster so the job finishes faster” erra: máquinas maiores aumentam o custo do cluster ocioso. “Keep the cluster but disable autoscaling” erra: desativar autoscaling não reduz custo e mantém o cluster ocioso."
+   "x": "A opção “Move the data to Cloud Storage and use an ephemeral cluster or Serverless for Apache Spark per job” está certa: com os dados no Cloud Storage, o cluster vira descartável e você paga só durante as 2 horas, e workers preemptíveis reduzem ainda mais; Serverless elimina o cluster. “Keep the persistent cluster and resize it manually every evening” erra: redimensionar manualmente é trabalho operacional e o cluster segue existindo. “Use a larger machine type for the persistent cluster so that the job finishes faster” erra: máquinas maiores aumentam o custo do cluster ocioso. “Keep the cluster but disable autoscaling” erra: desativar autoscaling não reduz custo e mantém o cluster ocioso."
   },
   {
    "id": "d19q10",
@@ -2334,15 +2334,15 @@
    "t": "5.1",
    "e": "A retailer reprocesses its full sales history in a Dataflow batch pipeline once a week. The job has no strict start time and results are needed within a day. The team wants to minimize cost. What should be enabled?",
    "o": [
-    "Streaming Engine",
-    "A larger worker machine type",
+    "Streaming Engine on the batch pipeline",
+    "A larger worker machine type for all workers",
     "FlexRS (Flexible Resource Scheduling)",
-    "Dataflow Prime on a streaming job"
+    "Dataflow Prime applied to a streaming job"
    ],
    "c": [
     2
    ],
-   "x": "A opção “FlexRS (Flexible Resource Scheduling)” está certa: FlexRS é para pipelines batch tolerantes a atraso e reduz o custo usando VMs preemptíveis e regulares e agendando o início em até 6 horas. “Streaming Engine” erra: Streaming Engine é para pipelines de streaming. “A larger worker machine type” erra: máquinas maiores aumentam o custo por hora e não reduzem custo total necessariamente. “Dataflow Prime on a streaming job” erra: o pipeline é batch, e a solução de custo para batch tolerante a atraso é o FlexRS."
+   "x": "A opção “FlexRS (Flexible Resource Scheduling)” está certa: FlexRS é para pipelines batch tolerantes a atraso e reduz o custo usando VMs preemptíveis e regulares e agendando o início em até 6 horas. “Streaming Engine” erra: Streaming Engine é para pipelines de streaming. “A larger worker machine type” erra: máquinas maiores aumentam o custo por hora e não reduzem custo total necessariamente. “Dataflow Prime applied to a streaming job” erra: o pipeline é batch, e a solução de custo para batch tolerante a atraso é o FlexRS."
   }
  ],
  "lab": {
@@ -2737,10 +2737,10 @@
    "t": "5.4",
    "e": "A streaming Dataflow pipeline that feeds a real-time dashboard sometimes falls behind during traffic peaks. The operations team wants to be alerted when the data shown becomes older than 5 minutes compared with event time. Which signal is the most direct to alert on?",
    "o": [
-    "The number of Dataflow workers",
+    "The number of Dataflow workers over time",
     "The Dataflow data freshness (watermark age) metric",
-    "The BigQuery slot utilization of the project",
-    "The Cloud Storage bucket size"
+    "The BigQuery slot utilization of the project over the last hour",
+    "The Cloud Storage bucket size in the project"
    ],
    "c": [
     1
@@ -2753,15 +2753,15 @@
    "t": "5.4",
    "e": "An application consumes messages from a Pub/Sub pull subscription. Occasionally the consumer hangs and messages pile up without anyone noticing for hours. What should the data engineer configure to detect this quickly?",
    "o": [
-    "A log sink that exports Pub/Sub admin logs to BigQuery",
-    "A Cloud Monitoring alerting policy on the subscription oldest unacked message age",
-    "A budget alert on the Pub/Sub topic",
-    "A larger retention period on the topic"
+    "A log sink that exports Pub/Sub admin logs to BigQuery for later analysis",
+    "A Cloud Monitoring alert on the subscription's oldest unacked message age",
+    "A budget alert on the Pub/Sub topic that notifies the finance team",
+    "A larger retention period on the topic so that messages are kept longer"
    ],
    "c": [
     1
    ],
-   "x": "A opção “A Cloud Monitoring alerting policy on the subscription oldest unacked message age” está certa: a idade da mensagem mais antiga sem ack cresce quando o consumidor trava, e um alerta com limiar e duração a detecta rapidamente. “A log sink that exports Pub/Sub admin logs to BigQuery” erra: logs de administração registram mudanças de configuração, não o atraso de consumo. “A budget alert on the Pub/Sub topic” erra: budget alerta sobre gasto, não sobre atraso. “A larger retention period on the topic” erra: aumentar a retenção apenas guarda mais mensagens e não avisa de nada."
+   "x": "A opção “A Cloud Monitoring alert on the subscription's oldest unacked message age” está certa: a idade da mensagem mais antiga sem ack cresce quando o consumidor trava, e um alerta com limiar e duração a detecta rapidamente. “A log sink that exports Pub/Sub admin logs to BigQuery” erra: logs de administração registram mudanças de configuração, não o atraso de consumo. “A budget alert on the Pub/Sub topic” erra: budget alerta sobre gasto, não sobre atraso. “A larger retention period on the topic” erra: aumentar a retenção apenas guarda mais mensagens e não avisa de nada."
   },
   {
    "id": "d20q3",
@@ -2769,15 +2769,15 @@
    "t": "5.4",
    "e": "A nightly Cloud Composer DAG that loads finance data sometimes fails and the team only discovers it the next afternoon. They want the on-call engineer to be paged within minutes of a DAG failure with the least custom code. What should they do?",
    "o": [
-    "Create a Cloud Monitoring alerting policy on Composer DAG run failures (or a log-based alert) with a notification channel to the paging tool",
-    "Increase the number of Airflow workers",
-    "Export the Composer logs to Cloud Storage and review them weekly",
-    "Disable retries on all tasks"
+    "Create a Cloud Monitoring alert on Composer DAG run failures, notifying the paging tool",
+    "Increase the number of Airflow workers so that the DAG runs faster every night of the week",
+    "Export the Composer logs to Cloud Storage and review them manually every week",
+    "Disable retries on all tasks so that failures show up sooner in the logs"
    ],
    "c": [
     0
    ],
-   "x": "A opção “Create a Cloud Monitoring alerting policy on Composer DAG run failures (or a log-based…” está certa: um alerta no Cloud Monitoring sobre falhas de execução de DAG (ou alerta baseado em log) com canal de notificação para a ferramenta de plantão avisa em minutos e quase sem código. “Increase the number of Airflow workers” erra: mais workers melhoram capacidade, não notificam falhas. “Export the Composer logs to Cloud Storage and review them weekly” erra: revisão semanal é o oposto de notificação rápida. “Disable retries on all tasks” erra: desativar retries piora a confiabilidade e não notifica ninguém."
+   "x": "A opção “Create a Cloud Monitoring alert on Composer DAG run failures, notifying the paging tool” está certa: um alerta no Cloud Monitoring sobre falhas de execução de DAG (ou alerta baseado em log) com canal de notificação para a ferramenta de plantão avisa em minutos e quase sem código. “Increase the number of Airflow workers” erra: mais workers melhoram capacidade, não notificam falhas. “Export the Composer logs to Cloud Storage and review them manually every week” erra: revisão semanal é o oposto de notificação rápida. “Disable retries on all tasks” erra: desativar retries piora a confiabilidade e não notifica ninguém."
   },
   {
    "id": "d20q4",
@@ -2785,15 +2785,15 @@
    "t": "5.4",
    "e": "A company must keep Dataflow and BigQuery error logs for two years and wants analysts to query them with SQL to find recurring failure patterns. What is the most appropriate configuration?",
    "o": [
-    "Leave logs in the _Default bucket and increase nothing",
-    "Create a log sink with a filter for the relevant errors that routes to a BigQuery dataset, and grant the sink writer identity BigQuery Data Editor on that dataset",
-    "Print the logs and archive them",
-    "Create a Pub/Sub topic and store the messages in memory"
+    "Leave the logs in the _Default bucket and do not change the retention or the sink settings",
+    "Create a filtered log sink to a BigQuery dataset and grant its writer identity BigQuery Data Editor",
+    "Print the logs every month and archive the paper copies for the whole audit period",
+    "Create a Pub/Sub topic and keep the messages in memory until the analysts need them later"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Create a log sink with a filter for the relevant errors that routes to a BigQuery…” está certa: o sink roteia os logs filtrados para o BigQuery, onde há retenção configurável e análise em SQL; a identidade de escrita do sink precisa de permissão de escrita no dataset. “Leave logs in the _Default bucket and increase nothing” erra: o bucket _Default retém por 30 dias por padrão e não permite análise em SQL por si só. “Print the logs and archive them” erra: imprimir e arquivar não é analisável nem escalável. “Create a Pub/Sub topic and store the messages in memory” erra: Pub/Sub não é armazenamento de longo prazo e guardar em memória perde os dados."
+   "x": "A opção “Create a filtered log sink to a BigQuery dataset and grant its writer identity BigQuery Data Editor” está certa: o sink roteia os logs filtrados para o BigQuery, onde há retenção configurável e análise em SQL; a identidade de escrita do sink precisa de permissão de escrita no dataset. “Leave the logs in the _Default bucket and do not change the retention or the sink settings” erra: o bucket _Default retém por 30 dias por padrão e não permite análise em SQL por si só. “Print the logs every month and archive the paper copies for the whole audit period” erra: imprimir e arquivar não é analisável nem escalável. “Create a Pub/Sub topic and keep the messages in memory until the analysts need them later” erra: Pub/Sub não é armazenamento de longo prazo e guardar em memória perde os dados."
   },
   {
    "id": "d20q5",
@@ -2801,15 +2801,15 @@
    "t": "5.4",
    "e": "A BigQuery query that sorts a 4 TB table with ORDER BY on all rows and no LIMIT fails with the error: Resources exceeded during query execution. Buying more slots does not fix it. What is the best fix?",
    "o": [
-    "Increase the query priority to batch",
-    "Remove the unnecessary global ORDER BY (or apply LIMIT, or sort only the final small result) and filter or aggregate earlier",
-    "Switch the table to physical storage billing",
-    "Add a materialized view over the whole table"
+    "Increase the query priority to batch so that the sort gets more memory and slots to finish",
+    "Remove the unnecessary global ORDER BY (or add LIMIT), and filter or aggregate earlier",
+    "Switch the table to physical storage billing to avoid the resource limit",
+    "Add a materialized view over the whole table and sort the view instead"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Remove the unnecessary global ORDER BY (or apply LIMIT, or sort only the final small…” está certa: o ORDER BY global força o resultado completo a passar por um único stage de ordenação que estoura memória, e mais slots não aumentam essa memória; remover a ordenação, usar LIMIT ou ordenar só o resultado final reduzido resolve. “Increase the query priority to batch” erra: prioridade batch muda quando executa, não quanto de memória cada stage usa. “Switch the table to physical storage billing” erra: o modelo de cobrança de armazenamento não afeta recursos de execução. “Add a materialized view over the whole table” erra: uma materialized view sobre a tabela inteira não elimina a ordenação do resultado completo."
+   "x": "A opção “Remove the unnecessary global ORDER BY (or add LIMIT), and filter or aggregate earlier” está certa: o ORDER BY global força o resultado completo a passar por um único stage de ordenação que estoura memória, e mais slots não aumentam essa memória; remover a ordenação, usar LIMIT ou ordenar só o resultado final reduzido resolve. “Increase the query priority to batch” erra: prioridade batch muda quando executa, não quanto de memória cada stage usa. “Switch the table to physical storage billing” erra: o modelo de cobrança de armazenamento não afeta recursos de execução. “Add a materialized view over the whole table” erra: uma materialized view sobre a tabela inteira não elimina a ordenação do resultado completo."
   },
   {
    "id": "d20q6",
@@ -2818,16 +2818,16 @@
    "e": "A streaming pipeline writes JSON events into BigQuery. After an upstream team added a new field and sometimes sends malformed values, the pipeline reports schema mismatch errors and rows are rejected. Choose two actions that fix the problem and keep the pipeline running.",
    "o": [
     "Add the new field to the destination table schema as a NULLABLE column",
-    "Route rows that fail validation to a dead-letter table or topic for later analysis and reprocessing",
-    "Delete the destination table and recreate it every night",
-    "Drop all rows that contain unknown fields without recording them",
-    "Turn off the upstream system until the schema is stable"
+    "Route rows that fail validation to a dead-letter table or topic for later reprocessing",
+    "Delete the destination table and recreate it every night from scratch",
+    "Drop all rows that contain unknown fields without recording them anywhere",
+    "Turn off the upstream system until the schema is stable again for everyone"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Add the new field to the destination table schema as a NULLABLE column” e “Route rows that fail validation to a dead-letter table or topic for later analysis…” estão corretas: adicionar a coluna NULLABLE acomoda o campo novo sem quebrar os dados antigos, e o dead-letter isola os registros inválidos sem parar o fluxo e sem perdê-los. “Delete the destination table and recreate it every night” erra: recriar a tabela perde histórico e não resolve o desencontro de schema. “Drop all rows that contain unknown fields without recording them” erra: descartar sem registrar perde dados silenciosamente. “Turn off the upstream system until the schema is stable” erra: parar a origem interrompe o negócio e não corrige o pipeline."
+   "x": "As opções “Add the new field to the destination table schema as a NULLABLE column” e “Route rows that fail validation to a dead-letter table or topic for later reprocessing” estão corretas: adicionar a coluna NULLABLE acomoda o campo novo sem quebrar os dados antigos, e o dead-letter isola os registros inválidos sem parar o fluxo e sem perdê-los. “Delete the destination table and recreate it every night” erra: recriar a tabela perde histórico e não resolve o desencontro de schema. “Drop all rows that contain unknown fields without recording them” erra: descartar sem registrar perde dados silenciosamente. “Turn off the upstream system until the schema is stable” erra: parar a origem interrompe o negócio e não corrige o pipeline."
   },
   {
    "id": "d20q7",
@@ -2835,15 +2835,15 @@
    "t": "5.4",
    "e": "A Dataflow batch job that aggregates clicks by user_id is slow because one worker is busy while the others are idle. The logs report a hot key, and one user_id represents 60 percent of all records. What is the best remedy?",
    "o": [
-    "Use a larger machine type for every worker",
-    "Use Combine with fanout or salt the key and aggregate in two stages so the work for the hot key is spread across workers",
-    "Increase the maximum number of workers only",
-    "Convert the pipeline to a streaming pipeline"
+    "Use a larger machine type for every worker so that the hot key finishes faster",
+    "Use Combine with fanout, or salt the key and aggregate in two stages, to spread the hot key",
+    "Increase the maximum number of workers only, and keep the pipeline code as it is",
+    "Convert the pipeline to a streaming pipeline so that the keys are processed continuously and evenly"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Use Combine with fanout or salt the key and aggregate in two stages so the work…” está certa: fanout ou salting distribui o trabalho da chave quente em vários workers e combina os resultados parciais depois. “Use a larger machine type for every worker” erra: máquinas maiores não eliminam o fato de uma só chave ir para um só worker. “Increase the maximum number of workers only” erra: mais workers ficam ociosos, pois a chave quente continua sendo processada em um único lugar. “Convert the pipeline to a streaming pipeline” erra: o modo de execução não muda a concentração de dados na chave."
+   "x": "A opção “Use Combine with fanout, or salt the key and aggregate in two stages, to spread the hot key” está certa: fanout ou salting distribui o trabalho da chave quente em vários workers e combina os resultados parciais depois. “Use a larger machine type for every worker” erra: máquinas maiores não eliminam o fato de uma só chave ir para um só worker. “Increase the maximum number of workers only” erra: mais workers ficam ociosos, pois a chave quente continua sendo processada em um único lugar. “Convert the pipeline to a streaming pipeline” erra: o modo de execução não muda a concentração de dados na chave."
   },
   {
    "id": "d20q8",
@@ -2851,15 +2851,15 @@
    "t": "5.4",
    "e": "A pipeline calls an external enrichment API and sometimes receives HTTP 429 and 503 responses, causing task failures. The calls are idempotent. What is the recommended handling?",
    "o": [
-    "Retry immediately in a tight loop until the call succeeds",
-    "Ignore failed calls and continue without enrichment",
-    "Retry with exponential backoff and jitter, with a maximum number of attempts, and send exhausted records to a dead-letter destination",
-    "Increase the API client timeout to 10 minutes and do not retry"
+    "Retry immediately in a tight loop until the call succeeds, with no waiting between attempts",
+    "Ignore the failed calls and continue without enrichment, leaving the fields empty",
+    "Retry with exponential backoff and jitter, with a maximum number of attempts, then dead-letter the rest",
+    "Increase the API client timeout to 10 minutes and do not retry the failed calls"
    ],
    "c": [
     2
    ],
-   "x": "A opção “Retry with exponential backoff and jitter, with a maximum number of attempts, and send…” está certa: 429 e 503 são transitórios; backoff exponencial com jitter evita sobrecarregar o serviço e o dead-letter guarda o que esgotou as tentativas. “Retry immediately in a tight loop until the call succeeds” erra: retry imediato em laço agrava a sobrecarga e pode piorar o 429. “Ignore failed calls and continue without enrichment” erra: ignorar perde enriquecimento silenciosamente. “Increase the API client timeout to 10 minutes and do not retry” erra: timeout longo não resolve limite de taxa nem indisponibilidade, e sem retry a falha continua."
+   "x": "A opção “Retry with exponential backoff and jitter, with a maximum number of attempts, then dead-letter the rest” está certa: 429 e 503 são transitórios; backoff exponencial com jitter evita sobrecarregar o serviço e o dead-letter guarda o que esgotou as tentativas. “Retry immediately in a tight loop until the call succeeds” erra: retry imediato em laço agrava a sobrecarga e pode piorar o 429. “Ignore the failed calls and continue without enrichment, leaving the fields empty” erra: ignorar perde enriquecimento silenciosamente. “Increase the API client timeout to 10 minutes and do not retry” erra: timeout longo não resolve limite de taxa nem indisponibilidade, e sem retry a falha continua."
   },
   {
    "id": "d20q9",
@@ -2867,15 +2867,15 @@
    "t": "5.5",
    "e": "After a Dataflow worker restart and Pub/Sub redelivery, a BigQuery reporting table contains duplicate events. The business requires exactly one row per event_id regardless of retries. What is the best approach?",
    "o": [
-    "Reduce the Pub/Sub ack deadline to avoid redelivery",
-    "Make the write idempotent by deduplicating on a unique event_id, for example with a MERGE into the target table",
-    "Run the pipeline only once a month",
-    "Add more workers to avoid restarts"
+    "Reduce the Pub/Sub ack deadline so that redelivery of the same messages is avoided",
+    "Make the write idempotent by deduplicating on a unique event_id, for example with a MERGE",
+    "Run the pipeline only once a month so that restarts become much less likely",
+    "Add more workers to avoid restarts and keep the pipeline running without interruption at peak time"
    ],
    "c": [
     1
    ],
-   "x": "A opção “Make the write idempotent by deduplicating on a unique event_id, for example with a MERGE…” está certa: com escrita idempotente por chave única (MERGE por event_id), reprocessar ou reentregar não gera duplicatas, o que é necessário em sistemas com entrega pelo menos uma vez. “Reduce the Pub/Sub ack deadline to avoid redelivery” erra: reduzir o prazo de ack provoca mais reentregas, não menos. “Run the pipeline only once a month” erra: mudar a frequência não resolve duplicatas. “Add more workers to avoid restarts” erra: reinícios acontecem mesmo com mais workers; é preciso tolerá-los, não evitá-los."
+   "x": "A opção “Make the write idempotent by deduplicating on a unique event_id, for example with a MERGE…” está certa: com escrita idempotente por chave única (MERGE por event_id), reprocessar ou reentregar não gera duplicatas, o que é necessário em sistemas com entrega pelo menos uma vez. “Reduce the Pub/Sub ack deadline so that redelivery of the same messages is avoided” erra: reduzir o prazo de ack provoca mais reentregas, não menos. “Run the pipeline only once a month” erra: mudar a frequência não resolve duplicatas. “Add more workers to avoid restarts” erra: reinícios acontecem mesmo com mais workers; é preciso tolerá-los, não evitá-los."
   },
   {
    "id": "d20q10",
@@ -2884,16 +2884,16 @@
    "e": "Two days after deployment, a team discovers that a faulty transformation has written wrong values into a BigQuery reporting table. Raw events are archived in Cloud Storage. Choose two actions to recover correctly.",
    "o": [
     "Fix the transformation and reprocess the archived raw events with an idempotent job",
-    "Restore the table to its state before the bad deployment using time travel or a snapshot, if within the window",
-    "Delete the raw archive to save cost",
-    "Ask users to ignore the wrong values",
+    "Restore the table to its state before the deployment using time travel or a snapshot",
+    "Delete the raw archive to save cost, since the table is already loaded",
+    "Ask users to ignore the wrong values until the next scheduled release",
     "Rely on the Pub/Sub topic alone, because acknowledged messages are always retained forever"
    ],
    "c": [
     0,
     1
    ],
-   "x": "As opções “Fix the transformation and reprocess the archived raw events with an idempotent job” e “Restore the table to its state before the bad deployment using time travel or a snapshot…” estão corretas: corrigir a lógica e reprocessar a camada bruta de forma idempotente recompõe os dados certos, e time travel ou snapshot devolve a tabela ao estado anterior à carga defeituosa (dentro da janela). “Delete the raw archive to save cost” erra: apagar o arquivo bruto elimina a única fonte de reprocessamento. “Ask users to ignore the wrong values” erra: ignorar valores errados compromete as decisões. “Rely on the Pub/Sub topic alone, because acknowledged messages are always retained forever” erra: mensagens confirmadas não são retidas para sempre; o Pub/Sub tem retenção limitada e a reentrega depende de seek dentro desse limite."
+   "x": "As opções “Fix the transformation and reprocess the archived raw events with an idempotent job” e “Restore the table to its state before the deployment using time travel or a snapshot” estão corretas: corrigir a lógica e reprocessar a camada bruta de forma idempotente recompõe os dados certos, e time travel ou snapshot devolve a tabela ao estado anterior à carga defeituosa (dentro da janela). “Delete the raw archive to save cost” erra: apagar o arquivo bruto elimina a única fonte de reprocessamento. “Ask users to ignore the wrong values” erra: ignorar valores errados compromete as decisões. “Rely on the Pub/Sub topic alone, because acknowledged messages are always retained forever” erra: mensagens confirmadas não são retidas para sempre; o Pub/Sub tem retenção limitada e a reentrega depende de seek dentro desse limite."
   }
  ]
 };

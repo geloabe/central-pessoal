@@ -184,28 +184,28 @@
       {
         id: "a9q3", s: 1, t: "d9",
         e: "Você mediu uma consulta, melhorou o layout e rodou a mesma consulta de novo, mas ao abrir o histórico o painel mostra que o profile não está disponível. O que provavelmente aconteceu e o que fazer?",
-        o: ["A consulta falhou; recriar a tabela do zero", "O Photon desligou; religar nas configurações da Free Edition", "O resultado veio do cache de consultas; alterar ou remover o LIMIT para obter um profile", "O workspace perdeu o acesso ao Query History; reiniciar o navegador"],
+        o: ["A consulta falhou na execução; recriar a tabela do zero e rodar tudo de novo","O Photon foi desligado durante a execução; religar nas configurações da Free Edition","O resultado veio do cache de consultas; mudar ou remover o LIMIT para obter um profile","O workspace perdeu o acesso ao Query History; reiniciar o navegador e entrar de novo"],
         c: [2],
         x: "A documentação do Query Profile diz que consultas atendidas pelo cache de consultas não têm profile e mostram 'Query profile is not available'; para obter um, faça uma mudança trivial, como alterar ou remover o LIMIT. Não indica falha da consulta, então recriar a tabela é exagero. Photon não é algo que se religue manualmente na Free Edition (é serverless) e não afeta a existência do profile. Problema de navegador não explica a mensagem específica descrita pela doc."
       },
       {
         id: "a9q4", s: 1, t: "d9",
         e: "Colega propõe ativar um cluster grande em modo clássico na Free Edition para acelerar um notebook de portfólio. Considerando a página de limitações da Free Edition, qual é a resposta correta?",
-        o: ["Pode, basta escolher o tipo de instância no assistente de cluster", "Pode, desde que o cluster use Photon", "Pode, mas só com GPU", "Não: a Free Edition tem apenas compute serverless, sem configurações customizadas"],
+        o: ["Pode, basta escolher o tipo de instância e o tamanho no assistente de cluster","Pode, desde que o cluster use Photon para compensar o modo clássico","Pode, mas só se o cluster clássico usar GPU e ficar dentro da cota diária","Não: a Free Edition só tem compute serverless, sem configuração customizada"],
         c: [3],
         x: "A página de limitações é explícita: na Free Edition só existe compute serverless e configurações customizadas de compute não são suportadas, além de cota diária. Escolher instância é justamente uma configuração customizada, portanto não existe. Photon não resolve a ausência de clusters clássicos. A página só cita GPU no contexto de model serving e não oferece GPU para clusters, então essa opção também é inválida."
       },
       {
         id: "a9q5", s: 1, t: "d9",
         e: "Depois de rodar OPTIMIZE em uma tabela, o time percebe que o armazenamento não diminuiu. Eles esperavam que os arquivos antigos desaparecessem. Qual explicação bate com a documentação? (Escolha duas)",
-        o: ["OPTIMIZE não apaga os arquivos que substituiu; o VACUUM é que remove", "OPTIMIZE só funciona em tabelas externas", "Predictive optimization pode rodar OPTIMIZE e VACUUM automaticamente em tabelas gerenciadas do Unity Catalog", "OPTIMIZE altera os dados e por isso mantém uma cópia de segurança", "OPTIMIZE precisa ser rodado duas vezes para apagar o histórico"],
+        o: ["OPTIMIZE não apaga de imediato os arquivos que substituiu; só o VACUUM os remove","OPTIMIZE só funciona em tabelas externas, nunca em tabelas gerenciadas do catálogo","A predictive optimization pode rodar OPTIMIZE e VACUUM sozinha em tabelas gerenciadas do Unity Catalog","OPTIMIZE altera os dados e por isso mantém uma cópia de segurança permanente dos arquivos","OPTIMIZE precisa ser rodado duas vezes seguidas para apagar o histórico de arquivos"],
         c: [0, 2],
         x: "Segundo a doc de boas práticas do Delta, OPTIMIZE não remove os arquivos que substitui; é preciso VACUUM, e a predictive optimization executa OPTIMIZE e VACUUM sozinha nas tabelas gerenciadas do Unity Catalog. A afirmação sobre tabelas externas é falsa: OPTIMIZE vale para Delta em geral. OPTIMIZE não muda dados, só reorganiza arquivos, então não existe cópia por alteração. Rodar duas vezes seguidas não tem efeito, pois a compactação é idempotente; o histórico não some por isso."
       },
       {
         id: "a9q6", s: 1, t: "d9",
         e: "Uma consulta de 1 segundo numa tabela pequena não ficou mais rápida depois de você habilitar clustering e rodar OPTIMIZE. Você precisa explicar isso no README. Qual é a conclusão mais honesta e coerente com a documentação?",
-        o: ["O clustering não funciona na Free Edition", "O Photon e o layout só rendem ganhos relevantes em consultas maiores; registrar o resultado e testar com mais dados", "OPTIMIZE precisa ser rodado a cada consulta", "É preciso trocar para um cluster clássico"],
+        o: ["O clustering não funciona na Free Edition, então o ganho nunca vai aparecer ali","Ganho de layout só aparece em consultas maiores; registrar o resultado e testar com mais dados","OPTIMIZE precisa ser rodado a cada consulta, senão o layout deixa de valer","É preciso trocar para um cluster clássico, pois o serverless não aproveita o layout"],
         c: [1],
         x: "A documentação do Photon afirma que consultas que normalmente terminam em menos de dois segundos não têm melhora significativa, e, em uma tabela pequena, há poucos arquivos para pular (raciocínio nosso, não frase da doc). Dizer que não funciona na Free Edition é falso, pois a página de limitações não proíbe isso. OPTIMIZE não precisa rodar a cada consulta e é idempotente. A Free Edition não oferece cluster clássico, então essa alternativa nem existe."
       }
@@ -446,14 +446,14 @@
       {
         id: "a10q2", s: 1, t: "d10",
         e: "No README em inglês você quer registrar por que usou clustering em vez de particionamento. Qual conteúdo na página de decisões dá mais credibilidade a essa escolha numa entrevista?",
-        o: ["Uma frase dizendo que clustering é a melhor técnica", "Uma lista de tecnologias da moda usadas no projeto", "Apenas o código SQL sem explicação", "Contexto, opções, decisão, trade-offs e evidência com números medidos por você"],
+        o: ["Uma frase dizendo que clustering é a melhor técnica, sem comparar com alternativas","Uma lista de tecnologias da moda usadas no projeto, sem relação com a decisão","Apenas o código SQL, sem explicação do motivo nem do resultado","Contexto, opções, decisão, trade-offs e números medidos por você"],
         c: [3],
         x: "A página de decisões serve para justificar escolhas. Contexto, alternativas, trade-offs e evidência mensurável mostram raciocínio e permitem que outra pessoa reproduza e discorde. Afirmar que algo é a melhor técnica sem prova é opinião. Listar tecnologias mostra o que foi usado, não por que. SQL sem explicação deixa o leitor sem o raciocínio. A medida da aula 9 é a evidência que sustenta a decisão."
       },
       {
         id: "a10q3", s: 1, t: "d10",
         e: "Você pretende prestar a certificação Data Engineer Associate e quer saber custo e validade. De onde essas informações devem vir e o que a página oficial mostra hoje?",
-        o: ["De um blog de terceiros, que costuma ser mais atualizado", "Da página oficial da certificação: 45 questões, 90 minutos, USD 200 e validade de 2 anos; confirmar antes de se inscrever", "De um grupo de mensagens, que garante o valor fixo para sempre", "Da Free Edition, que inclui a prova sem custo"],
+        o: ["De um blog de terceiros, que costuma ser mais atualizado do que a página oficial da prova","Da página oficial da certificação: 45 questões, 90 minutos, USD 200, validade de 2 anos","De um grupo de mensagens de estudo, que garante que o valor fica fixo para sempre","Da Free Edition, que inclui a prova sem custo para quem estuda na plataforma"],
         c: [1],
         x: "Fatos de custo, duração e validade mudam e devem ser lidos da página oficial no momento da decisão. A página mostra 45 questões de múltipla escolha, 90 minutos, USD 200 e validade de 2 anos. Blogs de terceiros e grupos podem ficar desatualizados. A Free Edition é um ambiente gratuito de aprendizagem e a página não diz que inclui a prova. Em nenhum caso o valor é garantido para sempre."
       },
@@ -467,14 +467,14 @@
       {
         id: "a10q5", s: 1, t: "d10",
         e: "Na entrevista, perguntam sobre o desempenho do seu projeto. Sua medição mostrou ganho quase nulo, pois a tabela tinha poucos dados. Qual resposta é mais honesta e mais forte? (Escolha duas)",
-        o: ["Informar o número medido e explicar que a tabela era pequena", "Dizer que o ganho foi grande, pois tabelas assim sempre ganham", "Explicar que testaria com mais dados e que o ganho de data skipping tende a crescer com o volume", "Evitar falar do número e mudar de assunto", "Afirmar que o projeto roda em produção com milhões de usuários"],
+        o: ["Informar o número medido e explicar que a tabela era pequena demais para mostrar ganho","Dizer que o ganho foi grande, pois tabelas assim sempre ganham muito com clustering","Explicar que testaria com mais dados, pois o data skipping tende a render mais com volume","Evitar falar do número e mudar de assunto para não expor o resultado fraco","Afirmar que o projeto roda em produção com milhões de usuários e cargas reais"],
         c: [0, 2],
         x: "Credibilidade vem de números verdadeiros e de entender os limites do experimento: dizer o resultado real, a causa provável (tabela pequena) e como testaria de novo mostra raciocínio. Inventar ganho ou escala é desonesto e fácil de desmascarar com perguntas de detalhe. Fugir do assunto sugere que não há medida. A Free Edition é um ambiente de aprendizagem de uso não comercial, então alegar produção com milhões de usuários não corresponde ao projeto."
       },
       {
         id: "a10q6", s: 1, t: "d10",
         e: "Você quer automatizar o fluxo bronze, silver e gold do projeto, com cada etapa dependendo da anterior e execução por horário. Qual recurso da Databricks descrito na documentação faz esse papel?",
-        o: ["Lakeflow Jobs: um job com tarefas e dependências e gatilho por horário ou evento", "Um SQL warehouse 2X-Small, que agenda sozinho todos os notebooks", "O Query Profile, que dispara consultas em sequência", "O comando OPTIMIZE, que encadeia tabelas"],
+        o: ["Lakeflow Jobs: tarefas com dependências e gatilho por horário ou evento","Um SQL warehouse 2X-Small, que agenda sozinho todos os notebooks do workspace","O Query Profile, que dispara as consultas em sequência a cada execução","O comando OPTIMIZE, que encadeia as tabelas das camadas na ordem certa"],
         c: [0],
         x: "A documentação descreve Lakeflow Jobs como o recurso de orquestração: um job reúne tarefas (notebook, pipeline, script Python) com dependências formando um grafo acíclico, e gatilhos por horário ou por evento. Um SQL warehouse executa consultas, não orquestra fluxos. O Query Profile só mostra detalhes de execução de uma consulta já rodada. OPTIMIZE reorganiza arquivos de uma tabela e não encadeia etapas."
       }
@@ -693,7 +693,7 @@
       {
         id: "a11q1", s: 2, t: "s1",
         e: "Sua equipe roda um relatório pesado de manhã e consultas ad hoc o dia todo, e as consultas ad hoc ficavam lentas durante o relatório. Que característica da arquitetura do Snowflake ajuda a resolver isso, segundo a documentação?",
-        o: ["O armazenamento fica dentro de cada warehouse e precisa ser copiado", "A camada de serviços de nuvem limita o número de consultas por conta", "Cada virtual warehouse é independente, então se pode usar um warehouse separado por carga", "O Snowflake só permite um warehouse por conta"],
+        o: ["O armazenamento fica dentro de cada warehouse e precisa ser copiado entre eles","A camada de serviços de nuvem limita o número de consultas por conta inteira","Cada warehouse é independente, então dá para usar um warehouse separado por carga","O Snowflake só permite um warehouse por conta, usado por todas as cargas ao mesmo tempo"],
         c: [2],
         x: "A doc de arquitetura afirma que cada virtual warehouse é independente e que um não afeta o desempenho de outro. Assim, relatório e consultas ad hoc podem usar warehouses diferentes sobre os mesmos dados. O armazenamento é uma camada separada, não fica dentro de cada warehouse. A camada de serviços de nuvem coordena a plataforma e não impõe esse tipo de limite. Contas podem ter vários warehouses; a afirmação de um só está incorreta."
       },
@@ -707,28 +707,28 @@
       {
         id: "a11q3", s: 2, t: "s1",
         e: "Eloabe acabou de abrir uma conta de teste e ainda não terminou de estudar a teoria. Ela quer 'garantir o saldo' e pergunta quando a conta deve ser aberta. Considerando que o teste dura até 30 dias ou até o saldo acabar, qual é a melhor recomendação?",
-        o: ["Abrir já e deixar um warehouse ligado para não esquecer", "Abrir já e pausar o relógio do teste quando não estiver usando", "Estudar a teoria primeiro e abrir a conta no começo do lab prático, com roteiro pronto", "Adicionar um cartão para estender o teste automaticamente"],
+        o: ["Abrir já e deixar um warehouse ligado o tempo todo para não esquecer de usar o saldo","Abrir já e pausar o relógio do teste sempre que não estiver usando a conta","Estudar a teoria primeiro e abrir a conta só no começo do lab prático, com roteiro","Adicionar um cartão de crédito logo de início para estender o teste automaticamente"],
         c: [2],
         x: "A página de contas de teste diz que o teste dura 30 dias a partir do cadastro ou até o saldo acabar. Como o relógio corre desde o cadastro, abrir antes de estar pronta desperdiça dias. A melhor prática é estudar antes e abrir com um roteiro. Deixar warehouse ligado consome créditos à toa. Não há opção de pausar o relógio do teste na página lida. Adicionar cartão não estende nem converte o teste, segundo a doc."
       },
       {
         id: "a11q4", s: 2, t: "s1",
         e: "O teste de um colega terminou e ele tenta rodar uma consulta, sem sucesso, mas consegue entrar na conta. Qual descrição corresponde ao que a documentação do teste diz sobre o estado da conta?",
-        o: ["A conta foi apagada e é preciso se cadastrar de novo", "A conta é suspensa: ele ainda faz login, mas não pode executar warehouses, carregar dados ou consultar", "A conta vira automaticamente paga e cobra no cartão", "A conta continua igual, mas com warehouses menores"],
+        o: ["A conta foi apagada e é preciso se cadastrar de novo para continuar estudando","A conta é suspensa: ele entra, mas não pode usar warehouses nem consultar dados","A conta vira automaticamente paga e passa a cobrar o uso no cartão, sem aviso prévio","A conta continua igual, mas com warehouses menores e menos créditos por dia"],
         c: [1],
         x: "Segundo a página, quando o prazo ou o saldo acaba a conta é suspensa: o usuário ainda pode entrar, mas não consegue executar warehouses, carregar dados nem consultar; para reativar é preciso adicionar cartão e fazer upgrade, e o saldo gratuito não usado expira. A conta não é apagada, não vira paga sozinha e não muda o tamanho dos warehouses, então as demais descrições não correspondem à documentação."
       },
       {
         id: "a11q5", s: 2, t: "s1",
         e: "Uma empresa quer entregar dados a um parceiro que também tem conta Snowflake, sem duplicar tabelas e com o parceiro apenas lendo. Segundo a documentação, qual opção atende e quem paga o quê? (Escolha duas)",
-        o: ["Secure Data Sharing: nada é copiado e o consumidor cria um banco somente leitura", "Exportar CSV semanal e enviar por e-mail", "O consumidor paga o compute de suas consultas, enquanto o provedor segue pagando o armazenamento", "O consumidor paga o armazenamento de todos os dados compartilhados", "O consumidor pode alterar as tabelas compartilhadas se tiver o privilégio"],
+        o: ["Secure Data Sharing: nada é copiado e o consumidor cria um banco somente leitura","Exportar um CSV semanal e enviar por e-mail ao parceiro para ele carregar","O consumidor paga o compute das próprias consultas; o provedor segue pagando o armazenamento","O consumidor paga o armazenamento de todos os dados compartilhados com ele","O consumidor pode alterar as tabelas compartilhadas se tiver o privilégio"],
         c: [0, 2],
         x: "A doc de Secure Data Sharing diz que nenhum dado é copiado ou transferido; o consumidor cria um banco somente leitura a partir do share, paga apenas o compute das consultas e o provedor continua pagando o armazenamento. Exportar CSV duplica dados e não é o recurso descrito. O consumidor não paga armazenamento dos dados compartilhados. E o banco é somente leitura: consumidores não podem modificar ou apagar objetos compartilhados."
       },
       {
         id: "a11q6", s: 2, t: "s1",
         e: "Você roda uma consulta curta em um warehouse X-Small recém-iniciado e ela termina em 5 segundos, depois o warehouse suspende. Como a documentação diz que isso é cobrado em créditos?",
-        o: ["Por 5 segundos exatos, sem mínimo", "Por uma hora inteira, porque cobra por hora cheia", "Por 10 minutos, o valor padrão do auto-suspend", "Por segundo, com mínimo de 60 segundos a cada início, cerca de 0,017 crédito em X-Small"],
+        o: ["Por 5 segundos exatos, sem mínimo, já que a cobrança é por segundo","Por uma hora inteira, porque a cobrança é sempre por hora cheia de uso","Por 10 minutos, que é o valor padrão do auto-suspend do warehouse","Por segundo, com mínimo de 60 segundos por início, cerca de 0,017 crédito"],
         c: [3],
         x: "A página de warehouses informa cobrança por segundo com mínimo de 60 segundos sempre que o warehouse inicia, e dá o exemplo de X-Small de 0 a 60 segundos consumindo cerca de 0,017 crédito. Portanto uma consulta de 5 segundos paga 60. Cobrança sem mínimo, por hora cheia ou pelo tempo de auto-suspend não correspondem ao que a doc afirma; o auto-suspend define quando suspende, não o mínimo cobrado por início."
       }
@@ -963,35 +963,35 @@
       {
         id: "a12q2", s: 2, t: "s2",
         e: "Você guarda o JSON de pedidos em uma coluna VARIANT chamada src. Quer o valor de src:cliente.nome sem as aspas duplas, como texto comum, para usar em um filtro. O que fazer?",
-        o: ["Usar FLATTEN sobre src:cliente.nome", "Converter com ::STRING, como src:cliente.nome::STRING", "Trocar src por SRC para remover aspas", "Criar uma tabela externa para essa coluna"],
+        o: ["Usar FLATTEN sobre src:cliente.nome para extrair o texto","Converter com ::STRING: src:cliente.nome::STRING","Trocar src por SRC para remover as aspas duplas do valor","Criar uma tabela externa só para essa coluna VARIANT"],
         c: [1],
         x: "A doc explica que o resultado de uma consulta em VARIANT continua VARIANT, por isso strings aparecem entre aspas duplas, e que o cast com :: converte para um tipo SQL e remove as aspas. FLATTEN serve para arrays e objetos, não para extrair um texto. O nome da coluna não diferencia maiúsculas, então trocar src por SRC não muda nada. Tabela externa é outro recurso, para ler arquivos em stage externo, e não resolve as aspas."
       },
       {
         id: "a12q3", s: 2, t: "s2",
         e: "Um JSON tem o campo itens como lista de objetos e você precisa de uma linha por item para somar preços em SQL. Qual construção da documentação faz isso?",
-        o: ["SELECT src:itens[0] FROM pedidos", "SELECT ARRAY_SIZE(src:itens) FROM pedidos", "SELECT src:itens::NUMBER FROM pedidos", "SELECT value:preco::NUMBER FROM pedidos, LATERAL FLATTEN(INPUT => src:itens)"],
+        o: ["SELECT src:itens[0]:preco::NUMBER AS primeiro_preco FROM pedidos","SELECT ARRAY_SIZE(src:itens) AS qtd_itens, src:itens AS lista FROM pedidos","SELECT SUM(src:itens:preco::NUMBER) AS total_pedidos FROM pedidos","SELECT value:preco::NUMBER FROM pedidos, LATERAL FLATTEN(INPUT => src:itens)"],
         c: [3],
         x: "LATERAL FLATTEN converte cada elemento do array em uma linha, e a coluna value permite acessar campos de cada item com a notação de dois-pontos e cast, que é o padrão que a documentação mostra. Usar [0] devolve apenas o primeiro elemento. Medir o tamanho do array dá um número por pedido, não uma linha por item. Converter o array inteiro para NUMBER não é possível, pois a lista não é um número."
       },
       {
         id: "a12q4", s: 2, t: "s2",
         e: "Você tenta rodar PUT file://dados.json @~ na página de Worksheets do Snowsight e recebe erro. Segundo a documentação do PUT, qual é a explicação e uma saída?",
-        o: ["O stage de usuário não existe; criar com CREATE STAGE", "O formato JSON não é suportado no PUT", "PUT não pode rodar na página de Worksheets; use o Snowflake CLI ou um driver", "O warehouse está pequeno demais; aumentar para Medium"],
+        o: ["O stage de usuário não existe; criar com CREATE STAGE e repetir o PUT","O formato JSON não é suportado no PUT; converter o arquivo para CSV antes","PUT não roda na página de Worksheets; use o Snowflake CLI ou um driver","O warehouse está pequeno demais para o upload; aumentar para Medium"],
         c: [2],
         x: "A página do PUT afirma que o comando não pode ser executado na página de Worksheets da interface web; é preciso usar o Snowflake CLI ou um driver. O stage de usuário (@~) existe para cada usuário e não precisa ser criado. PUT apenas envia arquivos, não limita o formato JSON. O tamanho do warehouse não tem relação com essa restrição, e aumentar para Medium só gastaria créditos a mais."
       },
       {
         id: "a12q5", s: 2, t: "s2",
         e: "Antes de abrir o lab com dados de amostra, Eloabe quer ter certeza de que SNOWFLAKE_SAMPLE_DATA existe na conta de teste e como consultá-lo. Quais afirmações coincidem com a documentação? (Escolha duas)",
-        o: ["A página afirma que o banco existe em todas as contas de teste", "É possível checar com SHOW DATABASES LIKE '%sample%' e consultar com nomes como snowflake_sample_data.tpch_sf1.lineitem", "O banco aceita INSERT e DDL para o usuário adicionar tabelas", "É preciso um warehouse em execução na sessão para consultar", "É necessário criar o banco com CREATE TABLE antes de qualquer consulta"],
+        o: ["A página afirma que o banco existe em todas as contas de teste, sem exceção","Dá para checar com SHOW DATABASES LIKE '%sample%' e consultar via snowflake_sample_data.tpch_sf1.lineitem","O banco aceita INSERT e DDL para o usuário adicionar as próprias tabelas nele","É preciso um warehouse em execução na sessão para poder consultar o banco","É necessário criar o banco com CREATE TABLE antes de qualquer consulta de amostra"],
         c: [1, 3],
         x: "A doc diz para listar com SHOW DATABASES LIKE '%sample%', mostra consultas com nome totalmente qualificado e informa que um warehouse em execução é necessário. A afirmação de que existe em todas as contas de teste não consta: a página só diz que contas novas o recebem por padrão e não menciona contas de teste. O banco é somente leitura, então INSERT e DDL não são permitidos. E se faltar, ele é criado com CREATE DATABASE FROM SHARE, não com CREATE TABLE."
       },
       {
         id: "a12q6", s: 2, t: "s2",
         e: "Você criou um warehouse para estudar e quer limitar o gasto de créditos criando-o em X-Small e fazendo-o parar sozinho depois de um minuto sem uso. Que comando reflete a sintaxe oficial?",
-        o: ["CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE", "CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 0", "CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = LARGE AUTO_SUSPEND = 600", "CREATE WAREHOUSE wh_estudo AUTO_SUSPEND = NULL"],
+        o: ["CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE","CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 0 AUTO_RESUME = TRUE","CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = LARGE AUTO_SUSPEND = 600 AUTO_RESUME = TRUE","CREATE WAREHOUSE wh_estudo WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = NULL AUTO_RESUME = TRUE"],
         c: [0],
         x: "AUTO_SUSPEND recebe segundos de inatividade, então 60 corresponde a um minuto, e AUTO_RESUME = TRUE retoma o warehouse quando uma consulta chega. A segunda opção com AUTO_SUSPEND = 0 significa nunca suspender, e a doc não recomenda isso salvo carga contínua. Large com 600 usa 8 créditos por hora e 10 minutos de espera, o oposto do objetivo. Com AUTO_SUSPEND NULL o warehouse também nunca suspende, e a doc avisa que o processo de suspensão roda cerca de a cada 30 segundos."
       }

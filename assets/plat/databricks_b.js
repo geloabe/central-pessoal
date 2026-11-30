@@ -176,7 +176,7 @@
       {
         id: "a5q1", s: 1, t: "d5",
         e: "Na camada silver de um pipeline, você criou a expectation valor_valido com a condição valor >= 0 usando apenas EXPECT, sem cláusula ON VIOLATION. Após a execução, a tabela silver ainda contém linhas com valor negativo. O que explica isso?",
-        o: ["Sem cláusula ON VIOLATION a ação é de aviso: o registro inválido é escrito no destino e só a violação é contada nas métricas", "A expectation de aviso descarta a linha, mas o descarte só aparece depois da próxima atualização completa", "A cláusula EXPECT sem ON VIOLATION faz o pipeline falhar, e as linhas vistas são de uma execução anterior", "Expectations só funcionam em tabelas de bronze, então a regra foi ignorada na silver"],
+        o: ["Sem ON VIOLATION a ação é de aviso: a linha inválida é escrita no destino e só conta nas métricas", "A expectation de aviso descarta a linha, mas o descarte só aparece depois da próxima atualização completa", "A cláusula EXPECT sem ON VIOLATION faz o pipeline falhar, e as linhas vistas são de uma execução anterior", "Expectations só funcionam em tabelas de bronze, então a regra foi ignorada na silver sem aviso"],
         c: [0],
         x: "A ação padrão de uma expectation é o aviso: o registro inválido é gravado no destino e a violação entra nas métricas. Por isso a linha negativa continua na silver. Dizer que o aviso descarta a linha só mais tarde inventa um comportamento que não existe: o descarte exige ON VIOLATION DROP ROW. Dizer que sem cláusula o pipeline falha confunde aviso com FAIL UPDATE, que é a ação que impede a atualização de ter sucesso. Afirmar que expectations só valem na bronze está errado: elas se aplicam a streaming tables, materialized views e views temporárias em qualquer camada."
       },
@@ -197,21 +197,21 @@
       {
         id: "a5q4", s: 1, t: "d5",
         e: "Um colega propõe fazer a deduplicação e a conversão de tipos já na bronze, para entregar o dado limpo mais cedo e economizar uma etapa. Seguindo a arquitetura medallion descrita na documentação, qual a melhor resposta?",
-        o: ["Aceitar: a bronze deve conter só dados validados para que analistas leiam direto dela", "Aceitar, porque a silver só serve para agregações e junções", "Manter a bronze crua e fazer deduplicação e tipagem na silver, lendo da bronze, para poder reprocessar e auditar", "Recusar e fazer toda a limpeza na gold, que é a única camada com regras de qualidade"],
+        o: ["Aceitar: a bronze deve conter só dados validados para que analistas leiam direto dela, sem esperar a silver", "Aceitar, porque a silver só serve para agregações e junções, e não para limpeza de dados", "Manter a bronze crua e fazer deduplicação e tipagem na silver, para poder reprocessar e auditar", "Recusar e fazer toda a limpeza na gold, que é a única camada com regras de qualidade"],
         c: [2],
         x: "A bronze guarda o dado como veio, com validação mínima, justamente para preservar o histórico e permitir reprocessar e auditar. Deduplicação, tratamento de nulos, conversão de tipos e checagens pertencem à silver, que lê da bronze. Aceitar a proposta por a bronze ser para analistas contraria a doc, que diz que ela não é feita para acesso direto de analistas e cientistas. Dizer que a silver serve só para agregações troca o papel da silver pelo da gold. Empurrar tudo para a gold deixa a camada intermediária sem versão validada e não aproveita o padrão em camadas."
       },
       {
         id: "a5q5", s: 1, t: "d5",
         e: "Você tem um pipeline ativo na Free Edition e tenta criar e iniciar um segundo pipeline do mesmo tipo para testar uma variação, mas ele não executa. Qual limitação documentada é a causa mais provável e qual o caminho prático?",
-        o: ["A Free Edition não permite pipelines; é preciso migrar para um plano pago", "A Free Edition só aceita pipelines em SQL, e o seu está em Python", "Cada pipeline exige um cartão de crédito cadastrado antes da segunda execução", "A Free Edition permite um pipeline ativo por tipo; pare ou termine o primeiro, ou simule a variação com notebooks"],
+        o: ["A Free Edition não permite pipelines; é preciso migrar para um plano pago para continuar", "A Free Edition só aceita pipelines em SQL, e o seu está em Python, por isso não inicia", "Cada pipeline exige um cartão de crédito cadastrado antes da segunda execução da conta", "A Free Edition permite um pipeline ativo por tipo; pare o primeiro ou use notebooks para a variação"],
         c: [3],
         x: "A página de limitações da Free Edition diz que Lakeflow pipelines permitem um pipeline ativo por tipo de pipeline. O caminho prático é encerrar o primeiro antes de rodar o segundo, ou reproduzir a variação em notebooks. Dizer que a Free Edition não permite pipelines contradiz a própria página, que lista a limitação apenas como um ativo por tipo. A restrição a SQL não consta na doc: pipelines aceitam Python e SQL. E exigir cartão de crédito não aparece como causa; o limite descrito é de quantidade de pipelines ativos, além da cota de uso justo."
       },
       {
         id: "a5q6", s: 1, t: "d5",
         e: "Ao revisar o código de um pipeline Python, você vê uma função decorada com materialized_view que termina com df.count() e imprime o total para depuração, e outra função que usa toPandas() dentro da definição do dataset. O que a documentação recomenda sobre isso?",
-        o: ["Manter, pois count() é a forma oficial de registrar métricas de qualidade do dataset", "Trocar o decorador por dp.expect_or_fail, que executa o count de forma segura", "Remover essas chamadas: funções de dataset devem só devolver o DataFrame, sem collect, count, toPandas ou save", "Mover as chamadas para dentro do event log, que aceita código Python arbitrário"],
+        o: ["Manter, pois count() é a forma oficial de registrar métricas de qualidade do dataset", "Trocar o decorador por dp.expect_or_fail, que executa o count de forma segura e registra o total", "Remover essas chamadas: a função do dataset só deve devolver o DataFrame, sem ações como count", "Mover as chamadas para dentro do event log, que aceita código Python arbitrário de qualquer etapa"],
         c: [2],
         x: "A página de referência Python orienta que a função de dataset devolva um DataFrame e se limite ao código necessário para definir a tabela ou view, sem métodos que escrevem ou disparam execução, como collect(), count(), toPandas(), save(), saveAsTable() e toTable(). Para medir qualidade, use expectations e o event log. Afirmar que count() é a forma oficial de métricas está errado. Trocar o decorador por expect_or_fail não executa nada de forma segura, apenas muda a ação de uma regra. O event log é uma tabela de eventos, não um lugar para executar código."
       }
@@ -412,14 +412,14 @@
       {
         id: "a6q1", s: 1, t: "d6",
         e: "Um analista recebeu SELECT na tabela portfolio_lakehouse.medallion.silver_eventos, mas a consulta falha com erro de permissão. Ele não tem nenhum outro privilégio no catálogo nem no schema. Qual é a causa mais provável?",
-        o: ["O SELECT só funciona se o analista também for dono do catálogo", "Faltam USE CATALOG no catálogo e USE SCHEMA no schema, necessários para alcançar a tabela", "A tabela precisa ser externa para aceitar SELECT concedido", "Falta apenas conceder MANAGE ao analista na tabela"],
+        o: ["O SELECT só funciona se o analista também for dono do catálogo inteiro", "Faltam USE CATALOG no catálogo e USE SCHEMA no schema para alcançar a tabela", "A tabela precisa ser externa para aceitar um SELECT concedido a terceiros", "Falta apenas conceder MANAGE ao analista na própria tabela, sem outros privilégios"],
         c: [1],
         x: "Para acessar uma tabela é preciso o privilégio sobre ela e também USE CATALOG no catálogo e USE SCHEMA no schema: a doc afirma que ter só o SELECT na tabela não basta para lê-la. Exigir ser dono do catálogo é exagero, pois propriedade não é pré-requisito de leitura. Dizer que a tabela precisa ser externa confunde gerenciada e externa, que descrevem armazenamento e não permissão de leitura. MANAGE serve para administrar privilégios do objeto, não para ler dados. A correção é conceder os dois USE faltantes, de preferência a um grupo."
       },
       {
         id: "a6q2", s: 1, t: "d6",
         e: "Você concedeu SELECT a um grupo no schema medallion e, depois, criou uma nova tabela gold nesse schema. O grupo precisa ler a nova tabela sem que você faça outro GRANT. O que a documentação diz sobre esse comportamento?",
-        o: ["O privilégio concedido no schema se aplica também a filhos futuros, então a nova tabela já fica legível", "É preciso repetir o GRANT para cada tabela nova, porque privilégios nunca herdam", "A nova tabela só fica legível depois de transferir a propriedade ao grupo", "Isso só vale se o privilégio tiver sido concedido no metastore"],
+        o: ["Privilégios concedidos no schema se estendem a filhos futuros, e a nova tabela já fica legível", "É preciso repetir o GRANT para cada tabela nova, porque privilégios nunca herdam entre objetos", "A nova tabela só fica legível depois de transferir a propriedade ao grupo todo", "Isso só vale se o privilégio tiver sido concedido no metastore, e não no schema"],
         c: [0],
         x: "A doc afirma que, ao conceder um privilégio num objeto pai, ele se aplica a todos os filhos atuais e futuros. Por isso a nova tabela no schema já está coberta. Dizer que privilégios nunca herdam contradiz isso. Transferir propriedade não é necessário e a propriedade nem herda para baixo. A ressalva do metastore está invertida: a doc diz que privilégios concedidos no metastore não herdam aos filhos, então esse seria exatamente o caso em que não funcionaria."
       },
@@ -433,21 +433,21 @@
       {
         id: "a6q4", s: 1, t: "d6",
         e: "Durante uma auditoria, pedem para mostrar de onde vem a tabela gold e quais colunas da silver a alimentam, sem ter documentado isso antes. Quais ações ajudam, segundo a documentação do Unity Catalog? (Escolha duas)",
-        o: ["Abrir a aba Lineage da tabela no Catalog Explorer e ver o grafo, clicando em colunas para ver a linhagem de coluna", "Pedir aos usuários que escrevam manualmente cada dependência numa tag", "Consultar as tabelas de sistema de linhagem, como system.access.table_lineage e column_lineage", "Renomear a tabela para que o Unity Catalog recalcule a linhagem do zero"],
+        o: ["Abrir a aba Lineage da tabela no Catalog Explorer e clicar nas colunas para ver a linhagem de coluna", "Pedir aos usuários que escrevam manualmente cada dependência numa tag da tabela, depois de cada carga", "Consultar as tabelas de sistema de linhagem, como system.access.table_lineage", "Renomear a tabela para que o Unity Catalog recalcule a linhagem do zero a partir do novo nome"],
         c: [0, 2],
         x: "A linhagem é capturada automaticamente, e pode ser vista no grafo da aba Lineage (com nível de coluna) ou consultada por SQL nas tabelas de sistema table_lineage e column_lineage, que guardam uma janela móvel de um ano. Registrar dependências manualmente em tags não é o mecanismo previsto, além de tags não servirem para dado sensível e não substituírem a captura automática. Renomear é prejudicial: a doc avisa que a linhagem não é preservada entre renomeações de catálogos, schemas, tabelas, views ou colunas."
       },
       {
         id: "a6q5", s: 1, t: "d6",
         e: "Você quer marcar a coluna id_cliente de uma tabela com uma etiqueta que facilite achá-la na busca, e um colega sugere gravar no valor da tag o CPF de exemplo do cliente para dar contexto. Qual a melhor conduta?",
-        o: ["Fazer como sugerido: o valor da tag é criptografado pelo Unity Catalog", "Usar apenas classificação genérica, como identificador; tags são texto simples e podem ser replicadas globalmente, então nada sensível", "Gravar o CPF na chave da tag, pois a chave é protegida e o valor não", "Evitar tags e guardar o CPF no nome do schema"],
+        o: ["Fazer como sugerido: o valor da tag é criptografado pelo Unity Catalog e fica protegido", "Usar só um rótulo genérico como identificador; tags são texto simples, então nada sensível", "Gravar o CPF na chave da tag, pois a chave é protegida e só o valor fica exposto", "Evitar tags e guardar o CPF no nome do schema, onde poucos usuários costumam olhar"],
         c: [1],
         x: "A doc avisa que dados de tag são armazenados como texto simples e podem ser replicados globalmente, então não se deve colocar informação sensível em nomes, valores ou descrições. Usar uma classificação genérica atende ao objetivo de busca. A ideia de que o valor é criptografado contradiz o aviso. Colocar o CPF na chave também é errado, já que chaves são texto simples igualmente e ainda têm restrições de caracteres. Pôr o dado no nome do schema só espalha a informação sensível por mais um lugar visível."
       },
       {
         id: "a6q6", s: 1, t: "d6",
         e: "Você tenta rodar CREATE CATALOG portfolio_lakehouse na Free Edition e recebe erro pedindo um local de armazenamento gerenciado. A doc de criação de catálogos não menciona a Free Edition, e a página de limitações diz que locais de armazenamento customizados não são suportados. Qual o caminho mais sensato para continuar o lab?",
-        o: ["Pagar um plano para liberar locais de armazenamento customizados antes de continuar", "Criar um schema novo dentro do catálogo que já existe no workspace e seguir o lab com ele, registrando a limitação no README", "Desistir da governança, pois sem catálogo próprio nenhuma permissão pode ser testada", "Inventar um caminho de armazenamento qualquer em MANAGED LOCATION até o erro sumir"],
+        o: ["Pagar um plano para liberar locais de armazenamento customizados antes de continuar", "Usar um schema novo num catálogo já existente do workspace e registrar a limitação no README", "Desistir da governança, pois sem catálogo próprio nenhuma permissão pode ser testada", "Inventar um caminho de armazenamento qualquer em MANAGED LOCATION até o erro sumir"],
         c: [1],
         x: "Como a doc não garante CREATE CATALOG sem local gerenciado e a Free Edition não suporta locais customizados, o caminho prático e gratuito é criar um schema no catálogo existente e registrar a limitação, mantendo o aprendizado de schemas, GRANTs e linhagem. Pagar um plano não é necessário para o objetivo do lab. Desistir joga fora o que ainda funciona, porque privilégios em schemas e tabelas continuam testáveis. Inventar um caminho em MANAGED LOCATION não funciona, pois a doc diz que ele precisa estar definido numa external location ou ser um subcaminho dela."
       }
@@ -647,14 +647,14 @@
       {
         id: "a7q2", s: 1, t: "d7",
         e: "Você quer que uma tarefa de limpeza dos arquivos temporários rode ao final do job, mesmo quando alguma tarefa anterior falhou. Qual configuração de Run if dependencies atende a isso?",
-        o: ["All succeeded, que é o padrão e roda em qualquer cenário", "All failed, porque ela deve rodar só em falhas", "None failed, para rodar apenas quando nenhuma falhou", "All done, que roda depois que todas as dependências terminam, com qualquer resultado"],
+        o: ["All succeeded, que é o padrão e roda em qualquer cenário de falha ou sucesso das dependências", "All failed, porque ela deve rodar só quando houver falhas nas dependências", "None failed, para rodar apenas quando nenhuma dependência tiver falhado", "All done, que roda quando todas as dependências terminam, com qualquer resultado"],
         c: [3],
         x: "All done executa a tarefa depois que todas as dependências terminam, independentemente do resultado, o que serve para limpeza e avisos. All succeeded, o padrão, só roda se tudo deu certo: numa falha a tarefa ficaria como Upstream failed. All failed exige que todas as dependências tenham falhado e, se alguma teve sucesso, a tarefa fica Excluded. None failed roda apenas quando nenhuma dependência falhou, o oposto do que se quer."
       },
       {
         id: "a7q3", s: 1, t: "d7",
         e: "A tarefa ingestao grava a quantidade de arquivos processados com dbutils.jobs.taskValues.set. A tarefa verificacao precisa desse número para decidir se falha. Segundo a documentação, qual a forma recomendada de entregar o valor à verificação?",
-        o: ["Escrever o número numa tag do catálogo e lê-la na verificação", "Usar um parâmetro da tarefa verificacao com a referência dinâmica que aponta ao valor da tarefa ingestao", "Ler o número do histórico de execuções da aba Runs por meio de um notebook", "Fazer a ingestão gravar o valor em outra tarefa por variável global do Python compartilhada"],
+        o: ["Escrever o número numa tag do catálogo e lê-la na verificação", "Usar um parâmetro da verificacao com a referência dinâmica ao valor da tarefa ingestao", "Ler o número do histórico de execuções da aba Runs por meio de um notebook", "Fazer a ingestão gravar o valor em outra tarefa por variável global do Python compartilhada"],
         c: [1],
         x: "A doc recomenda referenciar task values com a referência dinâmica no formato tasks, nome da tarefa, values, nome do valor, colocada num parâmetro da tarefa seguinte, em vez de usar taskValues.get. Tags servem para classificar objetos do catálogo, não para trafegar resultados entre tarefas, e seriam texto simples replicado. O histórico da aba Runs é para acompanhar execuções, não um canal de dados entre tarefas. Variáveis globais de Python não atravessam tarefas, que são execuções separadas, possivelmente em compute diferente."
       },
@@ -668,14 +668,14 @@
       {
         id: "a7q5", s: 1, t: "d7",
         e: "Uma tarefa de transformação falha de vez em quando por instabilidade temporária e você configurou 2 retries e um timeout de 10 minutos. Como esses dois ajustes interagem segundo a documentação?",
-        o: ["O timeout só vale para a primeira tentativa; as repetições não têm limite de tempo", "O timeout se aplica a cada tentativa, e o intervalo do retry é contado do início da execução que falhou até o início da repetição", "O timeout é dividido igualmente entre as tentativas", "Os retries são desativados automaticamente quando há timeout definido"],
+        o: ["O timeout só vale para a primeira tentativa; as repetições não têm limite de tempo", "O timeout vale para cada tentativa, e o intervalo do retry conta do início da que falhou", "O timeout é dividido igualmente entre a primeira execução e as repetições", "Os retries são desativados automaticamente quando há timeout definido na tarefa"],
         c: [1],
         x: "A documentação diz que, quando Timeout e Retries estão configurados, o timeout se aplica a cada retry, e que o intervalo de retry é medido do início da execução com falha até o início da execução de repetição. Dizer que só a primeira tentativa tem limite está errado, e dividir o timeout entre tentativas não é descrito em lugar algum. Retries não são desativados pela presença de timeout: são configurações complementares. Lembre ainda que tarefas que gravam dados precisam ser idempotentes para repetir sem duplicar."
       },
       {
         id: "a7q6", s: 1, t: "d7",
         e: "Você foi consultar na semana seguinte o histórico de uma execução de um job de teste de 70 dias atrás para anexar ao README e não a encontra na aba Runs. Qual explicação é compatível com a documentação, e o que fazer da próxima vez?",
-        o: ["O Databricks guarda o histórico de execuções por 60 dias, então a execução expirou; exporte ou tire print antes", "A Free Edition não grava histórico de execuções de jobs", "O histórico só aparece para jobs com agenda ativa", "As execuções manuais com Run now nunca são registradas na aba Runs"],
+        o: ["O Databricks guarda o histórico de execuções por 60 dias, então ela expirou; exporte antes", "A Free Edition não grava histórico de execuções de jobs, nem mesmo de testes feitos à mão por você", "O histórico só aparece para jobs com agenda ativa, e o seu não tinha agenda", "As execuções manuais com Run now nunca são registradas na aba Runs do job"],
         c: [0],
         x: "A página de monitoramento afirma que o Databricks guarda o histórico de execuções por 60 dias, e recomenda exportar antes de expirar se for preciso guardar mais. Por isso uma execução de 70 dias atrás não aparece. A ideia de que a Free Edition não grava histórico não consta na página de limitações. A doc não condiciona o histórico a ter agenda ativa. Execuções manuais por Run now aparecem na aba Runs, tanto que o quickstart manda abrir a aba Runs depois de usá-lo."
       }
@@ -892,35 +892,35 @@
       {
         id: "a8q2", s: 1, t: "d8",
         e: "Seu bundle tem os targets dev e prod. Você quer que, ao implantar em dev, os nomes dos jobs recebam um prefixo com seu usuário e as agendas fiquem pausadas, para não gastar cota. Qual configuração do target dev entrega isso?",
-        o: ["mode: production, que prefixa nomes e pausa agendas", "default: true, que prefixa nomes e pausa agendas", "mode: development, que prefixa nomes, marca com tag dev e pausa agendas e gatilhos", "Nenhuma: prefixos e pausa só são possíveis editando cada job no workspace"],
+        o: ["mode: production, que prefixa nomes com o usuário e pausa agendas", "default: true, que prefixa nomes com o usuário e pausa agendas", "mode: development, que prefixa nomes e pausa agendas e gatilhos", "Nenhuma: prefixos e pausa só são possíveis editando cada job no workspace"],
         c: [2],
         x: "Com mode: development, a documentação lista os efeitos: prefixo [dev usuario] nos nomes de recursos, tag dev em jobs e pipelines, pausa de agendas e gatilhos (retomáveis com pause_status UNPAUSED) e execuções concorrentes habilitadas. mode: production faz o contrário, validando e endurecendo: exige run_as e permissões, não prefixa. default: true só indica qual target é usado quando você omite -t; não muda comportamento de implantação. Também é falso que seja preciso editar cada job à mão: o modo existe para isso."
       },
       {
         id: "a8q3", s: 1, t: "d8",
         e: "Seu workflow de CI precisa chamar a CLI do Databricks, e um colega propõe escrever o token direto no arquivo YAML do workflow, que está num repositório público, já que o token é só de teste. O que fazer?",
-        o: ["Aceitar: tokens de teste não têm risco em repositório público", "Gravar o token num arquivo .env commitado e lê-lo no workflow", "Criar um repository secret e lê-lo no workflow com a expressão de secrets, mapeada para DATABRICKS_TOKEN em env", "Imprimir o token no log do workflow para conferir se está correto"],
+        o: ["Aceitar: tokens de teste não oferecem risco real em repositório público", "Gravar o token num arquivo .env commitado no repositório e lê-lo no workflow", "Criar um repository secret e lê-lo no workflow, mapeado para DATABRICKS_TOKEN em env", "Imprimir o token no log do workflow para conferir se está correto, antes de rodar a CLI"],
         c: [2],
         x: "Secrets do repositório existem para isso: você cria em Settings, Secrets and variables, Actions, e o workflow lê com a expressão secrets, mapeando para DATABRICKS_TOKEN em env, sem expor o valor no código. Deixar o token no YAML de repositório público o expõe a qualquer pessoa, mesmo que seja de teste, pois ele ainda acessa o workspace. Um .env commitado tem o mesmo problema de exposição. Imprimir o token em log também o vaza e deve ser evitado. Se um token vazar, revogue-o imediatamente."
       },
       {
         id: "a8q4", s: 1, t: "d8",
         e: "Um repositório público tem o workflow de CI com o passo bundle validate usando secrets do Databricks. Uma pessoa externa abre um pull request a partir de um fork, e o passo falha por falta de credenciais. Qual explicação e qual cuidado combinam com a documentação do GitHub?",
-        o: ["O GitHub bloqueou o repositório por conter secrets", "Secrets geralmente não são enviados ao runner em workflows de forks, exceto GITHUB_TOKEN; isso protege suas credenciais e é esperado", "O pytest apagou os secrets durante a execução dos testes", "O Databricks revoga o token sempre que há um pull request de fork"],
+        o: ["O GitHub bloqueou o repositório inteiro por conter secrets em workflows públicos", "Secrets em geral não chegam ao runner de forks; isso protege as credenciais", "O pytest apagou os secrets durante a execução dos testes do pull request", "O Databricks revoga o token sempre que há um pull request vindo de fork"],
         c: [1],
         x: "A documentação do GitHub diz que secrets geralmente não são passados ao runner quando o workflow roda a partir de um repositório fork, e que GITHUB_TOKEN é a exceção. Isso explica a falha por falta de credenciais e é um comportamento de proteção. O repositório não é bloqueado por usar secrets: é o uso recomendado. Os testes com pytest não manipulam secrets do GitHub. E não há nada na documentação consultada sobre revogação de token por pull requests de forks. O cuidado prático é manter o job de testes sem credenciais, para que ele rode também em forks."
       },
       {
         id: "a8q5", s: 1, t: "d8",
         e: "Você quer testar a lógica de limpeza de valores do seu pipeline sem subir cluster e rodando em segundos no CI. Qual abordagem se alinha às boas práticas da documentação?",
-        o: ["Manter a lógica dentro de células do notebook e testá-la manualmente a cada mudança", "Mover a lógica para um módulo Python importável e escrever testes pytest em tests/, rodados no CI", "Criar um segundo workspace só para testar e copiar os resultados à mão", "Escrever os testes como comentários no próprio notebook"],
+        o: ["Manter a lógica dentro de células do notebook e testá-la manualmente a cada mudança de código", "Mover a lógica para um módulo Python importável e testá-la com pytest em tests/, no CI", "Criar um segundo workspace só para testar e copiar os resultados à mão a cada mudança", "Escrever os testes como comentários no próprio notebook, para ler junto da lógica"],
         c: [1],
         x: "A doc de boas práticas mostra mover funções para um módulo compartilhado, declarar dependências e testá-las com pytest em uma pasta de testes, e depois rodar os testes em job ou CI. Testar manualmente em células não repete nem escala e não roda no CI. Um segundo workspace é desnecessário e, na Free Edition, a conta permite um workspace. Comentários em notebook documentam, mas não executam nada, então não falham quando o código quebra. Começar por funções puras mantém o CI rápido e gratuito."
       },
       {
         id: "a8q6", s: 1, t: "d8",
         e: "Ao ler um tutorial antigo, você vê comandos databricks bundle e o nome Databricks Asset Bundles, mas a documentação atual fala em Declarative Automation Bundles. Você precisa decidir se o tutorial serve para o seu projeto. Qual conclusão é segura?",
-        o: ["São produtos diferentes e incompatíveis; o tutorial não serve", "Tratam-se do mesmo recurso com nome atualizado; confira na documentação atual os campos do YAML antes de copiar", "O recurso foi descontinuado e você deve usar apenas notebooks", "Só o nome da CLI mudou, e os comandos bundle foram removidos"],
+        o: ["São produtos diferentes e incompatíveis; o tutorial não serve para o seu projeto", "É o mesmo recurso com outro nome; confira os campos do YAML na documentação atual", "O recurso foi descontinuado e você deve usar apenas notebooks para implantar", "Só o nome da CLI mudou, e os comandos bundle foram removidos da ferramenta"],
         c: [1],
         x: "A página atual de bundles afirma que o recurso se chama Declarative Automation Bundles e foi antes Databricks Asset Bundles, descrevendo os mesmos conceitos e comandos de databricks bundle. Por isso o tutorial é aproveitável, com a ressalva de conferir a documentação atual para campos e sintaxe. Dizer que são produtos incompatíveis ou descontinuados contradiz a página. E os comandos bundle continuam documentados no ciclo de vida atual, com validate, deploy, run e destroy."
       }
