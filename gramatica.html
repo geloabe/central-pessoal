@@ -66,6 +66,8 @@ details.sem>summary{font:600 17px var(--f-titulo)}
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-estudos.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body class="t">
@@ -84,6 +86,7 @@ details.sem>summary{font:600 17px var(--f-titulo)}
   <section id="revisar"></section>
 </main>
 
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs button');if(b&&b.scrollIntoView)setTimeout(function(){b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},0)})</script>
 <script src="assets/progresso.js?v=20261106"></script>
 <script src="assets/gram.js"></script>
 <script src="assets/cert-estudo.js"></script>
@@ -118,7 +121,7 @@ function topo(e){
     '<div><div class="rotulo">Aulas</div><div class="big">'+e.completas+' de '+e.total+'</div><small>concluídas</small></div>'+
     '<div><div class="rotulo">Etapas</div><div class="big">'+e.pct+'%</div><small>aula, quiz e treino</small></div>'+
     '<div><div class="rotulo">Hoje</div><div class="big">'+e.hoje+'</div><small>etapas feitas</small></div></div>'+
-    barra(e.pct)+'<div class="mini">'+K.BLOCOS.map(function(b){return 'Semana '+b.id+' '+e.porBloco[b.id].pct+'%'}).join(' · ')+'</div></div>';
+    barra(e.pct)+'<div class="mini">'+K.BLOCOS.map(function(b){return 'Semana '+b.id+' '+e.porBloco[b.id].pct+'%'}).join(', ')+'</div></div>';
 }
 
 /* ---------- hoje ---------- */
@@ -139,10 +142,10 @@ function hojeSec(e){
   else{
     var lic=K.licao(px.n), tem=UI.temConteudo(px.n);
     var passoTxt={aula:'Ler a aula',quiz:'Fazer o quiz (meta 80%)',lab:'Fazer o treino de fala'}[px.passo];
-    h+='<div class="cartao"><div class="row"><span class="tag">SEMANA '+px.bloco+'</span><span class="tag">AULA '+px.ordem+' DE '+K.N_AULAS+'</span></div>'+
+    h+='<div class="cartao"><div class="row"><span class="tag">Semana '+px.bloco+'</span><span class="tag">Aula '+px.ordem+' de '+K.N_AULAS+'</span></div>'+
       '<h2 style="margin:8px 0 4px">'+esc(lic.titulo)+'</h2>';
     if(tem){
-      h+='<div class="proximo"><div class="rotulo">Próximo passo</div><div style="font:600 21px var(--f-titulo);margin:6px 0">'+esc(passoTxt)+'</div><div class="row">'+btn(passoTxt,px.passo,px.n)+'</div></div>'+
+      h+='<div class="proximo"><div class="rotulo">Continuar de onde parou</div><div style="font:600 21px var(--f-titulo);margin:6px 0">'+esc(passoTxt)+'</div><div class="row">'+btn('Continuar',px.passo,px.n)+'</div></div>'+
         '<details style="margin-top:12px"><summary>Ver todos os passos desta aula</summary><div class="corpo">'+passosHtml(px.n)+'</div></details>';
     }else h+='<p class="mini" style="margin:8px 0">O conteúdo desta aula ainda não foi carregado. Recarregue a página.</p>';
     h+='</div>';
@@ -159,7 +162,7 @@ function hojeSec(e){
 function licaoHtml(l){
   var pa=E.passosDoDia(C,CONT,l.n), tem=!!pa;
   var chips=tem?'<span class="chip'+(pa.aula?' ok':'')+'">'+(pa.aula?'✓ ':'')+'aula</span><span class="chip'+(pa.cartoes?' ok':'')+'">cartões '+pa.cartoesVistos+'/'+pa.cartoesTotal+'</span><span class="chip'+(pa.quiz?' ok':'')+'">quiz '+(pa.quizPct==null?'—':pa.quizPct+'%')+'</span><span class="chip'+(pa.lab?' ok':'')+'">'+(pa.lab?'✓ ':'')+'treino</span>':'<span class="chip">em preparação</span>';
-  return '<div class="lic"><div class="row"><span class="tag'+(tem&&pa.aula&&pa.quiz&&pa.lab?' ok':'')+'">AULA '+l.ordem+'</span></div><div class="nm"><b>'+esc(l.titulo)+'</b></div><div class="chips">'+chips+'</div>'+
+  return '<div class="lic"><div class="row"><span class="tag'+(tem&&pa.aula&&pa.quiz&&pa.lab?' ok':'')+'">Aula '+l.ordem+'</span></div><div class="nm"><b>'+esc(l.titulo)+'</b></div><div class="chips">'+chips+'</div>'+
     (tem?'<div class="row">'+btn('Aula','aula',l.n)+btn('Cartões','cart',l.n,'',true)+btn('Quiz','quiz',l.n,'',true)+btn('Treino','lab',l.n,'',true)+'</div>':'')+'</div>';
 }
 function aulasSec(e){
@@ -167,7 +170,7 @@ function aulasSec(e){
   K.BLOCOS.forEach(function(b){
     var tr=e.porBloco[b.id], ls=K.LICOES.filter(function(l){return l.bloco===b.id});
     var aberto=e.prox?e.prox.bloco===b.id:false;
-    h+='<details class="sem" style="margin-top:12px"'+(aberto?' open':'')+'><summary><span style="flex:1">'+esc(b.nome)+'</span><span class="mini">'+tr.completas+' de '+tr.total+' · '+tr.pct+'%</span></summary><div class="corpo">'+barra(tr.pct)+ls.map(licaoHtml).join('')+'</div></details>';
+    h+='<details class="sem" style="margin-top:12px"'+(aberto?' open':'')+'><summary><span style="flex:1">'+esc(b.nome)+'</span><span class="mini">'+tr.completas+' de '+tr.total+', '+tr.pct+'%</span></summary><div class="corpo">'+barra(tr.pct)+ls.map(licaoHtml).join('')+'</div></details>';
   });
   $('#trilhas').innerHTML=h;
 }
@@ -178,7 +181,7 @@ function revisarSec(e){
   var srs=C.srs||{},dom=Object.keys(srs).filter(function(k){return srs[k].b>=3}).length;
   h+='<div class="cartao"><div class="rotulo">Revisão espaçada</div><p class="mini" style="margin:6px 0 10px">O que você erra volta amanhã; o que acerta volta em 1, 3, 7, 14 e 30 dias. É isso que transforma a regra em hábito na fala.</p>'+
     '<div class="stats"><div><div class="rotulo">Cartões</div><div class="big">'+f.devidos.length+'</div><small>vencidos</small></div><div><div class="rotulo">Questões</div><div class="big">'+qd+'</div><small>para rever</small></div><div><div class="rotulo">Erros</div><div class="big">'+er+'</div><small>no caderno</small></div></div>'+
-    '<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
+    (f.devidos.length+qd+er===0?'<div class="pronto">Fila em dia: nada venceu por agora. Boa. Os cartões novos seguem disponíveis abaixo.</div>':'')+'<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
     '<div class="mini" style="margin-top:10px">Itens consolidados (3ª caixa ou mais): '+dom+'.</div></div>';
   var tops=K.TOPICOS.filter(function(t){return dm.porTopico[t.id]&&dm.porTopico[t.id].resp>0}).sort(function(a,b){return dm.porTopico[a.id].pct-dm.porTopico[b.id].pct});
   h+='<div class="cartao"><h3 style="margin-bottom:6px">Desempenho por aula</h3>'+(tops.length?tops.map(function(t){var p=dm.porTopico[t.id];return '<div class="sim"><div class="pc">'+p.pct+'%</div><div style="flex:1;min-width:0"><b>'+esc(t.nome)+'</b><div class="mini">'+p.ok+' de '+p.resp+' questões certas na última tentativa</div></div>'+btn('Treinar','topico','',t.id,true)+'</div>'}).join(''):'<div class="mini">Responda quizzes para ver seu desempenho medido por aula.</div>')+

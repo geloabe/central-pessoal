@@ -82,6 +82,8 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-estudos.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body class="t">
@@ -108,6 +110,7 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 </main>
 <dialog id="dlg"><form class="f" id="frm" method="dialog"></form></dialog>
 
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs button');if(b&&b.scrollIntoView)setTimeout(function(){b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},0)})</script>
 <script src="assets/progresso.js?v=20261106"></script>
 <script src="assets/cert.js"></script>
 <script src="assets/cert-estudo.js"></script>
@@ -145,7 +148,7 @@ function salvar(patch){
 /* ---------- tarefas ---------- */
 function tarefa(t,feito){
   return '<div class="tar'+(feito?' ok':'')+'"><button type="button" class="chk" data-tar="'+t.id+'" aria-pressed="'+(!!feito)+'" aria-label="'+(feito?'Desmarcar: ':'Marcar como feita: ')+esc(t.txt)+'">'+(feito?'✓':'')+'</button>'+
-    '<div class="tx"><span class="tag">'+K.TIPOS[t.tipo]+' · '+t.min+' min</span><div>'+esc(t.txt)+'</div></div></div>';
+    '<div class="tx"><span class="tag">'+K.TIPOS[t.tipo]+', '+t.min+' min</span><div>'+esc(t.txt)+'</div></div></div>';
 }
 function feita(id){return !!(C.feitas&&C.feitas[id])}
 
@@ -157,7 +160,7 @@ function topo(e){
     e.faltamProva>0?'<div class="big">'+e.faltamProva+' d</div><small>prova em '+dmS(e.prova)+'</small>':
     e.faltamProva===0?'<div class="big">hoje</div><small>dia da prova</small>':
     '<div class="big">—</div><small>prova era '+dmS(e.prova)+'</small>';
-  var sq=e.ativo&&e.seq>0?e.seq+' dia'+(e.seq===1?'':'s')+' seguidos'+(e.pausas?' · '+e.pausas+' pausa'+(e.pausas>1?'s':'')+' usada'+(e.pausas>1?'s':''):'')+(e.emRisco?' · hoje ainda dá tempo':''):
+  var sq=e.ativo&&e.seq>0?e.seq+' dia'+(e.seq===1?'':'s')+' seguidos'+(e.pausas?', '+e.pausas+' pausa'+(e.pausas>1?'s':'')+' usada'+(e.pausas>1?'s':''):'')+(e.emRisco?', hoje ainda dá tempo':''):
     (e.melhor>0?'Recomeço: sua melhor sequência foi de '+e.melhor+' dias.':'Marque uma tarefa para começar a sequência.');
   el.innerHTML='<div class="cartao resumo"><div class="stats">'+
     '<div><div class="rotulo">Prova</div>'+prova+'</div>'+
@@ -185,7 +188,7 @@ function hojeSec(e){
   if(e.comecaEm>0)h+='<div class="cartao"><div class="rotulo">Falta '+e.comecaEm+' dia'+(e.comecaEm>1?'s':'')+' para começar</div><p style="margin:8px 0 0">O plano começa em '+dmS(C.inicio)+'. Se quiser adiantar, o dia 1 já está liberado abaixo.</p></div>';
   if(e.encerrado)h+='<div class="cartao"><div class="rotulo">Plano concluído</div><p style="margin:8px 0 0">Os 29 dias já passaram. Use as abas Simulados e Cola até a prova'+(C.aprovada?'' :', e marque Aprovada em Ajustar quando acontecer')+'.</p></div>';
   h+=estudoCard(e);
-  h+='<div class="cartao"'+(e.comecaEm>0||e.encerrado?' style="margin-top:12px"':'')+'><div class="row"><span class="tag">DIA '+n+' DE '+K.N_DIAS+'</span><span class="mini">'+dataDoDia(n)+' · cerca de '+Math.round(tot/60*10)/10+' h</span></div>'+
+  h+='<div class="cartao"'+(e.comecaEm>0||e.encerrado?' style="margin-top:12px"':'')+'><div class="row"><span class="tag">Dia '+n+' de '+K.N_DIAS+'</span><span class="mini">'+dataDoDia(n)+', cerca de '+Math.round(tot/60*10)/10+' h</span></div>'+
     '<h2 style="margin:8px 0 4px">'+esc(p.t)+'</h2><div class="mini" style="margin-bottom:6px">'+esc(p.o)+'</div>'+
     e.tarefasHoje.map(function(t){return tarefa(t,t.feito)}).join('')+
     (e.diaFeito?'<div class="ok-msg" style="margin-top:10px">Dia concluído. O resto é bônus.</div>':'')+
@@ -208,8 +211,8 @@ function planoSec(e){
     for(var n=w[0];n<=w[1];n++){
       var p=K.PLANO[n-1],f=0;p.tarefas.forEach(function(t){tt++;if(feita(t.id)){ff++;f++}});
       var atual=e.ativo&&n===e.diaPlano;
-      dias+='<details class="dia"'+(atual?' open':'')+'><summary><span class="tag'+(f===p.tarefas.length?' ok':'')+'">DIA '+n+'</span><span style="flex:1;min-width:0">'+esc(p.t)+'</span><span class="mini">'+f+'/'+p.tarefas.length+'</span></summary><div class="corpo">'+
-        '<div class="mini" style="margin-bottom:4px">'+(dataDoDia(n)?dataDoDia(n)+' · ':'')+'cerca de '+Math.round(p.min/60*10)/10+' h · '+esc(p.o)+'</div>'+
+      dias+='<details class="dia"'+(atual?' open':'')+'><summary><span class="tag'+(f===p.tarefas.length?' ok':'')+'">Dia '+n+'</span><span style="flex:1;min-width:0">'+esc(p.t)+'</span><span class="mini">'+f+'/'+p.tarefas.length+'</span></summary><div class="corpo">'+
+        '<div class="mini" style="margin-bottom:4px">'+(dataDoDia(n)?dataDoDia(n)+', ':'')+'cerca de '+Math.round(p.min/60*10)/10+' h, '+esc(p.o)+'</div>'+
         p.tarefas.map(function(t){return tarefa(t,feita(t.id))}).join('')+(p.d?'<div class="dica"><b>Regra de bolso:</b> '+esc(p.d)+'</div>':'')+'</div></details>';
     }
     var abre=e.ativo&&e.diaPlano>=w[0]&&e.diaPlano<=w[1];
@@ -227,12 +230,12 @@ function topSec(){
     '<div class="mini">A autoavaliação é a média das suas notas, ponderada pelo peso de cada seção. O desempenho medido vem das questões que você respondeu. Se os dois divergem, confie no medido.</div></div>';
   K.SECOES.forEach(function(s,i){
     var ps=pr.porSecao[i],ts=K.TOPICOS.filter(function(t){return t.s===s.id});
-    h+='<details style="margin-top:12px"'+(i===0?' open':'')+'><summary><span style="flex:1">'+s.id+'. '+esc(s.nome)+'</span><span class="mini">'+s.peso+'% da prova · '+ps.pct+'%</span></summary><div class="corpo">'+barra(ps.pct)+
+    h+='<details style="margin-top:12px"'+(i===0?' open':'')+'><summary><span style="flex:1">'+s.id+'. '+esc(s.nome)+'</span><span class="mini">'+s.peso+'% da prova, '+ps.pct+'%</span></summary><div class="corpo">'+barra(ps.pct)+
       ts.map(function(t){
         var v=T[t.id];
-        return '<div class="top-lin"><div class="nm"><b>'+t.id+'</b>'+esc(t.nome)+(t.foco==='alto'?' <span class="tag za">FOCO ALTO</span>':t.foco==='medio'?' <span class="tag">FOCO MÉDIO</span>':'')+'</div><div class="nota" role="group" aria-label="Nota do tópico '+t.id+'">'+
+        return '<div class="top-lin"><div class="nm"><b>'+t.id+'</b>'+esc(t.nome)+(t.foco==='alto'?' <span class="tag za">Foco alto</span>':t.foco==='medio'?' <span class="tag">Foco médio</span>':'')+'</div><div class="nota" role="group" aria-label="Nota do tópico '+t.id+'">'+
           NOTAS.map(function(nm,k){return '<button type="button" data-top="'+t.id+'|'+k+'" aria-pressed="'+(v===k)+'">'+nm+'</button>'}).join('')+'</div>'+
-          '<div class="mini" style="margin-top:6px">Dias do plano: '+t.d.join(', ')+(t.por?' · '+esc(t.por):'')+(dm.porTopico[t.id].resp?' · desempenho medido: '+dm.porTopico[t.id].pct+'% em '+dm.porTopico[t.id].resp+' questões':'')+'</div></div>';
+          '<div class="mini" style="margin-top:6px">Dias do plano: '+t.d.join(', ')+(t.por?', '+esc(t.por):'')+(dm.porTopico[t.id].resp?', desempenho medido: '+dm.porTopico[t.id].pct+'% em '+dm.porTopico[t.id].resp+' questões':'')+'</div></div>';
       }).join('')+'</div></details>';
   });
   el.innerHTML=h;
@@ -243,10 +246,10 @@ var CAL=[[7,'Mini-simulado de 20 questões (armazenamento e BigQuery)'],[12,'Sim
 function simSec(){
   var el=$('#simulados'),L=(C.simulados||[]).slice().sort(function(a,b){return a.data<b.data?1:-1});
   var st=K.simStats(C.simulados),h='';
-  var zona=st.zona==='verde'?'<span class="tag zv">ZONA VERDE</span>':st.zona==='amarela'?'<span class="tag za">MAIS UMA SEMANA</span>':st.zona==='vermelha'?'<span class="tag zr">REFORÇAR</span>':'';
+  var zona=st.zona==='verde'?'<span class="tag zv">Zona verde</span>':st.zona==='amarela'?'<span class="tag za">Mais uma semana</span>':st.zona==='vermelha'?'<span class="tag zr">Reforçar</span>':'';
   h+='<div class="cartao"><div class="rotulo">Simulados</div>'+
-    (st.n?'<div class="row" style="margin-top:6px"><div style="font:600 30px var(--f-titulo)">'+(st.media==null?'—':st.media+'%')+'</div>'+zona+'</div><div class="mini">'+(st.media==null?'Faça um simulado completo para ter a média.':'Média dos últimos 2 simulados completos · melhor nota '+st.melhor+'%')+
-      (st.maisFraca?' · seção que mais derrubou: '+st.maisFraca+'. '+esc(K.SECOES[st.maisFraca-1].nome):'')+'</div>':'<div class="mini" style="margin-top:6px">Nenhum simulado registrado ainda. O primeiro está no dia 12.</div>')+
+    (st.n?'<div class="row" style="margin-top:6px"><div style="font:600 30px var(--f-titulo)">'+(st.media==null?'—':st.media+'%')+'</div>'+zona+'</div><div class="mini">'+(st.media==null?'Faça um simulado completo para ter a média.':'Média dos últimos 2 simulados completos, melhor nota '+st.melhor+'%')+
+      (st.maisFraca?', seção que mais derrubou: '+st.maisFraca+'. '+esc(K.SECOES[st.maisFraca-1].nome):'')+'</div>':'<div class="mini" style="margin-top:6px">Nenhum simulado registrado ainda. O primeiro está no dia 12.</div>')+
     '<div class="mini" style="margin-top:8px">O Google não divulga a nota de corte. Como referência prática: entre na prova com 80% ou mais nos completos. Entre 70% e 80%, vale mais uma semana.</div></div>';
   var bq=E.banco(CONT),srs=C.srs||{},vistas=bq.filter(function(q){return srs[q.id]}).length;
   h+='<div class="cartao"><h3 style="margin-bottom:6px">Simulado no app</h3><p class="mini" style="margin:0 0 10px">Monta a prova a partir do banco, na proporção dos pesos oficiais (22/25/20/15/18%), com cronômetro e sem feedback até o fim. Dá prioridade a questões que você ainda não viu e às que errou. Banco: '+bq.length+' questões ('+vistas+' já vistas). Só entram os dias que você já alcançou no plano.</p>'+
@@ -261,10 +264,10 @@ function simSec(){
     '<div class="row full"><button class="btn" type="submit">Salvar</button></div></form></div>';
   h+='<div class="cartao"><h3 style="margin-bottom:6px">Histórico</h3>'+(L.length?L.map(function(x){
     var p=pct(x.acertos,x.total);
-    return '<div class="sim"><div class="pc">'+p+'%</div><div style="flex:1;min-width:0"><div>'+x.acertos+' de '+x.total+' · '+(x.tipo==='completo'?'completo':'parcial')+'</div><div class="mini">'+dmS(x.data)+(x.fraca?' · mais erros na seção '+x.fraca:'')+'</div></div>'+
+    return '<div class="sim"><div class="pc">'+p+'%</div><div style="flex:1;min-width:0"><div>'+x.acertos+' de '+x.total+', '+(x.tipo==='completo'?'completo':'parcial')+'</div><div class="mini">'+dmS(x.data)+(x.fraca?', mais erros na seção '+x.fraca:'')+'</div></div>'+
       '<button class="lk" data-rm="'+x.id+'" aria-label="Remover este simulado">remover</button></div>';
   }).join(''):'<div class="mini">Vazio por enquanto.</div>')+'</div>';
-  h+='<div class="cartao"><h3 style="margin-bottom:6px">Quando fazer</h3>'+CAL.map(function(c){return '<div class="sim"><span class="tag">DIA '+c[0]+'</span><div style="flex:1">'+esc(c[1])+'</div><span class="mini">'+dataDoDia(c[0])+'</span></div>'}).join('')+
+  h+='<div class="cartao"><h3 style="margin-bottom:6px">Quando fazer</h3>'+CAL.map(function(c){return '<div class="sim"><span class="tag">Dia '+c[0]+'</span><div style="flex:1">'+esc(c[1])+'</div><span class="mini">'+dataDoDia(c[0])+'</span></div>'}).join('')+
     '<div class="mini" style="margin-top:8px">Questões oficiais de exemplo estão na aba Cola. Para os simulados longos, use um banco de questões que cubra o guia v4.2; confira se foi atualizado para BigLake, Dataplex, BigQuery ML e RAG.</div></div>';
   el.innerHTML=h;
 }
@@ -305,7 +308,7 @@ var ESPECIAIS={7:['secao',3,'Mini-simulado de armazenamento e BigQuery (20 quest
   21:['secao',1,'Mini-simulado de projeto de sistemas (20 questões)'],25:['completo',0,'Simulado completo 2: 50 questões em 2 h'],27:['parcial',0,'Simulado parcial: 30 questões em 60 min']};
 function estudoCard(e){
   var n=e.diaPlano,pa=E.passosDoDia(C,CONT,n),f=E.filaCartoes(CONT,C.srs,hoje(),n,{maxNovos:0}),qd=E.questoesDevidas(CONT,C.srs,hoje(),n).length,er=E.cadernoErros(CONT,C.srs).length,h='';
-  h+='<div class="cartao" style="margin-top:12px"><div class="rotulo">Estudo guiado · dia '+n+'</div><h2 style="margin:6px 0 2px">'+esc(K.PLANO[n-1].t)+'</h2>';
+  h+='<div class="cartao" style="margin-top:12px"><div class="rotulo">Estudo guiado do dia '+n+'</div><h2 style="margin:6px 0 2px">'+esc(K.PLANO[n-1].t)+'</h2>';
   if(pa){
     var d=CONT.dias[n],nc=pa.cartoesTotal,nq=pa.quizTotal;
     var passos=[
@@ -316,10 +319,10 @@ function estudoCard(e){
     if(pa.lab!==null)passos.push({ok:pa.lab,tit:'Lab prático',desc:'Passo a passo com custo estimado, erros comuns e limpeza no final.',min:parseInt((d.lab&&d.lab.tempo)||'30',10)||30,est:'lab',rot:'Abrir o lab'});
     passos.push({ok:pa.explique,tit:'Explicar com suas palavras',desc:'No final da aula. Se não consegue explicar, ainda não aprendeu.',min:5,est:'aula',rot:'Escrever'});
     var feitos=passos.filter(function(x){return x.ok}).length,prox=passos.filter(function(x){return !x.ok})[0];
-    h+='<div class="mini" style="margin:4px 0 4px">'+feitos+' de '+passos.length+' passos feitos hoje</div>'+barra(Math.round(feitos/passos.length*100));
-    if(prox)h+='<div style="margin-top:12px;padding:14px;border:2px solid var(--m);background:color-mix(in srgb,var(--m) 8%,var(--t-surface))"><div class="rotulo">Próximo passo</div><div style="font:600 21px var(--f-titulo);margin:6px 0 2px">'+esc(prox.tit)+'</div><div class="mini" style="margin-bottom:10px">Cerca de '+prox.min+' min · '+esc(prox.desc)+'</div>'+btn(prox.rot,prox.est,n,'',false).replace('min-height:46px;font-size:15px','min-height:54px;font-size:17px;width:100%')+'</div>';
+    h+='<div class="dia-prog"><b>'+feitos+' de '+passos.length+'</b><span>passos feitos hoje</span></div>'+barra(Math.round(feitos/passos.length*100));
+    if(prox)h+='<div class="proximo"><div class="rotulo">Continuar de onde parou</div><div style="font:600 21px var(--f-titulo);margin:6px 0 2px">'+esc(prox.tit)+'</div><div class="mini" style="margin-bottom:10px">Cerca de '+prox.min+' min, '+esc(prox.desc)+'</div>'+btn(prox.rot,prox.est,n,'',false).replace('min-height:46px;font-size:15px','min-height:54px;font-size:17px;width:100%')+'</div>';
     else h+='<div class="ok-msg" style="margin-top:12px">Tudo feito por hoje. O resto é bônus.</div>';
-    h+='<details style="margin-top:12px"><summary>Ver todos os passos do dia</summary><div class="corpo">'+passos.map(function(x,i){return '<div style="display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--t-line)"><div style="flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--t-borda);font:600 13px var(--f-mono);'+(x.ok?'background:var(--t-ok);border-color:var(--t-ok);color:#fff':'')+'">'+(x.ok?'✓':(i+1))+'</div><div style="flex:1;min-width:0"><b>'+esc(x.tit)+'</b><div class="mini" style="margin:2px 0 8px">~'+x.min+' min · '+esc(x.desc)+'</div>'+btn(x.rot,x.est,n,'',true)+'</div></div>'}).join('')+'</div></details>';
+    h+='<details style="margin-top:12px"><summary>Ver todos os passos do dia</summary><div class="corpo">'+passos.map(function(x,i){return '<div class="passo-l'+(x.ok?' ok':'')+'"><div class="n">'+(x.ok?'✓':(i+1))+'</div><div style="flex:1;min-width:0"><b>'+esc(x.tit)+'</b><div class="mini" style="margin:2px 0 8px">~'+x.min+' min, '+esc(x.desc)+'</div>'+btn(x.rot,x.est,n,'',true)+'</div></div>'}).join('')+'</div></details>';
     if(n===24)h+='<div class="row" style="margin-top:10px">'+btn('Treinar meus tópicos fracos','fracos','','',true)+'</div>';
     h+=pa.dominado?'<div class="ok-msg" style="margin-top:8px">Dia dominado: aula, cartões e quiz com 80% ou mais.</div>':'<div class="mini" style="margin-top:8px">O dia fica dominado com aula lida, todos os cartões vistos e quiz com 80% ou mais. Sem pressa: a segunda rodada nos erros costuma fechar.</div>';
   }else{
@@ -330,7 +333,7 @@ function estudoCard(e){
     else h+='<p class="mini" style="margin:8px 0">Hoje não há aula nova. Use as revisões abaixo e o checklist do dia.</p>';
   }
   if(f.devidos.length||qd||er){
-    h+='<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--t-line)"><div class="rotulo" style="margin-bottom:8px">Revisões que venceram</div><div class="row">'+
+    h+='<div class="revisoes"><div class="rotulo" style="margin-bottom:8px">Revisões que venceram</div><div class="row">'+
       (f.devidos.length?btn('Cartões ('+f.devidos.length+')','cartrev'):'')+(qd?btn('Questões ('+qd+')','revisao','',''):'')+(er?btn('Caderno de erros ('+er+')','erros','','',true):'')+'</div></div>';
   }
   return h+'</div>';
@@ -344,8 +347,8 @@ function aulasSec(e){
     var itens='',dom=0,tot=0;
     for(var n=w[0];n<=w[1];n++){
       var d=CONT.dias[n];if(!d)continue;tot++;var pa=E.passosDoDia(C,CONT,n);if(pa.dominado)dom++;
-      itens+='<details class="dia"'+(n===dp?' open':'')+'><summary><span class="tag'+(pa.dominado?' ok':'')+'">DIA '+n+'</span><span style="flex:1;min-width:0">'+esc(d.aula.titulo)+'</span></summary><div class="corpo">'+
-        '<div class="mini" style="margin-bottom:8px">'+(pa.aula?'Aula lida · ':'')+'Cartões '+pa.cartoesVistos+'/'+pa.cartoesTotal+' · Quiz '+(pa.quizPct==null?'não feito':pa.quizPct+'%')+(pa.lab===null?'':' · Lab '+(pa.lab?'feito':'pendente'))+'</div>'+
+      itens+='<details class="dia"'+(n===dp?' open':'')+'><summary><span class="tag'+(pa.dominado?' ok':'')+'">Dia '+n+'</span><span style="flex:1;min-width:0">'+esc(d.aula.titulo)+'</span></summary><div class="corpo">'+
+        '<div class="mini" style="margin-bottom:8px">'+(pa.aula?'Aula lida, ':'')+'Cartões '+pa.cartoesVistos+'/'+pa.cartoesTotal+', Quiz '+(pa.quizPct==null?'não feito':pa.quizPct+'%')+(pa.lab===null?'':', Lab '+(pa.lab?'feito':'pendente'))+'</div>'+
         '<div class="row">'+btn('Aula','aula',n)+btn('Cartões','cart',n,'',true)+btn('Quiz','quiz',n,'',true)+(pa.lab!==null?btn('Lab','lab',n,'',true):'')+'</div></div></details>';
     }
     if(tot)h+='<details class="sem"'+(dp>=w[0]&&dp<=w[1]?' open':'')+' style="margin-top:12px"><summary><span style="flex:1">Semana '+(wi+1)+'</span><span class="mini">'+dom+' de '+tot+' dominados</span></summary><div class="corpo">'+itens+'</div></details>';
@@ -358,10 +361,10 @@ function revisarSec(e){
   var srs=C.srs||{},dom=Object.keys(srs).filter(function(k){return srs[k].b>=3}).length;
   h+='<div class="cartao"><div class="rotulo">Revisão espaçada</div><p class="mini" style="margin:6px 0 10px">O que você erra volta amanhã; o que acerta volta em 1, 3, 7, 14 e 30 dias. É isso que fixa o conteúdo na memória de longo prazo.</p>'+
     '<div class="stats"><div><div class="rotulo">Cartões</div><div class="big" style="font:600 26px var(--f-titulo)">'+f.devidos.length+'</div><small>vencidos</small></div><div><div class="rotulo">Questões</div><div class="big" style="font:600 26px var(--f-titulo)">'+qd+'</div><small>para rever</small></div><div><div class="rotulo">Erros</div><div class="big" style="font:600 26px var(--f-titulo)">'+er+'</div><small>no caderno</small></div></div>'+
-    '<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
+    (f.devidos.length+qd+er===0?'<div class="pronto">Fila em dia: nada venceu por agora. Boa. Os cartões novos seguem disponíveis abaixo.</div>':'')+'<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
     '<div class="mini" style="margin-top:10px">Itens já consolidados (3ª caixa ou mais): '+dom+'.</div></div>';
   var tops=K.TOPICOS.filter(function(t){return dm.porTopico[t.id].resp>0}).sort(function(a,b){return dm.porTopico[a.id].pct-dm.porTopico[b.id].pct});
-  h+='<div class="cartao"><h3 style="margin-bottom:6px">Desempenho por tópico</h3>'+(tops.length?tops.map(function(t){var p=dm.porTopico[t.id];return '<div class="sim" style="align-items:flex-start"><div class="pc" style="min-width:56px">'+p.pct+'%</div><div style="flex:1;min-width:0"><div style="font-size:14px"><b style="font-family:var(--f-mono);font-size:12px;color:var(--t-muted)">'+t.id+'</b> '+esc(t.nome.split(':')[0])+'</div><div class="mini">'+p.ok+' de '+p.resp+' respostas certas · '+p.total+' questões no banco</div></div>'+btn('Treinar','topico','',t.id,true)+'</div>'}).join(''):'<div class="mini">Faça o primeiro quiz para ver seu desempenho por tópico.</div>')+'</div>';
+  h+='<div class="cartao"><h3 style="margin-bottom:6px">Desempenho por tópico</h3>'+(tops.length?tops.map(function(t){var p=dm.porTopico[t.id];return '<div class="sim" style="align-items:flex-start"><div class="pc" style="min-width:56px">'+p.pct+'%</div><div style="flex:1;min-width:0"><div style="font-size:14px"><b style="font-family:var(--f-mono);font-size:12px;color:var(--t-muted)">'+t.id+'</b> '+esc(t.nome.split(':')[0])+'</div><div class="mini">'+p.ok+' de '+p.resp+' respostas certas, '+p.total+' questões no banco</div></div>'+btn('Treinar','topico','',t.id,true)+'</div>'}).join(''):'<div class="mini">Faça o primeiro quiz para ver seu desempenho por tópico.</div>')+'</div>';
   var altos=K.TOPICOS.filter(function(t){return t.foco==='alto'}).map(function(t){return {t:t,p:dm.porTopico[t.id]}}).sort(function(a,b){return (a.p.pct==null?-1:a.p.pct)-(b.p.pct==null?-1:b.p.pct)}).slice(0,5);
   h+='<div class="cartao"><h3 style="margin-bottom:6px">Onde dedicar tempo extra</h3><p class="mini" style="margin:0 0 6px">Tópicos de foco alto (peso oficial da seção mais o que relatos de candidatos reforçam), do que você ainda não respondeu ou vai pior.</p>'+altos.map(function(x){return '<div class="sim" style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="font-size:14px"><b style="font-family:var(--f-mono);font-size:12px;color:var(--t-muted)">'+x.t.id+'</b> '+esc(x.t.nome.split(':')[0])+'</div><div class="mini">'+(x.p.pct==null?'sem respostas ainda':x.p.pct+'% em '+x.p.resp+' respostas')+'</div></div>'+btn('Treinar','topico','',x.t.id,true)+'</div>'}).join('')+'</div>';
   $('#revisar').innerHTML=h;

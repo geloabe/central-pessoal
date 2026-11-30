@@ -11,7 +11,6 @@
 <title>Acompanhamento de Treino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --pink: #F19FB8;
@@ -495,6 +494,8 @@
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-treino.css">
 <script src="assets/modulo.js"></script>
 </head>
 <body>
@@ -520,7 +521,8 @@
       <div class="dock-row"><span id="dockTreino"></span><span id="dockRest"></span>
         <span id="dockBtns"><button type="button" data-d="menos" aria-label="Menos 15 segundos">−15</button><button type="button" data-d="mais" aria-label="Mais 15 segundos">+15</button><button type="button" data-d="fim">Pular</button></span></div>
     </div>
-    <button class="save-btn" id="saveBtn">Salvar treino</button>
+    <div class="save-linha"><span class="save-resumo" id="saveResumo"></span>
+    <button class="save-btn" id="saveBtn">Salvar treino</button></div>
     <div class="save-status" id="saveStatus"></div>
   </div>
 
@@ -1133,10 +1135,10 @@ document.getElementById('cardioView').addEventListener('change', e => {
 function renderViewSwitch() {
   const el = document.getElementById('viewSwitch');
   const views = [
-    { key: 'workout', label: '🏋️ Treinos' },
-    { key: 'records', label: '🏆 Recordes' },
-    { key: 'evolution', label: '📈 Evolução' },
-    { key: 'cardio', label: '🏃 Cardio' },
+    { key: 'workout', label: 'Treinos' },
+    { key: 'records', label: 'Recordes' },
+    { key: 'evolution', label: 'Evolução' },
+    { key: 'cardio', label: 'Cardio' },
   ];
   el.innerHTML = '';
   views.forEach(v => {
@@ -1235,7 +1237,30 @@ function progressoTxt() {
   t.slots.forEach(sl => { if (sl.skipped) return; t.sets[sl.key].forEach(s => { total++; if (s.done) feitas++; }); });
   return feitas + ' de ' + total + ' séries';
 }
-function updateProgress() { const el = document.getElementById('progTxt'); if (el) el.textContent = progressoTxt(); }
+function updateProgress() {
+  const el = document.getElementById('progTxt'); if (el) el.textContent = progressoTxt();
+  const t = T[currentTab]; if (!t) return;
+  let feitas = 0, total = 0;
+  t.slots.forEach(sl => { if (sl.skipped) return; t.sets[sl.key].forEach(s => { total++; if (s.done) feitas++; }); });
+  const pct = total ? Math.round(feitas / total * 100) : 0;
+  const b = document.getElementById('progBar'); if (b) b.style.width = pct + '%';
+  const n = document.getElementById('progNum'); if (n) n.textContent = feitas;
+  const tt = document.getElementById('progTot'); if (tt) tt.textContent = 'de ' + total + ' séries';
+  const sr = document.getElementById('saveResumo'); if (sr) { sr.textContent = feitas + ' de ' + total + ' séries'; sr.classList.toggle('ok', total > 0 && feitas === total); }
+  const fim = total > 0 && feitas === total;
+  const bar = document.getElementById('progWrap'); if (bar) bar.classList.toggle('fim', fim);
+  // exercício atual em destaque: o primeiro que ainda tem série por fazer
+  let atual = null;
+  t.slots.forEach(sl => {
+    const c = document.querySelector('#content .ex-card[data-key="' + sl.key + '"]'); if (!c) return;
+    const sets = sl.skipped ? [] : t.sets[sl.key];
+    const todas = sets.length > 0 && sets.every(s => s.done);
+    c.classList.toggle('feito', todas);
+    c.classList.remove('atual');
+    if (!atual && !sl.skipped && !todas && feitas > 0) atual = c;
+  });
+  if (atual) atual.classList.add('atual');
+}
 
 function renderContent() {
   const contentEl = document.getElementById('content');
@@ -1243,16 +1268,18 @@ function renderContent() {
   const workout = WORKOUTS[currentTab];
   const cache = {};
   let html = `<div class="topo">
-      <div><div class="section-label" style="margin:4px 0 2px;">${H(workout.label)}</div>
-      <div class="data-hoje">${curLabel()} · <span id="progTxt">${progressoTxt()}</span>${t.savedToday ? (sessDate ? ' · já salvo nesta data' : ' · já salvo hoje') : ''}</div></div>
+      <div class="topo-tit">${H(workout.label)}</div>
+      <div class="data-hoje">${curLabel()}${t.savedToday ? (sessDate ? ' (já salvo nesta data)' : ' (já salvo hoje)') : ''}</div>
+      <div class="prog-wrap" id="progWrap"><div class="prog-num"><b id="progNum">0</b><span id="progTot"></span></div>
+        <div class="prog-bar"><i id="progBar"></i></div><span id="progTxt" hidden>${progressoTxt()}</span></div>
     </div>
     <div class="data-linha"><label for="dataTreino">Data do treino</label>
       <input type="date" id="dataTreino" value="${curISO()}" max="${todayISO()}">
       ${sessDate ? '<button class="mini-btn" data-act="hoje" type="button">Voltar para hoje</button>' : ''}</div>
     ${sessDate ? '<div class="retro-aviso">Preenchendo um treino de outro dia. Ele entra no histórico, nos recordes e nas sequências na data escolhida.</div>' : ''}
     <div class="dica-serie">A 1ª série preenche as outras. Mude qualquer uma se precisar.</div>
-    ${currentTab === 'HR' ? '<div class="dica-serie">Ao salvar, os minutos entram sozinhos na meta de cardio da semana. Intervalado: no máximo 2 vezes por semana e não na véspera de treino de perna (B ou D). Caminhar ou correr na rua continua valendo e conta junto. FitDance: registre os minutos na aba Cardio.</div>' : ''}
-    ${isCasa(currentTab) && currentTab !== 'HR' ? '<div class="dica-serie"><b>Regra de ouro:</b> as primeiras séries param quando faltarem 1 ou 2 reps para não conseguir mais. A última vai até a falha, com a técnica 🔥 do exercício. Descanse 1,5 a 2 min nos exercícios grandes.</div><div class="dica-serie"><b>Carga:</b> encha a mochila com livros, garrafas cheias (1 L = 1 kg) e pacotes de arroz ou feijão. Confira alças e costuras antes. Suba na balança com e sem ela e anote a diferença no kg. Sem peso: deixe o kg em branco e anote só as reps. No cabo de vassoura, só o rolo de punho, com até uns 5 kg: mais que isso, ele pode quebrar.</div>' : ''}
+    ${currentTab === 'HR' ? '<details class="dica-det"><summary>Dicas deste treino</summary><div class="dica-serie">Ao salvar, os minutos entram sozinhos na meta de cardio da semana. Intervalado: no máximo 2 vezes por semana e não na véspera de treino de perna (B ou D). Caminhar ou correr na rua continua valendo e conta junto. FitDance: registre os minutos na aba Cardio.</div></details>' : ''}
+    ${isCasa(currentTab) && currentTab !== 'HR' ? '<details class="dica-det"><summary>Dicas deste treino</summary><div class="dica-serie"><b>Regra de ouro:</b> as primeiras séries param quando faltarem 1 ou 2 reps para não conseguir mais. A última vai até a falha, com a técnica 🔥 do exercício. Descanse 1,5 a 2 min nos exercícios grandes.</div><div class="dica-serie"><b>Carga:</b> encha a mochila com livros, garrafas cheias (1 L = 1 kg) e pacotes de arroz ou feijão. Confira alças e costuras antes. Suba na balança com e sem ela e anote a diferença no kg. Sem peso: deixe o kg em branco e anote só as reps. No cabo de vassoura, só o rolo de punho, com até uns 5 kg: mais que isso, ele pode quebrar.</div></details>' : ''}
     <div class="desc-linha"><span>Descanso</span>${[60, 90, 120, 180].map(s => `<button class="chip${restDefault === s ? ' on' : ''}" data-act="rest-set" data-s="${s}">${s < 120 ? s + ' s' : (s / 60) + ' min'}</button>`).join('')}</div>`;
   let sec = '';
   t.slots.forEach(sl => {
@@ -1260,6 +1287,7 @@ function renderContent() {
     html += cardHTML(sl, t, cache);
   });
   contentEl.innerHTML = html;
+  updateProgress();
 }
 function renderCard(key) {
   const t = T[currentTab], sl = slotOf(key);
@@ -1686,16 +1714,16 @@ function svgGraf(tipo, labels, series, destaqueUltimo) {
   let g = '';
   for (let k = 0; k <= 4; k++) {
     const v = min + faixa * k / 4, y = Y(v);
-    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#f0e2e8" stroke-width="1"/><text x="${L - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="#93807a">${Math.round(v).toLocaleString('pt-BR')}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#EFE6FE" stroke-width="1"/><text x="${L - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="#7461A0">${Math.round(v).toLocaleString('pt-BR')}</text>`;
   }
   const passo = Math.ceil(n / 8);
-  labels.forEach((l, i) => { if (i % passo === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#93807a">${H_(l)}</text>`; });
+  labels.forEach((l, i) => { if (i % passo === 0 || i === n - 1) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#7461A0">${H_(l)}</text>`; });
   if (tipo === 'barra') {
     const bw = Math.min(26, iw / n * 0.65);
     series[0].data.forEach((v, i) => {
       const y = Y(v), h = Math.max(0, T + ih - y);
-      g += `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${destaqueUltimo && i === n - 1 ? '#C3A3E0' : '#F19FB8'}"/>`;
-      if (v > 0 && n <= 10) g += `<text x="${X(i)}" y="${y - 3}" text-anchor="middle" font-size="8.5" fill="#5f4650">${Math.round(v).toLocaleString('pt-BR')}</text>`;
+      g += `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${destaqueUltimo && i === n - 1 ? '#7440DB' : '#D2BFF7'}"/>`;
+      if (v > 0 && n <= 10) g += `<text x="${X(i)}" y="${y - 3}" text-anchor="middle" font-size="8.5" fill="#241A3D">${Math.round(v).toLocaleString('pt-BR')}</text>`;
     });
   } else {
     series.forEach(sr => {
@@ -1787,9 +1815,9 @@ function drawEvoChart() {
   const graf = document.getElementById('evoGraf'); if (!graf) return;
   const timed = a.timed, corpo = !timed && h.every(x => x.W === 0);
   graf.innerHTML = svgGraf('linha', h.map(x => dm(x.iso)), timed
-    ? [{ data: h.map(x => x.tmin), cor: '#F19FB8', nome: 'Menor tempo (s)' }]
-    : corpo ? [{ data: h.map(x => x.reps), cor: '#F19FB8', nome: 'Total de repetições' }, { data: h.map(x => Math.max(...x.sets.map(y => y.r))), cor: '#C3A3E0', dash: true, nome: 'Melhor série (reps)' }]
-    : [{ data: h.map(x => x.W), cor: '#F19FB8', nome: 'Carga máxima (kg)' }, { data: h.map(x => Math.round(x.e1 * 10) / 10), cor: '#C3A3E0', dash: true, nome: '1RM estimado (kg)' }]);
+    ? [{ data: h.map(x => x.tmin), cor: '#7440DB', nome: 'Menor tempo (s)' }]
+    : corpo ? [{ data: h.map(x => x.reps), cor: '#7440DB', nome: 'Total de repetições' }, { data: h.map(x => Math.max(...x.sets.map(y => y.r))), cor: '#187751', dash: true, nome: 'Melhor série (reps)' }]
+    : [{ data: h.map(x => x.W), cor: '#7440DB', nome: 'Carga máxima (kg)' }, { data: h.map(x => Math.round(x.e1 * 10) / 10), cor: '#187751', dash: true, nome: '1RM estimado (kg)' }]);
 
   // sugestão para o próximo treino
   const sg = sugestao(id);

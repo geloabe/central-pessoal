@@ -75,6 +75,8 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-estudos.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body class="t">
@@ -97,6 +99,7 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 </main>
 <dialog id="dlg"><form class="f" id="frm" method="dialog"></form></dialog>
 
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs button');if(b&&b.scrollIntoView)setTimeout(function(){b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},0)})</script>
 <script src="assets/progresso.js?v=20261106"></script>
 <script src="assets/pdi.js"></script>
 <script src="assets/cert.js"></script>
@@ -142,7 +145,7 @@ function topo(e){
     '<div><div class="rotulo">Semana</div>'+sem+'</div>'+
     '<div><div class="rotulo">Aulas</div><div class="big">'+e.completas+' de '+e.total+'</div><small>concluídas</small></div>'+
     '<div><div class="rotulo">Etapas</div><div class="big">'+e.pct+'%</div><small>aula, quiz e lab</small></div></div>'+
-    barra(e.pct)+'<div class="mini">Qualidade '+e.porTrilha.q.pct+'% · IA e agentes '+e.porTrilha.ia.pct+'%</div></div>';
+    barra(e.pct)+'<div class="mini">Qualidade '+e.porTrilha.q.pct+'%, IA e agentes '+e.porTrilha.ia.pct+'%</div></div>';
 }
 
 /* ---------- hoje ---------- */
@@ -175,10 +178,10 @@ function hojeSec(e){
   else{
     var lic=K.licao(px.n), tem=UI.temConteudo(px.n);
     var passoTxt={aula:'Ler a aula',quiz:'Fazer o quiz (meta 80%)',lab:'Fazer o lab'}[px.passo];
-    h+='<div class="cartao"><div class="row"><span class="tag '+px.trilha+'">'+(px.trilha==='q'?'QUALIDADE':'IA E AGENTES')+'</span><span class="tag">AULA '+px.n+' DE 16</span><span class="mini">semana '+px.semana+(e.proxAdiantada?' · adiantando':'')+'</span></div>'+
+    h+='<div class="cartao"><div class="row"><span class="tag '+px.trilha+'">'+(px.trilha==='q'?'Qualidade':'IA e agentes')+'</span><span class="tag">Aula '+px.n+' de 16</span><span class="mini">semana '+px.semana+(e.proxAdiantada?', adiantando':'')+'</span></div>'+
       '<h2 style="margin:8px 0 4px">'+esc(lic.titulo)+'</h2>';
     if(tem){
-      h+='<div class="proximo"><div class="rotulo">Próximo passo</div><div style="font:600 21px var(--f-titulo);margin:6px 0">'+esc(passoTxt)+'</div><div class="row">'+btn(passoTxt,px.passo==='aula'?'aula':px.passo==='quiz'?'quiz':'lab',px.n)+'</div></div>'+
+      h+='<div class="proximo"><div class="rotulo">Continuar de onde parou</div><div style="font:600 21px var(--f-titulo);margin:6px 0">'+esc(passoTxt)+'</div><div class="row">'+btn('Continuar',px.passo==='aula'?'aula':px.passo==='quiz'?'quiz':'lab',px.n)+'</div></div>'+
         '<details style="margin-top:12px"><summary>Ver todos os passos desta aula</summary><div class="corpo">'+passosHtml(px.n)+'</div></details>';
     }else h+='<p class="mini" style="margin:8px 0">O conteúdo desta aula ainda não foi carregado. Recarregue a página.</p>';
     h+='</div>';
@@ -195,7 +198,7 @@ function licaoHtml(l,e){
   var pa=E.passosDoDia(C,CONT,l.n), tem=!!pa;
   var chips=tem?'<span class="chip'+(pa.aula?' ok':'')+'">'+(pa.aula?'✓ ':'')+'aula</span><span class="chip'+(pa.cartoes?' ok':'')+'">cartões '+pa.cartoesVistos+'/'+pa.cartoesTotal+'</span><span class="chip'+(pa.quiz?' ok':'')+'">quiz '+(pa.quizPct==null?'—':pa.quizPct+'%')+'</span><span class="chip'+(pa.lab?' ok':'')+'">'+(pa.lab?'✓ ':'')+'lab</span>':'<span class="chip">em preparação</span>';
   var livre=l.n>e.diaPlano;
-  return '<div class="lic"><div class="row"><span class="tag'+(tem&&pa.aula&&pa.quiz&&pa.lab?' ok':'')+'">AULA '+l.n+'</span><span class="mini">semana '+l.semana+(livre?' · adiantar é opcional':'')+'</span></div><div class="nm"><b>'+esc(l.titulo)+'</b></div><div class="chips">'+chips+'</div>'+
+  return '<div class="lic"><div class="row"><span class="tag'+(tem&&pa.aula&&pa.quiz&&pa.lab?' ok':'')+'">Aula '+l.n+'</span><span class="mini">semana '+l.semana+(livre?', adiantar é opcional':'')+'</span></div><div class="nm"><b>'+esc(l.titulo)+'</b></div><div class="chips">'+chips+'</div>'+
     (tem?'<div class="row">'+btn('Aula','aula',l.n)+btn('Cartões','cart',l.n,'',true)+btn('Quiz','quiz',l.n,'',true)+btn('Lab','lab',l.n,'',true)+'</div>':'')+'</div>';
 }
 function trilhasSec(e){
@@ -204,7 +207,7 @@ function trilhasSec(e){
   var h='<div class="cartao"><div class="rotulo">Duas trilhas, uma fonte: a documentação oficial</div><p class="mini" style="margin:6px 0 0">Cada aula cita, bloco a bloco, a página oficial de onde veio o conteúdo, e termina com os links para ler mais. Se a documentação diferir do que está na aula, vale a documentação (ferramentas mudam de versão).</p></div>';
   K.TRILHAS.forEach(function(t){
     var tr=e.porTrilha[t.id], ls=K.LICOES.filter(function(l){return l.trilha===t.id}), abre=e.prox&&e.prox.trilha===t.id;
-    h+='<details class="sem" style="margin-top:12px"'+(abre?' open':'')+'><summary><span style="flex:1">'+esc(t.nome)+'</span><span class="mini">'+tr.completas+' de '+tr.total+' · '+tr.pct+'%</span></summary><div class="corpo">'+barra(tr.pct)+ls.map(function(l){return licaoHtml(l,e)}).join('')+'</div></details>';
+    h+='<details class="sem" style="margin-top:12px"'+(abre?' open':'')+'><summary><span style="flex:1">'+esc(t.nome)+'</span><span class="mini">'+tr.completas+' de '+tr.total+', '+tr.pct+'%</span></summary><div class="corpo">'+barra(tr.pct)+ls.map(function(l){return licaoHtml(l,e)}).join('')+'</div></details>';
   });
   el.innerHTML=h;
 }
@@ -215,7 +218,7 @@ function revisarSec(e){
   var srs=C.srs||{},dom=Object.keys(srs).filter(function(k){return srs[k].b>=3}).length;
   h+='<div class="cartao"><div class="rotulo">Revisão espaçada</div><p class="mini" style="margin:6px 0 10px">O que você erra volta amanhã; o que acerta volta em 1, 3, 7, 14 e 30 dias. É isso que fixa o conteúdo na memória de longo prazo.</p>'+
     '<div class="stats"><div><div class="rotulo">Cartões</div><div class="big">'+f.devidos.length+'</div><small>vencidos</small></div><div><div class="rotulo">Questões</div><div class="big">'+qd+'</div><small>para rever</small></div><div><div class="rotulo">Erros</div><div class="big">'+er+'</div><small>no caderno</small></div></div>'+
-    '<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
+    (f.devidos.length+qd+er===0?'<div class="pronto">Fila em dia: nada venceu por agora. Boa. Os cartões novos seguem disponíveis abaixo.</div>':'')+'<div class="row" style="margin-top:10px">'+btn('Cartões ('+(f.devidos.length+f.novos.length)+')','cartrev')+btn('Questões ('+qd+')','revisao','','',true)+btn('Caderno de erros ('+er+')','erros','','',true)+'</div>'+
     '<div class="mini" style="margin-top:10px">Itens consolidados (3ª caixa ou mais): '+dom+'.</div></div>';
   var tops=K.TOPICOS.filter(function(t){return dm2.porTopico[t.id]&&dm2.porTopico[t.id].resp>0}).sort(function(a,b){return dm2.porTopico[a.id].pct-dm2.porTopico[b.id].pct});
   h+='<div class="cartao"><h3 style="margin-bottom:6px">Desempenho por aula</h3>'+(tops.length?tops.map(function(t){var p=dm2.porTopico[t.id];return '<div class="sim"><div class="pc">'+p.pct+'%</div><div style="flex:1;min-width:0"><b>'+esc(t.nome)+'</b><div class="mini">'+p.ok+' de '+p.resp+' questões certas na última tentativa</div></div>'+btn('Treinar','topico','',t.id,true)+'</div>'}).join(''):'<div class="mini">Responda quizzes para ver seu desempenho medido por aula.</div>')+
@@ -228,19 +231,19 @@ function metaHtml(m,e){
   var h='<div class="cartao"><h2>'+esc(m.nome)+'</h2>';
   if(m.externa){
     h+='<p>'+esc(m.simples)+'</p>';
-    if(CERT&&CERT.ativo)h+=barra(CERT.pct)+'<div class="mini">Plano de estudo: '+CERT.pct+'% · prontidão '+CERT.prontidao+'%'+(CERT.simMax?' · melhor simulado '+CERT.simMax+'%':'')+(CERT.aprovada?' · aprovada':'')+'</div>';
+    if(CERT&&CERT.ativo)h+=barra(CERT.pct)+'<div class="mini">Plano de estudo: '+CERT.pct+'%, prontidão '+CERT.prontidao+'%'+(CERT.simMax?', melhor simulado '+CERT.simMax+'%':'')+(CERT.aprovada?', aprovada':'')+'</div>';
     else h+='<div class="mini">Sem dados do plano de estudo.</div>';
     return h+'<div class="row" style="margin-top:10px"><a class="btn" href="certificacao.html">Abrir a certificação</a></div></div>';
   }
   var tr=e.ativo?e.porTrilha[m.trilha]:null;
   h+='<p><b>Em 30 segundos:</b> '+esc(m.simples)+'</p><div class="pronto"><b>Resultado esperado:</b> '+esc(m.resultado)+'</div>';
   if(m.limite)h+='<div class="dica"><b>Limite:</b> '+esc(m.limite)+'</div>';
-  if(tr)h+=barra(tr.pct)+'<div class="mini">'+tr.completas+' de '+tr.total+' aulas concluídas · '+tr.aulas+' lidas</div>';
+  if(tr)h+=barra(tr.pct)+'<div class="mini">'+tr.completas+' de '+tr.total+' aulas concluídas, '+tr.aulas+' lidas</div>';
   h+='<div class="rotulo" style="margin-top:12px">Resultados medidos</div><div class="campos">'+(m.campos||[]).map(function(c){
     return '<label>'+esc(c[1])+'<input data-res="'+c[0]+'" value="'+esc((C.res&&C.res[c[0]])||'')+'" placeholder="—" maxlength="40"></label>'}).join('')+'</div>';
   var ev=(C.evid&&C.evid[m.id])||[];
   h+='<div class="rotulo" style="margin-top:12px">Evidências</div>'+(ev.length?ev.map(function(x){
-    return '<div class="ev"><div class="sp">'+esc(x.t)+(x.url?' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">link</a>':'')+' <span class="mini">'+esc(x.d||'')+'</span></div><button class="lk" data-evrm="'+m.id+'|'+x.id+'">remover</button></div>'}).join(''):'<div class="mini">Nada guardado ainda. Cada lab termina com uma evidência para guardar aqui.</div>')+
+    return '<div class="ev"><div class="sp">'+esc(x.t)+(x.url?', <a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">link</a>':'')+' <span class="mini">'+esc(x.d||'')+'</span></div><button class="lk" data-evrm="'+m.id+'|'+x.id+'">remover</button></div>'}).join(''):'<div class="mini">Nada guardado ainda. Cada lab termina com uma evidência para guardar aqui.</div>')+
     '<div class="row" style="margin-top:8px"><button class="btn" data-evadd="'+m.id+'">Guardar evidência</button></div></div>';
   return h;
 }

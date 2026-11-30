@@ -189,12 +189,14 @@ details.calc summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-plano.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body>
 <main>
   <h1>Plano alimentar</h1>
-  <p class="sub">Recomposição corporal · tudo sem lactose · treino às 13h ou às 22h</p>
+  <p class="sub">Recomposição corporal, tudo sem lactose, treino às 13h ou às 22h</p>
 
   <nav role="tablist" id="tabs">
     <button role="tab" aria-selected="true" data-t="dia">Dia</button>
@@ -208,13 +210,14 @@ details.calc summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 
   <section id="dia" class="on">
     <div class="dnav"><button type="button" id="dPrev" aria-label="Dia anterior">‹</button><div id="dLabel"></div><button type="button" id="dNext" aria-label="Próximo dia">›</button></div>
-    <div class="rolar"><label><input type="checkbox" id="rolarAuto"> Ao abrir, ir para a refeição da hora</label><button type="button" id="rolarJa">Ir agora ↓</button></div>
+    <div class="rolar"><label><input type="checkbox" id="rolarAuto"> Ao abrir, ir para a refeição da hora</label><button type="button" id="rolarJa">Ir para agora</button></div>
     <div id="analise"></div>
     <h2 class="sec-t">Plano do dia <small>(o que você escolheu)</small></h2>
     <div class="hrtreino" id="hrTreino" role="group" aria-label="Horário do treino neste dia"></div>
     <div class="resumo" id="resumo" aria-live="polite"></div>
     <div class="tl" id="tl"></div>
     <div id="extras"></div>
+    <div id="seqbox"></div>
     <p class="note">Arroz, feijão, macarrão, purê e carnes estão pesados <b>cozidos</b>; ao lado de cada um aparece o equivalente <b>cru</b> (aproximado). Calorias e macros são estimativas por tabela (TACO/USDA) e variam com o preparo e a marca. Toque nas opções de cada refeição para trocar: o total do dia se atualiza.</p>
     <p class="note">Doces e refeição livre não são proibidos e não precisam ser “compensados”.</p>
     <details class="calc"><summary>Como esta meta foi calculada</summary>
@@ -322,6 +325,7 @@ details.calc summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
   tabs.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     tabs.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+    try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(x){}
     document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id===b.dataset.t)});
   });
   var db=null;
@@ -451,7 +455,10 @@ var IDEIAS=[
       return ' <i class="cru">'+CRU[n][2]+' ≈ '+(so?so[0]:txt)+'</i>';}}
     return '';
   }
-  function lista(it,mi){return '<ul class="it">'+it.map(function(x){var dia=mi!=null;return '<li'+(x[6]?' class="op"':'')+'><span class="q">'+E(x[0])+'</span><span>'+E(x[1])+cruH(x[0],x[1])+(x[6]?' <i>(opcional · +'+x[2]+' kcal)</i>':'')+(x[7]&&dia?'<span class="alt" role="group" aria-label="Escolher: '+E(x[7].map(function(a){return a[0]}).join(' ou '))+'">'+x[7].map(function(a,jj){return '<button type="button" data-alt="'+mi+'|'+x[9]+'|'+jj+'" aria-pressed="'+(jj===x[8])+'">'+E(a[0])+'</button>'}).join('')+'</span>':'')+(dia&&x[10]?'<span class="alt"><button type="button" data-opt="'+mi+'|'+x[9]+'" aria-pressed="'+(!x[6])+'">'+(x[6]?'Coloquei?':'✓ Coloquei')+'</button></span>':'')+'</span></li>'}).join('')+'</ul>'}
+  function lista(it,mi){return '<ul class="it">'+it.map(function(x){var dia=mi!=null,
+    tr=(x[7]&&dia)?'<span class="alt trocas" role="group" aria-label="Escolher: '+E(x[7].map(function(a){return a[0]}).join(' ou '))+'">'+x[7].map(function(a,jj){return '<button type="button" data-alt="'+mi+'|'+x[9]+'|'+jj+'" aria-pressed="'+(jj===x[8])+'">'+E(a[0])+'</button>'}).join('')+'</span>':'',
+    ac=(dia&&x[10])?'<span class="alt acao"><button type="button" data-opt="'+mi+'|'+x[9]+'" aria-pressed="'+(!x[6])+'">'+(x[6]?'Coloquei?':'✓ Coloquei')+'</button></span>':'';
+    return '<li class="'+(x[6]?'op':'')+(ac?' c-acao'+(x[6]?'':' feito-i'):'')+(tr?' c-troca':'')+'"><span class="q">'+E(x[0])+'</span><span class="nm">'+E(x[1])+cruH(x[0],x[1])+(x[6]?' <i class="opc">(opcional, +'+x[2]+' kcal)</i>':'')+'</span>'+ac+tr+'</li>'}).join('')+'</ul>'}
 
   /* sobremesas: até ~155 kcal (a de morango com whey chega a ~215), entram no total da refeição quando escolhidas */
   var SOBREMESAS=[
@@ -509,21 +516,32 @@ var IDEIAS=[
     var on=compOn(i,o);
     return '<p class="comp">'+(on?'Sem feijão: o carboidrato aumentou para repor.':'Sem feijão e sem compensar o carboidrato.')+' <button type="button" data-comp="'+i+'">'+(on?'Não compensar':'Compensar')+'</button></p>';
   }
+  var abre={}; /* refeições abertas/fechadas à mão neste dia (chave dia|refeição); o padrão é só a próxima aberta */
+  function focoRef(){
+    if(diaSel!==hojeISO())return -1;
+    var m=agoraMin(),f=((reg[diaSel]||{}).feitas)||{},r=-1;
+    eachRef(function(x,i){if(r>=0||!x.h||!x.key||f[x.key])return;if(minR(x)>=m-30)r=i});
+    return r;
+  }
+  function cabH(r,feito,prox,aberta,sub,extra){
+    return '<div class="cab"><button type="button" class="tg" data-tg="'+r.key+'" aria-expanded="'+aberta+'"><span class="hora">'+r.h+'</span><span class="tt"><span class="nm">'+E(r.n)+'</span><span class="sm">'+sub+(prox?'<span class="pill-prox">próxima</span>':'')+'</span></span><span class="chev" aria-hidden="true"></span></button>'+extra+'</div>';
+  }
   function renderDia(){
     aplicaModo(diaSel);renderHrTreino();
-    var tot=[0,0,0,0],px=proxima(),h='';
+    var tot=[0,0,0,0],px=focoRef(),h='';
     eachRef(function(r,i){
       if(r.treino){h+='<div class="treino-linha"><div class="hora">'+r.treino+'</div><div>'+r.txt+'</div></div>';return}
       var o=sel(i),sb=sob(i),its=itensOf(i,o),t=soma(its.concat(sb?sb.it:[]));for(var k=0;k<4;k++)tot[k]+=t[k];
-      var feito=((reg[diaSel]||{}).feitas||{})[r.key];
-      if(feito&&feito.livre){h+='<div class="ref" data-k="'+r.key+'"><div class="hora">'+r.h+'</div><div class="card feita"><div class="cab"><h3>'+E(r.n)+'</h3><span class="sp"></span><button type="button" class="fiz" data-fz="'+i+'" aria-pressed="true">✓ Feita</button></div><div class="livre-tag">Refeição livre: '+E(feito.op.replace('Livre: ',''))+' · '+feito.kcal+' kcal</div></div></div>';return}
-      h+='<div class="ref'+(i===px&&diaSel===hojeISO()&&!feito?' prox':'')+'" data-k="'+r.key+'"><div class="hora">'+r.h+'</div><div class="card'+(feito?' feita':'')+'"><div class="cab"><h3>'+E(r.n)+'</h3>'+(r.tag?'<span class="tag">'+E(r.tag)+'</span>':'')+'<span class="sp"></span><button type="button" class="fiz" data-fz="'+i+'" aria-pressed="'+(!!feito)+'">'+(feito?'✓ Feita':'Fiz')+'</button></div>'+chips(t)+
+      var feito=((reg[diaSel]||{}).feitas||{})[r.key],prox=(i===px&&!feito),ak=diaSel+'|'+r.key,aberta=abre[ak]!==undefined?abre[ak]:prox;
+      if(feito&&feito.livre){h+='<div class="ref livre" data-k="'+r.key+'"><div class="card feita">'+cabH(r,true,false,false,'Refeição livre: '+E(feito.op.replace('Livre: ',''))+', '+feito.kcal+' kcal','<button type="button" class="fiz" data-fz="'+i+'" aria-pressed="true"><span class="ck" aria-hidden="true"></span>Feita</button>')+'</div></div>';return}
+      var fz='<button type="button" class="fiz" data-fz="'+i+'" aria-pressed="'+(!!feito)+'" aria-label="'+(feito?'Desmarcar ':'Marcar como feita: ')+E(r.n)+'">'+(feito?'<span class="ck" aria-hidden="true"></span>Feita':'Fiz')+'</button>';
+      h+='<div class="ref'+(prox?' prox':'')+(aberta?' aberta':'')+'" data-k="'+r.key+'"><div class="card'+(feito?' feita':'')+'">'+cabH(r,feito,prox,aberta,'<b>'+Math.round(t[0])+'</b> kcal',fz)+'<div class="corpo">'+(r.tag?'<span class="tag">'+E(r.tag)+'</span>':'')+chips(t)+
         (r.ops&&opsOf(i).length>1?(opsOf(i).length>5?'<div class="ops"><select class="ops-sel" data-r="'+i+'" aria-label="Opção de '+E(r.n)+'">'+opsOf(i).map(function(x){return '<option value="'+E(x.n)+'"'+(x.n===o.n?' selected':'')+'>'+E(x.n)+'</option>'}).join('')+'</select></div>':'<div class="ops" role="group" aria-label="Opção de '+E(r.n)+'">'+opsOf(i).map(function(x){return '<button type="button" data-r="'+i+'" data-o="'+E(x.n)+'" aria-pressed="'+(x.n===o.n)+'">'+E(x.n)+'</button>'}).join('')+'</div>'):'')+
-        lista(its,i)+compHtml(i,o)+(o.obs||r.obs?'<p class="obs">'+E(o.obs||r.obs)+'</p>':'')+(r.sobremesa?'<div class="sobr"><label>Sobremesa<select data-s="'+i+'"><option value="">Sem sobremesa</option>'+SOBREMESAS.map(function(x){var k=soma(x.it)[0];return '<option value="'+E(x.n)+'"'+(sb&&sb.n===x.n?' selected':'')+'>'+E(x.n)+' · '+Math.round(k)+' kcal</option>'}).join('')+'</select></label>'+(sb?lista(sb.it)+'<p class="obs">'+E(sb.obs)+'</p>':'<p class="obs">Escolha uma para matar a vontade de doce: todas cabem no plano (100 a 155 kcal).</p>')+'</div>':'')+'</div></div>';
+        lista(its,i)+compHtml(i,o)+(o.obs||r.obs?'<p class="obs">'+E(o.obs||r.obs)+'</p>':'')+(r.sobremesa?'<div class="sobr"><label>Sobremesa<select data-s="'+i+'"><option value="">Sem sobremesa</option>'+SOBREMESAS.map(function(x){var k=soma(x.it)[0];return '<option value="'+E(x.n)+'"'+(sb&&sb.n===x.n?' selected':'')+'>'+E(x.n)+', '+Math.round(k)+' kcal</option>'}).join('')+'</select></label>'+(sb?lista(sb.it)+'<p class="obs">'+E(sb.obs)+'</p>':'<p class="obs">Escolha uma para matar a vontade de doce: todas cabem no plano (100 a 155 kcal).</p>')+'</div>':'')+'</div></div></div>';
     });
     document.getElementById('tl').innerHTML=h;
-    renderNav();renderAnalise(tot[0]);renderExtras();
-    document.getElementById('resumo').innerHTML='<div><b>'+Math.round(tot[0]).toLocaleString('pt-BR')+'</b><small>kcal</small></div><div><b>'+Math.round(tot[1])+' g</b><small>proteína</small></div><div><b>'+Math.round(tot[2])+' g</b><small>carbo</small></div><div><b>'+Math.round(tot[3])+' g</b><small>gordura</small></div>';
+    renderNav();renderAnalise(tot);renderExtras();
+    document.getElementById('resumo').innerHTML='';
   }
   document.getElementById('tl').addEventListener('click',function(e){
     var ot=e.target.closest('[data-opt]');
@@ -532,6 +550,8 @@ var IDEIAS=[
     if(al){var q=al.dataset.alt.split('|'),oi=+q[0];esc['a|'+oi+'|'+sel(oi).n+'|'+q[1]]=+q[2];try{localStorage.setItem(KEY,JSON.stringify(esc))}catch(x){}snapDone(oi);renderDia();renderDias();return}
     var cp=e.target.closest('[data-comp]');
     if(cp){var ci=+cp.dataset.comp,co=sel(ci);esc['c|'+ci+'|'+co.n]=compOn(ci,co)?0:1;try{localStorage.setItem(KEY,JSON.stringify(esc))}catch(x){}snapDone(ci);renderDia();renderDias();return}
+    var tg=e.target.closest('[data-tg]');
+    if(tg){var rf=tg.closest('.ref'),ak2=diaSel+'|'+tg.dataset.tg,ab=!rf.classList.contains('aberta');abre[ak2]=ab;rf.classList.toggle('aberta',ab);tg.setAttribute('aria-expanded',ab);return}
     var fz=e.target.closest('[data-fz]'); if(fz){alterna(+fz.dataset.fz);return}
     var b=e.target.closest('[data-r]'); if(!b) return;
     if(b.tagName==='SELECT')return;
@@ -590,9 +610,10 @@ var IDEIAS=[
   function alterna(i){
     var key=REF[i].key,antesDoc=copia(reg[diaSel]),antes=estadoRef(),d=garante(diaSel),desliga=!!d.feitas[key],sn=desliga?null:snapshot(i);
     var fn=function(x){if(desliga)delete x.feitas[key];else x.feitas[key]=sn};
-    aplica(diaSel,fn);
+    aplica(diaSel,fn);if(!desliga)abre[diaSel+'|'+key]=false;
     var depois=estadoRef(),da=P.refDia(antesDoc),db_=P.refDia(reg[diaSel]);
     persiste(diaSel,fn);fecha(diaSel);renderDia();renderDias();
+    if(!desliga){var fb=document.querySelector('.fiz[data-fz="'+i+'"]');if(fb)fb.classList.add('pop')}
     var msg=null,rec=false;
     if(depois.melhor>antes.melhor&&depois.sequencia===depois.melhor&&antes.melhor>0){msg='🏆 Nova melhor sequência: '+depois.sequencia+' dias seguidos';rec=true}
     else if(db_.completo&&!da.completo)msg='Dia completo: as 6 refeições feitas 🎉';
@@ -634,20 +655,21 @@ var IDEIAS=[
   });
   function docDia(k){return reg[k]?reg[k]:{date:k,feitas:{},extras:[]}}
 
-  function renderAnalise(planKcal){
-    var d=docDia(diaSel),x=P.refDia(d),e=estadoRef(),hoje=diaSel===hojeISO();
-    var verdict=x.n===0?(hoje?'Marque a primeira refeição para começar':'Sem registro neste dia'):x.completo?'Dia completo 🎉':x.bom?'Dia bom ✓':'Faltam '+(P.BOM_MIN-x.n)+' para um dia bom';
+  function renderAnalise(tot){
+    var planKcal=tot[0],d=docDia(diaSel),x=P.refDia(d),e=estadoRef(),hoje=diaSel===hojeISO(),br=function(n){return Math.round(n).toLocaleString('pt-BR')};
+    var verdict=x.n===0?(hoje?'Marque a primeira refeição para começar':'Sem registro neste dia'):x.completo?'Dia completo':x.bom?'Dia bom':'Faltam '+(P.BOM_MIN-x.n)+' para um dia bom';
     var dots='';chavesDia(diaSel).forEach(function(r){var f=d.feitas[r.key];dots+='<span class="pt'+(f?' on':'')+(f&&f.livre?' lv':'')+'" title="'+E(r.n)+'"></span>'});
     var pcKcal=planKcal?Math.min(100,Math.round(x.kcal/planKcal*100)):0,pcProt=Math.min(100,Math.round(x.p/P.PROT_META*100));
-    var h='<div class="seudia"><div class="topo-c"><b>'+x.n+' de '+P.REF_N+' refeições</b><span class="mini">'+verdict+'</span></div><div class="pts" aria-hidden="true">'+dots+'</div>'+
-      '<div class="meter"><div class="mrow"><span>Calorias</span><b>'+Math.round(x.kcal).toLocaleString('pt-BR')+' <small>de ~'+Math.round(planKcal).toLocaleString('pt-BR')+'</small></b></div><div class="barra-c"><i style="width:'+pcKcal+'%"></i></div></div>'+
-      '<div class="meter"><div class="mrow"><span>Proteína'+(x.proteina?' ✓':'')+'</span><b>'+Math.round(x.p)+' g <small>de '+P.PROT_META+' g</small></b></div><div class="barra-c"><i style="width:'+pcProt+'%"></i></div></div>'+
-      (x.extras?'<div class="mini" style="margin-top:8px">+ '+Math.round(x.extras).toLocaleString('pt-BR')+' kcal de extras'+(x.bebida?' (bebida: '+Math.round(x.bebida)+')':'')+' · dia todo: ~'+Math.round(x.kcal+x.extras).toLocaleString('pt-BR')+' kcal'+(x.kcal+x.extras>planKcal*1.15?'. Um dia acima do plano não desfaz a semana: o que decide é a média.':'')+'</div>':'')+'</div>';
+    var h='<div class="seudia"><div class="topo-c"><div class="prog"><b class="gn">'+x.n+'</b><span class="de">de '+P.REF_N+' refeições</span></div><span class="verd'+(x.bom?' bom':'')+'">'+verdict+'</span></div><div class="pts" aria-hidden="true">'+dots+'</div>'+
+      '<div class="metros"><div class="meter"><div class="mrow"><span>Calorias</span><b>'+br(x.kcal)+' <small>de ~'+br(planKcal)+'</small></b></div><div class="barra-c"><i style="width:'+pcKcal+'%"></i></div></div>'+
+      '<div class="meter"><div class="mrow"><span>Proteína'+(x.proteina?' ✓':'')+'</span><b>'+Math.round(x.p)+' g <small>de '+P.PROT_META+' g</small></b></div><div class="barra-c"><i style="width:'+pcProt+'%"></i></div></div></div>'+
+      (x.extras?'<div class="mini extra-l">+ '+br(x.extras)+' kcal de extras'+(x.bebida?' (bebida: '+Math.round(x.bebida)+')':'')+', dia todo: ~'+br(x.kcal+x.extras)+' kcal'+(x.kcal+x.extras>planKcal*1.15?'. Um dia acima do plano não desfaz a semana: o que decide é a média.':'')+'</div>':'')+
+      '<div class="planom"><span class="pl">Plano escolhido</span><span><b>'+br(tot[0])+'</b> kcal</span><span><b>'+Math.round(tot[1])+'</b> g P</span><span><b>'+Math.round(tot[2])+'</b> g C</span><span><b>'+Math.round(tot[3])+'</b> g G</span></div></div>';
+    document.getElementById('analise').innerHTML=h;
     // sequência
     var msg=e.emRisco?'Hoje ainda dá tempo de manter os '+e.sequencia+' dias.':e.sequencia===0&&e.melhor>0?'Recomeço: sua melhor sequência foi de '+e.melhor+' dias.':e.melhor>e.sequencia?'Melhor sequência: '+e.melhor+' dias.':'';
     var sem='<div class="sem" role="list" aria-label="Semana">'+e.semana.map(function(s,i){var L='STQQSSD'.charAt(i),nm=['segunda','terça','quarta','quinta','sexta','sábado','domingo'][i],est=s.feito?'dia bom':s.pausa?'pausa':s.futuro?'a fazer':s.n?'parcial':'sem registro';return '<div role="listitem" aria-label="'+nm+': '+est+'" class="'+(s.feito?'f':s.pausa?'p':'')+(s.hoje?' h':'')+'">'+(s.feito?'✓':s.pausa?'⏸':L)+'</div>'}).join('')+'</div>';
-    h+='<div class="seq"><div class="topo-c"><b>'+e.sequencia+' <small>dia'+(e.sequencia===1?'':'s')+' seguidos</small></b><span class="mini">dia bom = '+P.BOM_MIN+' ou mais refeições</span></div>'+sem+(msg?'<div class="mini" style="margin-top:6px">'+msg+'</div>':'')+'</div>';
-    document.getElementById('analise').innerHTML=h;
+    document.getElementById('seqbox').innerHTML='<div class="seq"><div class="topo-c"><b>'+e.sequencia+' <small>dia'+(e.sequencia===1?'':'s')+' seguidos</small></b><span class="mini">dia bom = '+P.BOM_MIN+' ou mais refeições</span></div>'+sem+(msg?'<div class="mini" style="margin-top:6px">'+msg+'</div>':'')+'</div>';
   }
   function renderExtras(){
     var d=docDia(diaSel),ex=d.extras||[];
@@ -656,7 +678,7 @@ var IDEIAS=[
       '<div class="acoes-ex"><button type="button" class="mini-btn" data-ex="livre">＋ Refeição livre</button><button type="button" class="mini-btn" data-ex="alcool">＋ Bebida</button></div></div>';
   }
   function renderNav(){
-    var h=hojeISO();document.getElementById('dLabel').innerHTML=(diaSel===h?'<b>Hoje</b> · ':'<b>')+rotuloDia(diaSel)+(diaSel===h?'':'</b>');
+    var h=hojeISO();document.getElementById('dLabel').innerHTML=diaSel===h?'<b>Hoje</b><span>'+rotuloDia(diaSel)+'</span>':'<b>'+rotuloDia(diaSel)+'</b>';
     document.getElementById('dNext').disabled=diaSel>=h;
   }
   function mudaDia(n){var d=parseISO(diaSel);d.setDate(d.getDate()+n);var k=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());if(k>hojeISO())return;diaSel=k;renderDia()}
@@ -695,7 +717,7 @@ var IDEIAS=[
   function renderIdeias(){
     document.getElementById('lista-ideias').innerHTML=IDEIAS.map(function(d){
       var v=votos[d.id];
-      return '<div class="card ideia'+(v==='nao'?' nao':'')+'"><div class="cab"><h3>'+E(d.n)+'</h3></div><div class="mini">'+E(d.q)+' · '+E(d.t)+'</div>'+chips(soma(d.it))+lista(d.it)+'<ol class="passos">'+d.passos.map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ol>'+
+      return '<div class="card ideia'+(v==='nao'?' nao':'')+'"><div class="cab"><h3>'+E(d.n)+'</h3></div><div class="mini">'+E(d.q)+', '+E(d.t)+'</div>'+chips(soma(d.it))+'<details class="rec"><summary>Ver ingredientes e preparo</summary>'+lista(d.it)+'<ol class="passos">'+d.passos.map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ol></details>'+
         (v==='sim'?'<div class="mini" style="margin-top:10px">✓ Aparece no plano em: '+d.onde.map(function(k){return MEAL[k]}).join(', ')+'</div>':'')+'<div class="pergunta"><button type="button" class="s" data-v="'+d.id+'|sim" aria-pressed="'+(v==='sim')+'">'+(v==='sim'?'✓ Quero':'Quero')+'</button><button type="button" class="n" data-v="'+d.id+'|nao" aria-pressed="'+(v==='nao')+'">Não quero</button></div></div>';
     }).join('');
   }

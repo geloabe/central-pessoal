@@ -6,12 +6,12 @@
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-rota.css">
 <script src="assets/rascunho.js" defer></script>
 <script src="assets/modulo.js"></script>
 </head><body>
 <title>Rota Internacional</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: painel de embarque. Faixa de partida no topo (destino + contagem regressiva), abas de operação, conteúdo em coluna única de até 1080px. */
 :root{
@@ -222,65 +222,20 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
 .fit{font-family:var(--f-mono);font-weight:600;font-size:.82rem}
 .confirm{display:inline-flex;gap:6px;align-items:center;font-size:.82rem}
 
-/* ===== polimento visual (rota) ===== */
-body{background:radial-gradient(1200px 420px at 50% -120px,var(--accent-soft),transparent 70%),var(--bg);background-repeat:no-repeat}
-.board{border-radius:0 0 16px 16px;box-shadow:0 10px 28px -16px rgba(15,23,34,.55)}
-.tabs{padding-block:12px 4px}
-.tabs-inner{border-bottom:0;gap:6px}
-.tab{border:0;border-radius:999px;padding:8px 16px;font-weight:650;transition:background .15s,color .15s}
-.tab:hover{background:var(--neutral-soft);color:var(--ink)}
-.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-#subnav{padding:2px 0 4px}
-#subnav button{padding:6px 14px;font-size:.82rem;transition:border-color .15s,color .15s}
-#subnav button:hover{border-color:var(--accent);color:var(--accent)}
-#subnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-section.panel{gap:20px;animation:rise .22s ease-out}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){section.panel{animation:none}}
-.head h2{font-size:1.7rem}
-.head .eyebrow{color:var(--accent)}
-.card{border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(18,26,38,.04),0 10px 24px -18px rgba(18,26,38,.28);transition:box-shadow .18s,transform .18s}
-.card.job:hover{box-shadow:0 1px 2px rgba(18,26,38,.05),0 16px 30px -16px rgba(18,26,38,.38);transform:translateY(-1px)}
-.btn{border-radius:10px;padding:9px 16px;transition:border-color .15s,filter .15s,transform .1s}
-.btn:active{transform:translateY(1px)}
-.btn.primary{box-shadow:0 6px 14px -8px var(--accent)}
-.kpis{gap:12px;background:transparent;border:0;border-radius:0;overflow:visible}
-.kpi{border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(18,26,38,.04)}
-.kpi .v{font-size:2.3rem;color:var(--accent)}
-.kpi .k{margin-top:2px}
-.pill{background:var(--neutral-soft)}
-.empty{border-radius:16px;padding:26px}
-.board-list a,.rm{border-radius:12px;transition:border-color .15s,transform .15s,box-shadow .15s}
-.board-list a:hover{transform:translateY(-1px);box-shadow:0 10px 20px -14px rgba(18,26,38,.4)}
-.app-row{padding:14px 18px}
-.apps{border-radius:16px}
-input,select,textarea{border-radius:10px}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
-
-@media (max-width:480px){.tabs-inner{gap:2px}.tab{padding:8px 10px;font-size:.82rem}}
-/* buscas prontas do LinkedIn */
-.busca-g{display:flex;align-items:center;gap:8px;font:700 .95rem var(--f-display);font-variation-settings:"wdth" 95}
-.busca-g::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--c)}
-.busca-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.busca{display:grid;gap:6px;align-content:start;padding:14px 16px 14px 18px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
-.busca:hover{transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(18,26,38,.45);border-color:var(--c)}
-.busca b{font-weight:700;font-size:.95rem;line-height:1.3}
-.busca b::after{content:" \2197";color:var(--c)}
-.busca span{font-size:.82rem;color:var(--muted);line-height:1.45}
 </style>
 
 <div class="wrap">
   <header class="board" aria-label="Contagem regressiva">
-    <div class="stack" style="gap:10px">
+    <div class="board-id">
       <div class="brand">Rota Internacional</div>
       <div class="rows">
-        <span>Passageira <b id="bd-name">Eloabe Costa</b></span>
-        <span>Destino <b id="bd-role">Data Engineer · remoto</b></span>
-        <span>Embarque <b>31 MAR 2027</b></span>
-        <span>Portão <b id="bd-gate">—</b></span>
+        <span id="bd-name">Eloabe Costa</span>
+        <span id="bd-role">Data Engineer · remoto</span>
+        <span>Meta em 31 mar 2027</span>
+        <span id="bd-gate">—</span>
       </div>
     </div>
-    <div class="tminus"><div class="n" id="bd-t">T–000</div><div class="l">dias para a meta</div></div>
+    <div class="tminus"><div class="n" id="bd-t">000</div><div class="l">dias para a meta</div></div>
   </header>
 
   <nav class="tabs" aria-label="Seções"><div class="tabs-inner" role="tablist">
@@ -296,8 +251,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
 
   <!-- PAINEL -->
   <section class="panel" id="p-painel" hidden>
-    <div class="head"><div><div class="eyebrow">Visão geral</div><h2>Como está a sua rota</h2></div>
-      <p class="muted small" id="dash-sub"></p></div>
+    <div class="card now" id="now">
+      <h2 id="now-t">Como está a sua rota</h2>
+      <p id="now-s" class="muted"></p>
+      <div class="row"><button class="btn primary" type="button" id="now-go" hidden>Ver agora</button></div>
+      <p class="muted small" id="dash-sub"></p>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card stack">
@@ -422,8 +381,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
   <section class="panel" id="p-candidaturas" hidden>
     <div class="head"><div><div class="eyebrow">Acompanhamento</div><h2>Candidaturas</h2></div>
       <p class="muted small">Mude o status direto na lista. “Em andamento” é qualquer etapa de processo: triagem, teste, entrevistas.</p></div>
-    <form class="card stack" id="app-form">
-      <h3>Nova candidatura</h3>
+    <form class="card stack" id="app-form"><details class="fold"><summary><h3>Nova candidatura</h3></summary>
       <div class="grid3">
         <label>Cargo<input id="ap-role" required placeholder="Data Engineer"></label>
         <label>Empresa<input id="ap-co" required placeholder="Empresa"></label>
@@ -435,10 +393,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
         <label>Status<select id="ap-st"></select></label>
       </div>
       <div class="row"><button class="btn primary" type="submit">Adicionar</button></div>
-    </form>
+    </details></form>
     <div class="row" style="justify-content:space-between">
       <div class="seg" id="app-filter"></div>
-      <input id="app-q" placeholder="Buscar cargo ou empresa" style="max-width:260px">
+      <input id="app-q" type="search" aria-label="Buscar candidatura" placeholder="Buscar cargo ou empresa">
     </div>
     <div id="app-list"></div>
   </section>
@@ -548,9 +506,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent);background:va
     <div class="card stack" id="li-ready"></div>
 
     <div class="card stack" id="paises">
-      <div><div class="eyebrow">Onde tentar</div><h3>Países que potencialmente aceitam brasileiros</h3>
+      <div><h3>Países que potencialmente aceitam brasileiros</h3>
       <p class="small muted" style="margin-top:4px">O LinkedIn não tem "worldwide" na busca de vagas, só regiões e países. Escolha um destes no campo de localização, deixe o filtro <b>Remoto</b> ligado e escreva "contractor", "LATAM" ou "worldwide" na busca. É uma estimativa geral, não garantia: o que vale é o texto de cada vaga.</p></div>
-      <div class="busca-grid"><div class="busca" style="--c:var(--ok);cursor:default"><b style="font-weight:700">México, Colômbia, Argentina <span class="pill" style="color:var(--ok);margin-left:4px">Mais chance</span></b><span>Vaga remota ancorada num país da região costuma aceitar toda a América Latina, via contractor ou EOR. Fuso parecido com o seu.</span></div><div class="busca" style="--c:var(--ok);cursor:default"><b style="font-weight:700">Canadá <span class="pill" style="color:var(--ok);margin-left:4px">Mais chance</span></b><span>Fuso próximo e muita empresa remota que contrata na América Latina. Alguns anúncios exigem morar lá: leia o texto.</span></div><div class="busca" style="--c:var(--accent);cursor:default"><b style="font-weight:700">Estados Unidos <span class="pill" style="color:var(--accent);margin-left:4px">Muita vaga, filtre bem</span></b><span>Maior volume e fuso bom, mas muitas exigem residência ou autorização. Procure "contractor", "LATAM" ou "worldwide" no anúncio.</span></div><div class="busca" style="--c:var(--accent);cursor:default"><b style="font-weight:700">Irlanda <span class="pill" style="color:var(--accent);margin-left:4px">Boa chance</span></b><span>Sede europeia de muitas empresas americanas de tecnologia. O fuso dá sobreposição na manhã.</span></div><div class="busca" style="--c:var(--accent);cursor:default"><b style="font-weight:700">Reino Unido <span class="pill" style="color:var(--accent);margin-left:4px">Boa chance</span></b><span>Contractor em dólar ou libra é comum. Confira a exigência de autorização de trabalho.</span></div><div class="busca" style="--c:var(--accent);cursor:default"><b style="font-weight:700">Portugal <span class="pill" style="color:var(--accent);margin-left:4px">Boa chance</span></b><span>Fuso europeu e idioma em comum. Muitas empresas contratam de fora por contractor; o anúncio costuma dizer se aceita residentes fora da UE.</span></div><div class="busca" style="--c:var(--warn);cursor:default"><b style="font-weight:700">Austrália e Nova Zelândia <span class="pill" style="color:var(--warn);margin-left:4px">Pouca chance</span></b><span>Diferença de 12 a 14 horas e pouca sobreposição. Só vale para trabalho assíncrono ou empresas que contratam o mundo todo.</span></div><div class="busca" style="--c:var(--warn);cursor:default"><b style="font-weight:700">Singapura <span class="pill" style="color:var(--warn);margin-left:4px">Pouca chance</span></b><span>Negócios em inglês, mas o fuso é parecido com o da Austrália e a maioria exige trabalhar de lá.</span></div></div>
+      <div class="busca-grid"><div class="busca info" data-chance="alta"><b>México, Colômbia, Argentina <span class="pill">Mais chance</span></b><span>Vaga remota ancorada num país da região costuma aceitar toda a América Latina, via contractor ou EOR. Fuso parecido com o seu.</span></div><div class="busca info" data-chance="alta"><b>Canadá <span class="pill">Mais chance</span></b><span>Fuso próximo e muita empresa remota que contrata na América Latina. Alguns anúncios exigem morar lá: leia o texto.</span></div><div class="busca info" data-chance="media"><b>Estados Unidos <span class="pill">Muita vaga, filtre bem</span></b><span>Maior volume e fuso bom, mas muitas exigem residência ou autorização. Procure "contractor", "LATAM" ou "worldwide" no anúncio.</span></div><div class="busca info" data-chance="media"><b>Irlanda <span class="pill">Boa chance</span></b><span>Sede europeia de muitas empresas americanas de tecnologia. O fuso dá sobreposição na manhã.</span></div><div class="busca info" data-chance="media"><b>Reino Unido <span class="pill">Boa chance</span></b><span>Contractor em dólar ou libra é comum. Confira a exigência de autorização de trabalho.</span></div><div class="busca info" data-chance="media"><b>Portugal <span class="pill">Boa chance</span></b><span>Fuso europeu e idioma em comum. Muitas empresas contratam de fora por contractor; o anúncio costuma dizer se aceita residentes fora da UE.</span></div><div class="busca info" data-chance="baixa"><b>Austrália e Nova Zelândia <span class="pill">Pouca chance</span></b><span>Diferença de 12 a 14 horas e pouca sobreposição. Só vale para trabalho assíncrono ou empresas que contratam o mundo todo.</span></div><div class="busca info" data-chance="baixa"><b>Singapura <span class="pill">Pouca chance</span></b><span>Negócios em inglês, mas o fuso é parecido com o da Austrália e a maioria exige trabalhar de lá.</span></div></div>
     </div>
 
     <div class="card stack">
@@ -699,6 +657,7 @@ function show(tab){const g=groupOf(tab);
   const sub=GROUPS[g];$('#subnav').hidden=sub.length<2;
   $('#subnav').innerHTML=sub.length<2?'':sub.map(([id,l])=>`<button type="button" aria-pressed="${id===tab}" data-sub="${id}">${l}</button>`).join('');
   $$('#subnav button').forEach(b=>b.onclick=()=>{show(b.dataset.sub);window.scrollTo({top:0})});
+  [$('.tabs-inner'),$('#subnav')].forEach(c=>{const a=c&&c.querySelector('[aria-selected="true"],[aria-pressed="true"]');if(a)c.scrollLeft=a.offsetLeft-(c.clientWidth-a.offsetWidth)/2});
   try{localStorage.setItem('rota-tab',tab)}catch(e){}}
 $$('.tab').forEach(b=>b.onclick=()=>{show(GROUPS[b.dataset.tab][0][0]);window.scrollTo({top:0})});
 let first='painel';const h=(location.hash||'').slice(1);
@@ -706,9 +665,9 @@ if(h&&$('#p-'+h))first=h;else{try{const t=localStorage.getItem('rota-tab');if(t&
 show(first);
 
 /* ---------- board ---------- */
-function renderBoard(){const d=Math.max(0,Math.ceil((TARGET-Date.now())/864e5));$('#bd-t').textContent='T–'+String(d).padStart(3,'0');
+function renderBoard(){const d=Math.max(0,Math.ceil((TARGET-Date.now())/864e5));$('#bd-t').textContent=d;
   const p=S.profile;$('#bd-role').textContent=(p.targetRole||'Data Engineer')+' · remoto';
-  const m=Math.min(6,Math.max(1,Math.floor((Date.now()-START)/(30.4*864e5))+1));$('#bd-gate').textContent='MÊS '+m+'/6';}
+  const m=Math.min(6,Math.max(1,Math.floor((Date.now()-START)/(30.4*864e5))+1));$('#bd-gate').textContent='Mês '+m+' de 6';}
 
 /* ---------- db helpers ---------- */
 const chains={};
@@ -747,7 +706,7 @@ function localAts(t){t=t||'';const lines=t.split(/\n/).map(l=>l.trim()).filter(B
   ];
   const tot=C.reduce((a,c)=>a+c[2],0),got=C.reduce((a,c)=>a+(c[1]?c[2]:0),0);
   return {score:t.trim()?Math.round(got/tot*100):0,checks:C};}
-function dial(el,v){el.style.setProperty('--p',v);el.dataset.v=v;el.style.setProperty('--c',v>=80?'var(--ok)':v>=60?'var(--warn)':'var(--bad)')}
+function dial(el,v){el.style.setProperty('--p',v);el.dataset.v=v;el.style.setProperty('--c',v>=80?'var(--ok)':v>=60?'var(--accent)':'var(--muted)')}
 function renderLocalAts(){const r=localAts($('#cv').value);dial($('#cv-dial'),r.score);
   $('#cv-verdict').textContent=!$('#cv').value.trim()?'Cole seu currículo':r.score>=85?'Pronto para ATS':r.score>=65?'Bom, com ajustes':'Precisa de trabalho';
   $('#cv-verdict2').textContent=r.checks.filter(c=>!c[1]).length+' pontos a corrigir';
@@ -772,6 +731,18 @@ function renderDash(){renderBoard();const st=stats(),g=+(S.profile.weeklyGoal||1
   $('#kpis').innerHTML=[
     [st.tot,'Candidaturas'],[thisWeek+'/'+g,'Esta semana'],[st.c.andamento,'Em andamento'],[st.rate+'%','Taxa de avanço'],[st.c.oferta,'Ofertas']
   ].map(([v,k])=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
+  {const esp=S.jobs.filter(jobEsperando).length,ent=st.c.andamento,stale=S.apps.filter(a=>a.status==='realizada'&&daysSince(a.appliedAt)>=10&&!a.followed).length,nov=S.jobs.filter(j=>jobFilterOf(j)==='nova').length;
+    const pl=(n,u,p)=>n+' '+(n===1?u:p);
+    let t,btn,fn;
+    if(esp){t=esp===1?'Uma vaga espera por você.':esp+' vagas esperam por você.';btn='Ver vagas esperando';fn=()=>{jobFilter='fila';renderJobs();show('vagas');window.scrollTo({top:0})}}
+    else if(stale){t=stale===1?'Uma candidatura pede um follow-up.':stale+' candidaturas pedem um follow-up.';btn='Ver candidaturas';fn=()=>{appFilter='realizada';renderApps();show('candidaturas');window.scrollTo({top:0})}}
+    else if(nov){t=nov===1?'Uma vaga nova para olhar.':nov+' vagas novas para olhar.';btn='Ver vagas novas';fn=()=>{jobFilter='nova';renderJobs();show('vagas');window.scrollTo({top:0})}}
+    else{t='Nada urgente agora. Siga no seu ritmo.';btn='Buscar vagas';fn=()=>{show('guia');window.scrollTo({top:0})}}
+    const more=[];if(ent)more.push(pl(ent,'processo em andamento','processos em andamento'));
+    if(esp&&stale)more.push(pl(stale,'candidatura para acompanhar','candidaturas para acompanhar'));
+    if(nov&&(esp||stale))more.push(pl(nov,'vaga nova','vagas novas'));
+    $('#now-t').textContent=t;$('#now-s').textContent=more.length?'Também: '+more.join(' e ')+'.':'';
+    const bt=$('#now-go');bt.textContent=btn;bt.hidden=false;bt.onclick=fn}
   $('#dash-sub').textContent=st.tot?`Última candidatura há ${Math.min(...S.apps.map(a=>daysSince(a.appliedAt)))} dia(s).`:'Comece registrando suas candidaturas na aba Candidaturas.';
   // weekly chart
   const weeks=[];for(let i=11;i>=0;i--){const s=new Date(wk0);s.setDate(s.getDate()-7*i);weeks.push(s)}
@@ -942,7 +913,7 @@ $('#app-form').addEventListener('submit',e=>{e.preventDefault();if(!db){toast('S
   const doc={role:$('#ap-role').value.trim(),company:$('#ap-co').value.trim(),link:$('#ap-link').value.trim(),source:$('#ap-src').value,status:$('#ap-st').value,appliedAt:$('#ap-date').value||today(),updatedAt:today(),match:null,missing:[],notes:''};
   if(!doc.role||!doc.company)return;db.collection('apps').add(doc).then(()=>{toast('Adicionada');$('#ap-role').value='';$('#ap-co').value='';$('#ap-link').value=''},er=>toast(dbMsg(er)))});
 let appFilter='todas';const open=new Set();const confirmDel=new Set();
-function renderAppFilter(){const st=stats();const opts=[['todas','Todas',st.tot],...Object.keys(STATUS).map(k=>[k,STATUS[k].replace('Candidatura ',''),st.c[k]||0])];
+function renderAppFilter(){const st=stats();const opts=[['todas','Todas',st.tot],...Object.keys(STATUS).map(k=>[k,({realizada:'Realizadas',andamento:'Em andamento',dispensada:'Dispensadas',oferta:'Ofertas'})[k],st.c[k]||0])];
   $('#app-filter').innerHTML=opts.map(([k,l,n])=>`<button type="button" aria-pressed="${appFilter===k}" data-f="${k}">${esc(l)} <span class="mono">${n}</span></button>`).join('');
   $$('#app-filter button').forEach(b=>b.onclick=()=>{appFilter=b.dataset.f;renderApps()})}
 $('#app-q').addEventListener('input',()=>renderApps());
@@ -951,9 +922,9 @@ function renderApps(){renderAppFilter();const q=$('#app-q').value.toLowerCase();
   if(!S.apps.length){$('#app-list').innerHTML=`<div class="empty"><b>Nenhuma candidatura ainda.</b> Adicione pelo formulário acima, ou analise uma vaga e salve direto de lá. Exemplo: “Senior Data Engineer · Alpaca”, status Candidatura realizada.</div>`;return}
   if(!list.length){$('#app-list').innerHTML='<div class="empty">Nada com esse filtro.</div>';return}
   $('#app-list').innerHTML=`<div class="apps">${list.map(a=>`<div class="app" data-id="${a.id}">
-    <div class="app-row"><div style="min-width:0"><div class="t">${esc(a.role)} · ${esc(a.company)}</div>
-      <div class="s">${fmtD(a.appliedAt)} · há ${daysSince(a.appliedAt)}d · ${esc(a.source||'')}${typeof a.match==='number'?' · match '+a.match:''}${a.stage?' · '+esc(a.stage):''}</div></div>
-      <select aria-label="Status" id="st-${a.id}" data-st>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${a.status===k?'selected':''}>${v}</option>`).join('')}</select>
+    <div class="app-row"><div class="app-main"><div class="t">${esc(a.company)}</div><div class="app-role">${esc(a.role)}</div>
+      <div class="s">${fmtD(a.appliedAt)}, há ${daysSince(a.appliedAt)}d, ${esc(a.source||'')}${typeof a.match==='number'?', match '+a.match:''}${a.stage?', '+esc(a.stage):''}</div></div>
+      <select aria-label="Status" id="st-${a.id}" data-st data-status="${esc(a.status)}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${a.status===k?'selected':''}>${v}</option>`).join('')}</select>
       <button class="btn ghost more" data-more>${open.has(a.id)?'Fechar':'Detalhes'}</button></div>
     ${open.has(a.id)?`<div class="app-detail">
       <div class="grid2"><label>Etapa atual<input id="sg-${a.id}" data-stage value="${esc(a.stage||'')}" placeholder="Ex.: Entrevista técnica 2"></label>
@@ -968,7 +939,7 @@ function renderApps(){renderAppFilter();const q=$('#app-q').value.toLowerCase();
   </div>`).join('')}</div>`;
   $$('#app-list .app').forEach(el=>{const id=el.dataset.id,a=S.apps.find(x=>x.id===id),ref=db&&db.doc('apps/'+id);
     const up=patch=>ref&&ref.update({...patch,updatedAt:today()}).catch(e=>toast(dbMsg(e)));
-    el.querySelector('[data-st]').onchange=e=>{const v=e.target.value;up(v==='andamento'?{status:v,reached:true}:{status:v});toast('Status: '+STATUS[v])};
+    el.querySelector('[data-st]').onchange=e=>{const v=e.target.value;e.target.dataset.status=v;up(v==='andamento'?{status:v,reached:true}:{status:v});toast('Status: '+STATUS[v])};
     el.querySelector('[data-more]').onclick=()=>{open.has(id)?open.delete(id):open.add(id);renderApps()};
     const bind=(sel,key)=>{const i=el.querySelector(sel);if(i)i.addEventListener('change',()=>up({[key]:i.value}))};
     bind('[data-stage]','stage');bind('[data-link]','link');bind('[data-notes]','notes');
@@ -1010,32 +981,42 @@ function renderPlan(){const p=S.plan;if(!p){$('#plan-sub').textContent='';render
 function renderAggGaps(){const g=aggGaps();$('#agg-gaps').innerHTML=g.length?`<div>${g.slice(0,24).map(([k,n])=>`<span class="chip ${n>=3?'bad':n>=2?'warn':''}">${esc(k)} <span class="mono">×${n}</span></span>`).join('')}</div>`:'<p class="small muted">Aparece quando você salvar vagas analisadas.</p>'}
 
 /* ---------- VAGAS ---------- */
-let jobFilter='nova';
+let jobFilter='nova';const jobOpen=new Set();
 const jobEsperando=j=>j.bot&&j.bot.estado==='fila'&&!(BOTF.itens||{})[j.bot.link]&&!['aplicada','descartada'].includes(j.status||'nova');
 const BOT_TIPO_J={responder:'Responder perguntas',manual:'Candidatar pelo link',aprovar:'Aprovar envio',falhou:'Conferir envio',codigo:'Digitar código do e-mail',conta:'Portal pede cadastro'};
 function jobFilterOf(j){return jobEsperando(j)?'fila':(j.status||'nova')}
-function renderJobs(){const c={fila:0,nova:0,salva:0,aplicada:0,descartada:0};S.jobs.forEach(j=>{const k=jobFilterOf(j);c[k]=(c[k]||0)+1});
+let jobFilterAuto=false;
+function renderJobs(){if(!jobFilterAuto&&S.jobs.length){jobFilterAuto=true;if(S.jobs.some(jobEsperando))jobFilter='fila'}const c={fila:0,nova:0,salva:0,aplicada:0,descartada:0};S.jobs.forEach(j=>{const k=jobFilterOf(j);c[k]=(c[k]||0)+1});
   $('#job-filter').innerHTML=[['fila','Esperando você'],['nova','Novas'],['salva','Salvas'],['aplicada','Aplicadas'],['descartada','Descartadas']].map(([k,l])=>`<button type="button" aria-pressed="${jobFilter===k}" data-f="${k}">${l} <span class="mono">${c[k]}</span></button>`).join('');
   $$('#job-filter button').forEach(b=>b.onclick=()=>{jobFilter=b.dataset.f;renderJobs()});
   const list=S.jobs.filter(j=>jobFilterOf(j)===jobFilter).sort((a,b)=>(b.fit||0)-(a.fit||0));
   if(!S.jobs.length){$('#job-list').innerHTML='<div class="empty"><b>Sem sugestões ainda.</b> As vagas chegam aqui a cada rodada de pesquisa.</div>';return}
   if(!list.length){$('#job-list').innerHTML='<div class="empty">Nada nesta lista.</div>';return}
-  $('#job-list').innerHTML=`<div class="grid2">${list.map(j=>`<div class="card job" data-id="${j.id}">
-    <div class="top"><div style="min-width:0"><h3>${esc(j.title)}</h3><div class="small muted">${esc(j.company)} · ${esc(j.location||'')}${j.salary?' · '+esc(j.salary):''}</div></div><span class="fit" style="color:${(j.fit||0)>=75?'var(--ok)':(j.fit||0)>=60?'var(--warn)':'var(--muted)'}">fit ${j.fit||'?'}</span></div>
-    <p class="small">${esc(j.why||'')}</p>
-    ${(j.skills||[]).length?`<div>${j.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
-    <div class="small muted">${j.addedAt?'Sugerida em '+fmtD(j.addedAt):''}${j.posted?' · publicada '+esc(j.posted):''}</div>
-    ${j.bot?`<div class="small"><span class="pill" style="color:${j.bot.estado==='enviada'?'var(--ok)':j.bot.estado==='aplicada'?'var(--muted)':'var(--warn)'}">${j.bot.estado==='enviada'?'Enviada pelo bot':j.bot.estado==='aplicada'?'Aplicada por você':esc(BOT_TIPO_J[j.bot.tipo]||'Esperando você')}</span> ${j.bot.estado==='fila'?esc(j.bot.motivo||''):''}</div>
-    ${(j.bot.pendencias||[]).length?`<ul class="plain small">${j.bot.pendencias.map(q=>`<li>• ${esc(q)}</li>`).join('')}</ul>`:''}
-    ${(j.bot.rascunhos||[]).map(d=>{const ap=((BOTA.respostas||{})[j.bot.link]||{})[d.pergunta];return `<div class="stack" style="gap:4px;border-top:1px solid var(--line);padding-top:8px">
-      <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="pill" style="color:var(--warn)">complete os [colchetes]</span>':''} ${ap?'<span class="pill" style="color:var(--ok)">aprovada</span>':''}</div>
-      <textarea data-ra="${esc(j.bot.link)}" data-rq="${esc(d.pergunta)}" style="min-height:120px">${esc(ap||d.texto||'')}</textarea>
-      <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}`:''}
-    <div class="row">${j.link?`<a class="btn" href="${esc(j.link)}" target="_blank" rel="noopener">Abrir</a>`:''}
-      ${j.bot&&j.bot.estado==='fila'&&j.bot.tipo==='aprovar'?(((BOTV.itens||{})[j.bot.link])?'<span class="pill" style="color:var(--ok)">envio aprovado</span>':'<button class="btn primary" data-envio>Aprovar envio</button>'):''}
-      ${(j.status||'nova')==='aplicada'?'':'<button class="btn primary" data-apply>Já apliquei</button>'}
-      ${(j.status||'nova')!=='salva'?'<button class="btn ghost" data-save>Salvar</button>':''}
-      ${(j.status||'nova')!=='descartada'?'<button class="btn ghost" data-drop>Descartar</button>':'<button class="btn ghost" data-new>Restaurar</button>'}</div></div>`).join('')}</div>`;
+  $('#job-list').innerHTML=`<div class="jobs">${list.map(j=>{const f=j.fit||0,nv=f>=75?'alto':f>=60?'medio':'baixo',st=j.status||'nova';
+    const rasc=(j.bot&&j.bot.rascunhos)||[],pend=(j.bot&&j.bot.pendencias)||[],nq=Math.max(rasc.length,pend.length);
+    const envioOk=j.bot&&((BOTV.itens||{})[j.bot.link]);
+    const pode=j.bot&&j.bot.estado==='fila'&&j.bot.tipo==='aprovar'&&!envioOk;
+    return `<div class="card job" data-id="${j.id}">
+    <div class="job-top"><div class="job-id"><div class="job-co">${esc(j.company)}</div><h3 class="job-title">${esc(j.title)}</h3><div class="job-meta">${esc(j.location||'')}${j.salary?(j.location?', ':'')+esc(j.salary):''}</div></div>
+      <div class="fit" data-nivel="${nv}" title="Nota de encaixe com o seu perfil"><b>${j.fit||'?'}</b><small>fit</small></div></div>
+    ${j.bot?`<div class="job-tags"><span class="tag ${j.bot.estado==='enviada'?'ok':j.bot.estado==='aplicada'?'mute':'sug'}">${j.bot.estado==='enviada'?'Enviada pelo bot':j.bot.estado==='aplicada'?'Aplicada por você':esc(BOT_TIPO_J[j.bot.tipo]||'Esperando você')}</span>${envioOk?'<span class="tag ok">Envio aprovado</span>':''}</div>${j.bot.estado==='fila'&&j.bot.motivo?`<p class="small muted">${esc(j.bot.motivo)}</p>`:''}`:''}
+    ${j.why?`<p class="job-why">${esc(j.why)}</p>`:''}
+    ${(j.skills||[]).length?`<div class="job-skills">${j.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div>`:''}
+    <div class="small muted">${j.addedAt?'Sugerida em '+fmtD(j.addedAt):''}${j.posted?(j.addedAt?', ':'')+'publicada '+esc(j.posted):''}</div>
+    ${nq?`<details class="perg" data-jid="${j.id}"${jobOpen.has(j.id)?' open':''}><summary>${nq===1?'1 pergunta esperando você':nq+' perguntas esperando você'}</summary>
+      ${pend.length&&!rasc.length?`<ul class="plain small">${pend.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:''}
+      ${rasc.map(d=>{const ap=((BOTA.respostas||{})[j.bot.link]||{})[d.pergunta];return `<div class="stack perg-i">
+      <div class="small"><b>${esc(d.pergunta)}</b> ${d.precisaVoce?'<span class="tag sug">complete os [colchetes]</span>':''} ${ap?'<span class="tag ok">aprovada</span>':''}</div>
+      <textarea aria-label="Resposta" data-ra="${esc(j.bot.link)}" data-rq="${esc(d.pergunta)}">${esc(ap||d.texto||'')}</textarea>
+      <div class="row"><button class="btn primary" data-aprovar>${ap?'Salvar alteração':'Aprovar resposta'}</button></div></div>`}).join('')}</details>`:''}
+    <div class="job-acts">
+      ${pode?'<button class="btn primary" data-envio>Aprovar envio</button>':''}
+      ${j.link?`<a class="btn ${pode?'':'primary'}" href="${esc(j.link)}" target="_blank" rel="noopener">Abrir vaga</a>`:''}
+      <div class="job-sec">
+      ${st==='aplicada'?'':'<button class="btn quiet" data-apply>Já apliquei</button>'}
+      ${st!=='salva'?'<button class="btn ghost" data-save>Salvar</button>':''}
+      ${st!=='descartada'?'<button class="btn ghost" data-drop>Descartar</button>':'<button class="btn ghost" data-new>Restaurar</button>'}</div></div></div>`}).join('')}</div>`;
+  $$('#job-list details.perg').forEach(d=>d.addEventListener('toggle',()=>{d.open?jobOpen.add(d.dataset.jid):jobOpen.delete(d.dataset.jid)}));
   $$('#job-list .job').forEach(el=>{const id=el.dataset.id,j=S.jobs.find(x=>x.id===id),ref=db&&db.doc('jobs/'+id);
     const set=s=>ref&&ref.update({status:s}).catch(e=>toast(dbMsg(e)));
     const ap=el.querySelector('[data-apply]');if(ap)ap.onclick=()=>{if(!db)return;
@@ -1059,7 +1040,7 @@ const PRESETS=[
   ['Stack Fabric/Azure',{kw:'("Data Engineer") AND ("Microsoft Fabric" OR Azure OR Databricks)',loc:'Latin America'}],
   ['dbt + Snowflake',{kw:'("Data Engineer" OR "Analytics Engineer") AND dbt AND (Snowflake OR BigQuery)',loc:'Brazil'}],
 ];
-$('#li-presets').innerHTML=PRESETS.map((p,i)=>`<button class="btn ghost" type="button" data-p="${i}" style="border-color:var(--line)">${p[0]}</button>`).join('');
+$('#li-presets').innerHTML=PRESETS.map((p,i)=>`<button class="btn sm" type="button" data-p="${i}">${p[0]}</button>`).join('');
 $$('#li-presets button').forEach(b=>b.onclick=()=>{const p=PRESETS[+b.dataset.p][1];$('#li-kw').value=p.kw;$('#li-kw').dataset.touched='1';$('#li-loc').value=p.loc;buildLi()});
 function buildLi(){const u=new URL('https://www.linkedin.com/jobs/search/');u.searchParams.set('keywords',$('#li-kw').value);u.searchParams.set('location',$('#li-loc').value);
   if($('#li-t').value)u.searchParams.set('f_TPR',$('#li-t').value);if($('#li-wt').value)u.searchParams.set('f_WT',$('#li-wt').value);if($('#li-e').value)u.searchParams.set('f_E',$('#li-e').value);u.searchParams.set('sortBy',$('#li-s').value);
@@ -1304,11 +1285,11 @@ const BUSCA_COR={'Vagas dos últimos 7 dias':'var(--accent)','Vagas da última s
 function renderBuscas(){const el=$('#li-ready');if(!el)return;
   const b=(BOT&&BOT.buscasLinkedin)||[];if(!b.length){el.innerHTML='';return}
   const grupos=[...new Set(b.map(x=>x.grupo))];
-  const cor=g=>{const c=Object.entries(BUSCA_COR).find(([k])=>g.startsWith(k));return c?c[1]:'var(--accent)'};
+  const cor=g=>'var(--accent)';
   const bloco=g=>`<div class="stack" style="gap:8px"><div class="busca-g" style="--c:${cor(g)}">${esc(g)}</div>
       <div class="busca-grid">${b.filter(x=>x.grupo===g).map(x=>`<a class="busca" style="--c:${cor(g)}" href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b>${x.dica?`<span>${esc(x.dica)}</span>`:''}</a>`).join('')}</div></div>`;
   const pub=grupos.filter(g=>g.startsWith('Publicações')),outros=grupos.filter(g=>!g.startsWith('Publicações'));
-  el.innerHTML=`<div class="stack" style="gap:14px"><div><div class="eyebrow">Atalhos prontos</div><h3>Buscas de publicações no LinkedIn</h3>
+  el.innerHTML=`<div class="stack" style="gap:14px"><div><h3>Buscas de publicações no LinkedIn</h3>
     <p class="small muted" style="margin-top:4px">Cada botão abre, na sua conta, uma busca de <b>posts</b> de quem está contratando, já filtrada (remoto, Brasil ou LATAM) e ordenada pelo mais recente. Muita vaga só existe em post. Achou algo bom? Mande o link do post no chat que o bot avalia e candidata.</p>
     <p class="small muted">Vagas mundiais: o LinkedIn não tem mais "worldwide" na busca de vagas (só regiões, como América Latina). Para vagas sem país definido, use os posts.</p></div>
     ${pub.map(bloco).join('')}

@@ -78,6 +78,8 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-estudos.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body class="t">
@@ -118,6 +120,7 @@ dialog::backdrop{background:rgba(40,30,60,.35)}
 </main>
 <div id="modo" hidden></div>
 
+<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabs button');if(b&&b.scrollIntoView)setTimeout(function(){b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},0)})</script>
 <script src="assets/progresso.js?v=20261106"></script>
 <script src="assets/ingles.js?v=20261106"></script>
 <script src="assets/gram.js"></script>
@@ -167,12 +170,12 @@ function ddmm(s){var p=s.split('-');return p[2]+'/'+p[1]}
 function cursoBloco(){
   var r=K.cursoResumo(C,hoje()), pct=Math.min(100,Math.round(r.semana/r.meta*100));
   var h='<div class="cartao resumo"><div class="rotulo">Minhas aulas do curso</div>'+
-    '<h3 style="margin:6px 0">'+r.semana+' de '+r.meta+' nesta semana'+(r.semana>=r.meta?' · meta batida ✓':'')+'</h3>'+barra(pct)+
+    '<h3 style="margin:6px 0">'+r.semana+' de '+r.meta+' nesta semana'+(r.semana>=r.meta?', meta batida':'')+'</h3>'+barra(pct)+
     '<div class="row"><button class="btn primary" data-cursohoje="1">'+(r.hojeN?'+1 aula hoje (hoje: '+r.hojeN+')':'Tive aula hoje')+'</button>'+(r.hojeN?'<button class="btn" data-cursohojemenos="1" aria-label="Menos uma aula hoje">−1</button>':'')+'</div>'+
     '<div class="row" style="margin-top:8px"><label class="mini" for="cursodata">Outro dia</label><input type="date" id="cursodata" max="'+K.iso(hoje())+'" value="'+K.iso(hoje())+'"><button class="btn" data-cursodata="1">+1 nesse dia</button></div>'+
     '<div class="mini" style="margin-top:8px">Semana de segunda a domingo. '+r.total+' aula'+(r.total===1?'':'s')+' registrada'+(r.total===1?'':'s')+' no total.</div>';
   if(r.lista.length)h+='<details style="margin-top:10px"><summary>Dias com aula</summary><div class="corpo">'+r.lista.map(function(x){
-    return '<div style="padding:8px 0;border-top:1px solid var(--t-line)"><div class="row"><b>'+ddmm(x.data)+' · '+x.n+(x.n===1?' aula':' aulas')+'</b><span class="sp"></span><button class="btn" data-cursomenos="'+x.data+'" aria-label="Menos uma aula em '+ddmm(x.data)+'">−1</button><button class="btn" data-cursomais="'+x.data+'" aria-label="Mais uma aula em '+ddmm(x.data)+'">+1</button><button class="btn" data-cursodel="'+x.data+'" aria-label="Remover o dia '+ddmm(x.data)+'">Remover dia</button></div>'+
+    return '<div style="padding:8px 0;border-top:1px solid var(--t-line)"><div class="row"><b>'+ddmm(x.data)+', '+x.n+(x.n===1?' aula':' aulas')+'</b><span class="sp"></span><button class="btn" data-cursomenos="'+x.data+'" aria-label="Menos uma aula em '+ddmm(x.data)+'">−1</button><button class="btn" data-cursomais="'+x.data+'" aria-label="Mais uma aula em '+ddmm(x.data)+'">+1</button><button class="btn" data-cursodel="'+x.data+'" aria-label="Remover o dia '+ddmm(x.data)+'">Remover dia</button></div>'+
       '<input type="text" maxlength="500" style="width:100%;margin-top:6px" placeholder="O que viu na aula (opcional)" value="'+esc(x.nota)+'" data-cursonota="'+x.data+'" aria-label="Nota da aula de '+ddmm(x.data)+'"></div>';}).join('')+'</div></details>';
   $('#curso').innerHTML=h+'</div>';
 }
@@ -187,7 +190,7 @@ function topo(e){
     '<div><div class="rotulo">Semana</div>'+sem+'</div>'+
     '<div><div class="rotulo">Prática</div><div class="big">'+K.fmtMin(ps?ps.feito:0)+'</div><small>de '+K.fmtMin(K.MIN_ING)+'</small></div>'+
     '<div><div class="rotulo">Aulas</div><div class="big">'+K.cursoResumo(C,hoje()).semana+' de '+K.AULAS_SEMANA+'</div><small>aulas do curso</small></div></div>'+
-    barra(e.pct)+'<div class="mini">'+e.pct+'% da prática do ciclo · '+e.aulasTotal+' aulas · '+e.vocab.vistos+' de '+e.vocab.total+' expressões vistas</div></div>';
+    barra(e.pct)+'<div class="mini">'+e.pct+'% da prática do ciclo, '+e.aulasTotal+' aulas, '+e.vocab.vistos+' de '+e.vocab.total+' expressões vistas</div></div>';
 }
 
 /* ---------- hoje ---------- */
@@ -199,7 +202,7 @@ function setup(){
 }
 function gramCard(){
   var g=G.estado(GC,hoje()), px=g.prox;
-  return '<div class="cartao"><div class="rotulo">Gramática · 12 aulas</div><h3 style="margin:6px 0">'+(px?'Aula '+px.ordem+': '+esc(px.titulo):'Trilha de gramática concluída')+'</h3>'+barra(g.pct)+'<div class="mini">'+g.completas+' de '+g.total+' aulas concluídas · '+g.pct+'% das etapas. Gramática aplicada ao que você fala em entrevista, reunião e negociação.</div>'+
+  return '<div class="cartao"><div class="rotulo">Gramática, 12 aulas</div><h3 style="margin:6px 0">'+(px?'Aula '+px.ordem+': '+esc(px.titulo):'Trilha de gramática concluída')+'</h3>'+barra(g.pct)+'<div class="mini">'+g.completas+' de '+g.total+' aulas concluídas, '+g.pct+'% das etapas. Gramática aplicada ao que você fala em entrevista, reunião e negociação.</div>'+
     '<div class="row" style="margin-top:10px"><a class="btn primary" href="gramatica.html" style="text-decoration:none;display:inline-flex;align-items:center">'+(g.passos?'Continuar a gramática':'Começar a gramática')+'</a></div></div>';
 }
 function hojeHtml(e){
@@ -210,16 +213,16 @@ function hojeHtml(e){
   if(e.atrasadas>0)h+='<div class="dica">'+e.atrasadas+' sessão'+(e.atrasadas>1?'ões':'')+' de semanas anteriores ficou'+(e.atrasadas>1?'ram':'')+' para trás. Sem problema: elas vêm primeiro, uma de cada vez.</div>';
   h+=gramCard();
   var v=e.vocab;
-  h+='<div class="cartao"><div class="rotulo">Vocabulário de hoje</div><h3 style="margin:6px 0">'+(v.sessao?v.devidos+' para revisar · '+v.novosHoje+' novas':'Nada para hoje')+'</h3>'+
+  h+='<div class="cartao"><div class="rotulo">Vocabulário de hoje</div><h3 style="margin:6px 0">'+(v.sessao?v.devidos+' para revisar, '+v.novosHoje+' novas':'Nada para hoje')+'</h3>'+
     '<div class="mini">'+(v.sessao?'Uma sessão leva uns 7 minutos. Antes de ver a resposta, tente dizer em voz alta.':'Você já fez as revisões e as novas de hoje. Volte amanhã.')+'</div>'+
     (v.sessao?'<div class="row" style="margin-top:10px"><button class="btn primary" data-cart="1">Começar cartões</button></div>':'')+'</div>';
   if(e.prox){
     var t=e.prox.t;
-    h+='<div class="cartao"><div class="rotulo">Próxima prática'+(e.proxAdiantada?' · adiantando':' · semana '+e.prox.semana)+'</div>'+
+    h+='<div class="cartao"><div class="rotulo">Próxima prática'+(e.proxAdiantada?', adiantando':', semana '+e.prox.semana)+'</div>'+
       '<h2 style="margin:6px 0">'+esc(t.t)+'</h2><div><span class="tag">'+t.min+' min por sessão</span></div>'+
       '<div class="corpo">'+passos(t)+'</div>'+contador(t)+'</div>';
   }else h+='<div class="cartao"><h2>Prática completa</h2><p>Todas as práticas do ciclo estão marcadas.</p></div>';
-  h+='<div class="cartao"><div class="rotulo">Como aproveitar a aula em grupo · semana '+n+'</div><p style="margin:6px 0">'+esc(s.pauta)+'</p></div>';
+  h+='<div class="cartao"><div class="rotulo">Como aproveitar a aula em grupo, semana '+n+'</div><p style="margin:6px 0">'+esc(s.pauta)+'</p></div>';
   return h;
 }
 
@@ -228,9 +231,9 @@ function semanaHtml(e){
   if(!e.ativo)return setup();
   return K.INGLES.map(function(s){
     var ps=e.porSemana[s.n], aberto=(e.semana||1)===s.n?' open':'';
-    return '<details class="sem"'+aberto+'><summary>Semana '+s.n+' · '+esc(s.foco)+' <span class="mini">'+dm(K.dataDaSemana(C,s.n))+' a '+dm(K.addDias(K.dataDaSemana(C,s.n),6))+'</span></summary><div class="corpo">'+
+    return '<details class="sem"'+aberto+'><summary>Semana '+s.n+', '+esc(s.foco)+' <span class="mini">'+dm(K.dataDaSemana(C,s.n))+' a '+dm(K.addDias(K.dataDaSemana(C,s.n),6))+'</span></summary><div class="corpo">'+
       '<p class="mini">'+esc(s.porque)+'</p>'+barra(ps.min?Math.round(ps.feito/ps.min*100):0)+
-      '<div class="rotulo">Prática · '+K.fmtMin(ps.feito)+' de '+K.fmtMin(ps.min)+'</div>'+
+      '<div class="rotulo">Prática, '+K.fmtMin(ps.feito)+' de '+K.fmtMin(ps.min)+'</div>'+
       '<div class="rotulo" style="margin-top:10px">Estruturas para usar na fala</div>'+estruturas(s)+
       '<div class="pronto"><b>Na aula em grupo:</b> '+esc(s.pauta)+'</div>'+
       s.tarefas.map(function(t){return tarefa({t:t,semana:s.n})}).join('')+'</div></details>';
@@ -244,7 +247,7 @@ function vocabHtml(e){
   return '<div class="cartao"><h2>Vocabulário de carreira</h2><p class="mini">60 expressões em 4 semanas, na ordem do que você vai precisar: entrevista, conversa técnica, reuniões e negociação. Elas ficam disponíveis semana a semana, com no máximo '+K.NOVOS_DIA+' novas por dia.</p>'+
     '<div class="stats"><div><div class="rotulo">Vistas</div><div class="big">'+v.vistos+'</div><small>de '+v.total+'</small></div><div><div class="rotulo">Firmes</div><div class="big">'+v.dominados+'</div><small>voltam espaçadas</small></div><div><div class="rotulo">Revisar hoje</div><div class="big">'+v.devidos+'</div></div></div>'+
     (v.sessao?'<div class="row" style="margin-top:8px"><button class="btn primary" data-cart="1">Começar cartões</button></div>':'')+'</div>'+
-    '<div class="cartao"><div class="row"><h3 class="sp" style="margin:0">Semana '+n+' · '+esc(s.foco)+'</h3><select id="selsem" aria-label="Semana">'+K.INGLES.map(function(x){return '<option value="'+x.n+'"'+(x.n===n?' selected':'')+'>Semana '+x.n+'</option>'}).join('')+'</select></div>'+
+    '<div class="cartao"><div class="row"><h3 class="sp" style="margin:0">Semana '+n+', '+esc(s.foco)+'</h3><select id="selsem" aria-label="Semana">'+K.INGLES.map(function(x){return '<option value="'+x.n+'"'+(x.n===n?' selected':'')+'>Semana '+x.n+'</option>'}).join('')+'</select></div>'+
     '<p class="mini">Os exemplos são modelos: ajuste para a sua realidade e só afirme o que for verdade.</p>'+
     s.vocab.map(function(c){return '<div class="voc"><b>'+esc(c.en)+'</b><span class="mini">'+esc(c.pt)+'</span><div class="e">'+esc(c.ex)+'</div>'+(c.nota?'<div class="mini">Pronúncia: '+esc(c.nota)+'</div>':'')+'</div>'}).join('')+
     '<div class="row" style="margin-top:10px"><button class="btn" data-anki="'+n+'">Copiar para o Anki</button></div>'+
