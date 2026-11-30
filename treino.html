@@ -643,7 +643,7 @@ const WORKOUTS = {
         {id:"HC12", name:"Rolo de punho com cabo de vassoura (subir e descer = 1)", target:"3×2–4"},
       ]},
       { title: "Bloco principal", cls: "main", exercises: [
-        {id:"HB2", name:"Agachamento búlgaro com mochila nas costas (pé de trás no sofá)", target:"4×8–20/perna"},
+        {id:"HB8", name:"Levantar unilateral de cadeira ou sofá com mochila no peito (tronco ereto)", target:"4×8–20/perna"},
         {id:"HB1", name:"Agachamento com mochila abraçada no peito", target:"3×15–30"},
         {id:"HB7", name:"Afundo parado com mochila (pés fixos, só desce e sobe)", target:"3×10–20/perna"},
         {id:"HB6", name:"Panturrilha em pé com mochila (num degrau, pausa embaixo)", target:"4×12–25"},
@@ -742,6 +742,7 @@ function buildExerciseIndex() {
    ['HK4', 'Prancha (frontal)', '3×30–45s', 'HA'], ['HB4', 'Cadeira invisível na parede', '3×30–45s', 'HB'], ['HD5', 'Agachamento sumô com mochila e pausa', '3×12–20', 'HD'],
    // prioridade peito, bíceps e antebraço (nov/2026): ficam só no histórico
    ['HC9', 'Pullover com mochila deitado (no lugar da puxada)', '3×10–20', 'HC'], ['HA12', 'Elevação lateral deitado de lado com garrafa', '3×15–25/braço', 'HC'],
+   ['HB2', 'Agachamento búlgaro com mochila nas costas (pé de trás no sofá)', '4×8–20/perna', 'HB'],
    ['HK1', 'Elevação de pernas deitado', '3×10–20', 'HA'], ['HK8', 'Abdominal inverso (leve o quadril para o peito, sem balançar)', '3×10–20', 'HA'], ['HC5', 'Apertar e segurar a toalha (antebraço)', '2×30–45s', 'HC'], ['HD7', 'Elevação pélvica no chão com mochila no quadril', '3×15–30', 'HD'],
    ['HB5', 'Panturrilha em pé unilateral num degrau', '4×12–20/perna', 'HB'],
    ['HC1', 'Remada invertida debaixo de uma mesa firme', '4×8–12', 'HC'], ['HC3', 'Rosca de bíceps com toalha', '3×10–12/braço', 'HC'],
@@ -776,6 +777,7 @@ const COMO = {
   HK5: { p: ['Deite de barriga para cima, braços esticados para o teto e joelhos dobrados a 90° no ar.', 'Pressione a lombar no chão.', 'Estique um braço para trás e a perna oposta para a frente, sem deixar a lombar descolar.', 'Volte ao centro e alterne os lados, devagar.'], e: 'Se a lombar descolar, faça só as pernas ou só os braços.' },
   HK6: { p: ['Deite de lado e apoie o antebraço no chão, com o cotovelo embaixo do ombro.', 'Comece de joelhos: dobre as pernas para trás, com os joelhos empilhados no chão.', 'Suba o quadril até o corpo ficar reto, da cabeça aos joelhos, apertando a lateral da cintura.', 'Desça o quadril quase até o chão e suba de novo, com controle. Faça todas as reps e troque de lado.'], e: 'Passo a passo: 1) de joelhos até fazer 15 por lado; 2) com as pernas esticadas e os pés empilhados (ou um pé na frente do outro, que é mais fácil); 3) com a garrafa ou um pacote em cima do quadril. Não conseguiu nem de joelhos? Diminua a descida e vá aumentando a cada treino.' },
   HB1: { p: ['Pés na largura dos ombros, pontas dos pés levemente para fora.', 'Abrace a mochila contra o peito. Desça empurrando o quadril para trás e dobrando os joelhos, em 3 segundos, mantendo o peito aberto.', 'Vá até as coxas ficarem paralelas ao chão, ou o quanto conseguir sem o calcanhar subir.', 'Suba empurrando o chão com o pé inteiro.'], e: 'Os joelhos seguem a direção dos pés, sem cair para dentro. Pare quando faltarem umas 2 reps para não conseguir mais.' },
+  HB8: { p: ['Sente na beira de uma cadeira ou sofá, com a mochila abraçada contra o peito. Estenda uma perna à frente, com o calcanhar no chão, e deixe o pé de apoio um pouco atrás do joelho.', 'Incline o tronco só um pouco e mantenha o peito aberto, joelho da perna de apoio apontando na direção do pé.', 'Levante-se empurrando o pé de apoio no chão, sem usar impulso.', 'Desça devagar, em uns 3 segundos, até encostar leve no assento, sem se jogar.'], e: 'Tronco ereto e pé de apoio mais perto do assento deixam o trabalho na frente da coxa. Se estiver difícil, use um assento mais alto ou toque a outra perna no chão para ajudar.' },
   HB2: { p: ['Mochila nas costas, alças presas. De costas para um sofá ou cadeira, apoie o peito do pé de trás sobre ele.', 'Dê um passo à frente com a outra perna, para o joelho não passar muito da ponta do pé.', 'Desça dobrando o joelho da frente até a coxa ficar quase paralela ao chão.', 'Suba empurrando o pé da frente, com o tronco reto.'], e: 'Faça todas as repetições de um lado antes de trocar.' },
   HB3: { p: ['Em pé, dê um passo grande à frente e desça até os dois joelhos formarem 90°.', 'O joelho de trás quase toca o chão.', 'Suba e leve a perna de trás à frente, no próximo passo.', 'Alterne as pernas andando.'], e: 'Tronco reto, e passo longo o bastante para o joelho da frente não passar da ponta do pé.' },
   HB4: { p: ['Encoste as costas na parede e deslize para baixo até as coxas ficarem paralelas ao chão, como se estivesse sentado numa cadeira.', 'Joelhos a 90° e acima dos tornozelos.', 'Pés na largura dos ombros e mãos fora das coxas.', 'Segure o tempo indicado.'], e: 'Se ficar pesado demais, suba um pouco; se ficar leve, desça mais.' },
@@ -844,6 +846,7 @@ const TEC = {
   HA10: 'Última série: até a falha, respire 15 s, mais reps até falhar. Repita 2 vezes.',
   HA11: 'Pare a 1 rep da falha: a mochila está sobre a sua cabeça, não arrisque.',
   HB2: 'Última série: a 1 rep da falha, faça 5 meias-reps na parte de baixo.',
+  HB8: 'Última série: a 1 rep da falha, com a descida de 3 segundos.',
   HB1: 'Última série: até a falha. Passou de 30 reps? Faça em 1½: desce, sobe até a metade, desce de novo, sobe tudo (= 1 rep).',
   HB7: 'Última série: até a falha + 5 meias-reps na parte de baixo.',
   HB6: 'Última série: até a falha + 10 meias-reps com o calcanhar lá embaixo.',
