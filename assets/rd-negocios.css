@@ -1,0 +1,162 @@
+/* Repaginada de Negócios (rd-negocios): carregado depois de rd.css. Lavanda = ação; --m só como toque. */
+html[data-pg="negocios"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:#fff}
+html[data-pg="negocios"]{
+  --n-lav:color-mix(in srgb,var(--t-accent) 8%,var(--t-bg));
+  --n-lav-line:color-mix(in srgb,var(--t-accent) 30%,var(--t-bg));
+  --n-ok:color-mix(in srgb,var(--t-ok) 13%,var(--t-bg));
+  --n-ok-line:color-mix(in srgb,var(--t-ok) 34%,var(--t-bg));
+}
+html[data-pg="negocios"] body {font-size:16px;line-height:1.55}
+html[data-pg="negocios"] main{padding:12px 16px 80px}
+html[data-pg="negocios"] body h1{font:600 28px/1.15 var(--f-titulo);letter-spacing:var(--titulo-tracking);margin:6px 0 4px}
+html[data-pg="negocios"] body .sub{font-size:15px;color:var(--t-muted);margin:0 0 14px}
+html[data-pg="negocios"] body h3{font-family:var(--f-titulo);font-weight:600;font-size:19px;line-height:1.25}
+html[data-pg="negocios"] body .mini{font-size:14.5px;line-height:1.5;color:var(--t-muted)}
+html[data-pg="negocios"] body .rotulo{font:600 14px var(--f-texto);letter-spacing:0;text-transform:none;color:var(--t-muted)}
+html[data-pg="negocios"] body .big{font:600 32px/1.1 var(--f-titulo);letter-spacing:var(--titulo-tracking);color:var(--t-ink)}
+html[data-pg="negocios"] body section.on{animation:nRise .2s var(--rd-ease)}
+@keyframes nRise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* abas em pílula */
+html[data-pg="negocios"] body nav{gap:6px;margin:0 -16px 12px;padding:4px 16px;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity}
+html[data-pg="negocios"] body nav::-webkit-scrollbar{display:none}
+html[data-pg="negocios"] body nav#tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
+html[data-pg="negocios"] body nav button{flex:none;scroll-snap-align:center;min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:var(--rd-pill);background:transparent;color:var(--t-muted);font:600 15px var(--f-texto);transition:background .18s var(--rd-ease),color .18s var(--rd-ease)}
+html[data-pg="negocios"] body nav button[aria-selected=true]{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accent-ink)}
+html[data-pg="negocios"] body nav button:not([aria-selected=true]):active{background:var(--n-lav)}
+html[data-pg="negocios"] body nav#tabs2{margin-top:-4px;gap:6px}
+html[data-pg="negocios"] body nav#tabs2 button{border-color:var(--t-line);background:var(--t-bg);font-size:14.5px;padding:0 15px}
+html[data-pg="negocios"] body nav#tabs2 button[aria-selected=true]{background:var(--n-lav);border-color:var(--t-accent);color:var(--t-accent)}
+
+/* cartões: uma sombra, sem caixa dentro de caixa */
+html[data-pg="negocios"] body .cartao{background:var(--t-surface);border:1px solid var(--t-line);border-radius:var(--rd-r);padding:20px;box-shadow:var(--rd-sombra)}
+html[data-pg="negocios"] body .cartao .cartao{box-shadow:none;border:0;padding:0;background:none}
+html[data-pg="negocios"] body .cartao+.cartao,html[data-pg="negocios"] body .grid+.cartao,html[data-pg="negocios"] body .cartao+.grid,html[data-pg="negocios"] body .grid+.grid,html[data-pg="negocios"] body .grid2+.cartao,html[data-pg="negocios"] body .cartao+.grid2,html[data-pg="negocios"] body .grid2+.grid2,html[data-pg="negocios"] body .grid+.grid2,html[data-pg="negocios"] body .grid2+.grid{margin-top:var(--rd-gap)}
+html[data-pg="negocios"] body .grid,html[data-pg="negocios"] body .grid2{gap:var(--rd-gap)}
+html[data-pg="negocios"] body .grid2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+html[data-pg="negocios"] body #painel>.grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+html[data-pg="negocios"] body details.mais .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-pg="negocios"] body details.mais .grid .cartao{padding:16px}
+html[data-pg="negocios"] body details.mais .grid .big{font-size:26px}
+@media (min-width:700px){html[data-pg="negocios"] body details.mais .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+html[data-pg="negocios"] body .foco{border:1px solid var(--n-lav-line);background:linear-gradient(180deg,var(--n-lav),var(--t-surface) 70%);padding:22px 20px}
+html[data-pg="negocios"] body .foco .big{font-size:30px;margin:4px 0 2px!important}
+html[data-pg="negocios"] body .foco p{margin:10px 0 0!important}
+html[data-pg="negocios"] body .foco .row{margin-top:16px}
+html[data-pg="negocios"] body .item{padding:12px 0;gap:12px;border-bottom:1px solid var(--t-line);align-items:center}
+html[data-pg="negocios"] body .item:last-child{border-bottom:0;padding-bottom:0}
+html[data-pg="negocios"] body .item input[type=checkbox]{width:24px;height:24px;margin:0 0 0 2px}
+html[data-pg="negocios"] body label.item{min-height:44px;align-items:center}
+html[data-pg="negocios"] body .item.feito span{color:var(--t-muted)}
+html[data-pg="negocios"] body .item a{color:var(--t-ink);text-decoration:none}
+html[data-pg="negocios"] body .item a:hover{color:var(--t-accent)}
+html[data-pg="negocios"] body .kv{border-bottom:1px solid var(--t-line);padding:10px 0;font-size:15.5px}
+html[data-pg="negocios"] body .kv:last-of-type{border-bottom:0}
+html[data-pg="negocios"] body .kv>span{color:var(--t-muted)}
+html[data-pg="negocios"] body .aviso{border:0;border-radius:var(--rd-r-sm);background:var(--n-lav);padding:14px 16px;font-size:15.5px;margin-bottom:0}
+html[data-pg="negocios"] body .aviso.ruim{background:color-mix(in srgb,var(--t-bad) 7%,var(--t-bg))}
+html[data-pg="negocios"] body .aviso.ok{background:var(--n-ok)}
+html[data-pg="negocios"] body section>.aviso{margin-bottom:var(--rd-gap)}
+html[data-pg="negocios"] body .barra{height:6px;border-radius:var(--rd-pill);background:var(--t-line);margin-top:10px}
+html[data-pg="negocios"] body .barra i{border-radius:var(--rd-pill);transition:width .5s var(--rd-ease)}
+html[data-pg="negocios"] body .vazio{padding:28px 18px;text-align:center;color:var(--t-muted);border:1px dashed var(--t-line);border-radius:var(--rd-r-sm);background:var(--t-bg)}
+html[data-pg="negocios"] body .cartao.vazio{border:1px dashed var(--n-lav-line);background:var(--n-lav);box-shadow:none}
+html[data-pg="negocios"] body .pre{background:var(--t-bg);border:1px solid var(--t-line);border-radius:var(--rd-r-sm);padding:14px}
+
+/* etiquetas: pílulas suaves; verde = fato confirmado */
+html[data-pg="negocios"] body .tag{font:600 13px/1.2 var(--f-texto);letter-spacing:0;padding:5px 11px;border-radius:var(--rd-pill);border:1px solid var(--t-line);background:var(--t-realce);color:var(--t-ink);white-space:nowrap;display:inline-block;vertical-align:middle}
+html[data-pg="negocios"] body .tag.ok{background:var(--n-ok);border-color:var(--n-ok-line);color:color-mix(in srgb,var(--t-ok) 70%,var(--t-ink))}
+html[data-pg="negocios"] body .tag.amb{background:var(--n-lav);border-color:var(--n-lav-line);color:var(--t-accent)}
+html[data-pg="negocios"] body .tag.set{background:var(--t-bg);border-style:dashed;color:var(--t-muted)}
+html[data-pg="negocios"] body .tag.ruim{background:var(--t-bg);border-style:dashed;border-color:var(--t-muted);color:var(--t-muted)}
+
+/* botões */
+html[data-pg="negocios"] body .btn{min-height:44px;padding:0 20px;border-radius:var(--rd-r-sm);font:600 15px var(--f-texto);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s var(--rd-ease),background .15s}
+html[data-pg="negocios"] body .btn:hover{transform:none;box-shadow:none}
+html[data-pg="negocios"] body .btn:active{transform:scale(.97)}
+html[data-pg="negocios"] body .btn.sec{background:var(--t-bg);border:1px solid var(--t-line);color:var(--t-accent)}
+html[data-pg="negocios"] body .btn.sec:hover{background:var(--n-lav);border-color:var(--n-lav-line)}
+html[data-pg="negocios"] body .row{gap:10px}
+html[data-pg="negocios"] body #pipeline>.row .btn,html[data-pg="negocios"] body #pipeline>.row .btn.sec{border-radius:var(--rd-pill);min-height:44px;padding:0 16px}
+html[data-pg="negocios"] body #pipeline>.row .btn.sec{background:transparent;border-color:transparent;color:var(--t-muted)}
+html[data-pg="negocios"] body #qOut{margin-top:12px}
+
+/* tabelas viram lista no celular */
+html[data-pg="negocios"] body table{font-size:15.5px}
+html[data-pg="negocios"] body th{font:600 13px var(--f-texto);color:var(--t-muted);border-bottom:1px solid var(--t-line)}
+html[data-pg="negocios"] body td{border-bottom:1px solid var(--t-line);padding:12px 8px}
+html[data-pg="negocios"] body tr:last-child td{border-bottom:0}
+html[data-pg="negocios"] body tr.cl:hover{background:var(--n-lav)}
+html[data-pg="negocios"] body td.n{font:600 18px var(--f-titulo)}
+@media (max-width:699px){
+  html[data-pg="negocios"] body #empresas .cartao.scroll,html[data-pg="negocios"] body #pipeline .cartao.scroll{padding:6px 16px;overflow:visible}
+  html[data-pg="negocios"] body #empresas .cartao.scroll table,html[data-pg="negocios"] body #empresas .cartao.scroll tbody,html[data-pg="negocios"] body #pipeline .cartao.scroll table,html[data-pg="negocios"] body #pipeline .cartao.scroll tbody{display:block}
+  html[data-pg="negocios"] body #empresas .cartao.scroll thead,html[data-pg="negocios"] body #pipeline .cartao.scroll thead{display:none}
+  html[data-pg="negocios"] body #empresas .cartao.scroll tr.cl,html[data-pg="negocios"] body #pipeline .cartao.scroll tr.cl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--t-line);align-items:center}
+  html[data-pg="negocios"] body #empresas .cartao.scroll tr.cl:last-child,html[data-pg="negocios"] body #pipeline .cartao.scroll tr.cl:last-child{border-bottom:0}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td,html[data-pg="negocios"] body #pipeline .cartao.scroll td{display:block;padding:0;border:0}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td:nth-child(1),html[data-pg="negocios"] body #pipeline .cartao.scroll td:nth-child(1){grid-column:1}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td:nth-child(2),html[data-pg="negocios"] body #pipeline .cartao.scroll td:nth-child(2){grid-column:1;font-size:14px;color:var(--t-accent);font-weight:600}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td.n,html[data-pg="negocios"] body #pipeline .cartao.scroll td.n{grid-column:2;grid-row:1;font-size:22px;text-align:right}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td:last-child:not(.n),html[data-pg="negocios"] body #pipeline .cartao.scroll td:last-child:not(.n){grid-column:1/-1;font-size:14.5px;color:var(--t-muted);margin-top:2px}
+  html[data-pg="negocios"] body #empresas .cartao.scroll td:last-child:empty,html[data-pg="negocios"] body #pipeline .cartao.scroll td:last-child:empty{display:none}
+}
+
+/* filtros e formulários */
+html[data-pg="negocios"] body .fil{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin-bottom:12px}
+html[data-pg="negocios"] body form.f label,html[data-pg="negocios"] body .fil label{font-size:14.5px;color:var(--t-muted);gap:6px;font-weight:500}
+html[data-pg="negocios"] body form.f input,html[data-pg="negocios"] body form.f select,html[data-pg="negocios"] body form.f textarea,html[data-pg="negocios"] body .fil input,html[data-pg="negocios"] body .fil select,html[data-pg="negocios"] body .ta,html[data-pg="negocios"] body #msgTipo{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid var(--t-line);border-radius:var(--rd-r-sm);background:var(--t-surface);color:var(--t-ink)}
+html[data-pg="negocios"] body form.f textarea,html[data-pg="negocios"] body .ta{min-height:96px;line-height:1.5}
+html[data-pg="negocios"] body form.f input:focus,html[data-pg="negocios"] body form.f select:focus,html[data-pg="negocios"] body form.f textarea:focus,html[data-pg="negocios"] body .fil input:focus,html[data-pg="negocios"] body .fil select:focus,html[data-pg="negocios"] body .ta:focus{outline:2px solid var(--t-accent);outline-offset:1px;border-color:var(--t-accent)}
+html[data-pg="negocios"] body details.mais{margin-top:0;margin-bottom:var(--rd-gap)}
+html[data-pg="negocios"] body details.mais>summary{color:var(--t-accent);font-weight:600;min-height:44px}
+html[data-pg="negocios"] body details>summary{list-style:none}
+html[data-pg="negocios"] body details>summary::-webkit-details-marker{display:none}
+html[data-pg="negocios"] body details.mais>summary::after,html[data-pg="negocios"] body details.cartao>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--t-muted);border-bottom:2px solid var(--t-muted);transform:rotate(45deg);margin:-3px 0 0 auto;transition:transform .2s var(--rd-ease);flex:none}
+html[data-pg="negocios"] body details.mais>summary::after{margin-left:10px}
+html[data-pg="negocios"] body details[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+html[data-pg="negocios"] body details.cartao>summary{font-size:19px;min-height:44px}
+html[data-pg="negocios"] body details.cartao>summary .mini{font-size:14px}
+html[data-pg="negocios"] body details.cartao[open]>summary{margin-bottom:12px}
+html[data-pg="negocios"] body details.cartao{margin-top:var(--rd-gap)}
+
+/* dossiê: seções recolhidas, etiquetas de fonte legíveis */
+html[data-pg="negocios"] body details.dsec{border-top:1px solid var(--t-line)}
+html[data-pg="negocios"] body details.dsec>summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;font:600 17px var(--f-titulo);padding:2px 0}
+html[data-pg="negocios"] body details.dsec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--t-muted);border-bottom:2px solid var(--t-muted);transform:rotate(45deg);margin:-3px 0 0 auto;transition:transform .2s var(--rd-ease)}
+html[data-pg="negocios"] body details.dsec[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+html[data-pg="negocios"] body details.dsec[open]{padding-bottom:10px}
+html[data-pg="negocios"] body details.dsec p{margin:8px 0!important;font-size:16px!important;line-height:1.55!important}
+html[data-pg="negocios"] body details.dsec p .tag{margin-right:6px;padding:3px 10px;font-size:12.5px}
+html[data-pg="negocios"] body .legenda{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:14px 0;font-size:14px;color:var(--t-muted)}
+html[data-pg="negocios"] body .fonte{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:0 6px 6px 0;border:1px solid var(--t-line);border-radius:var(--rd-pill);background:var(--t-bg);color:var(--t-accent);text-decoration:none;font-weight:600;font-size:14.5px}
+html[data-pg="negocios"] body .fonte:hover{background:var(--n-lav)}
+html[data-pg="negocios"] body ul.l{font-size:15.5px;padding-left:20px}
+html[data-pg="negocios"] body ul.l li{margin:4px 0}
+
+/* funil */
+html[data-pg="negocios"] body .kan{gap:12px;padding-bottom:12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+html[data-pg="negocios"] body .col{flex:0 0 min(270px,80vw);background:var(--t-realce);border:0;border-radius:var(--rd-r);padding:12px;scroll-snap-align:start}
+html[data-pg="negocios"] body .col h4{font:600 15px var(--f-titulo);letter-spacing:0;text-transform:none;margin:2px 4px 10px;align-items:center}
+html[data-pg="negocios"] body .col h4 span:last-child{background:var(--t-surface);border-radius:var(--rd-pill);padding:2px 10px;font:600 13px var(--f-texto);color:var(--t-muted)}
+html[data-pg="negocios"] body .cd{background:var(--t-surface);border:0;border-radius:var(--rd-r-sm);padding:14px;box-shadow:0 1px 2px rgba(48,30,100,.06);font-size:15px}
+html[data-pg="negocios"] body .cd b{font:600 17px/1.25 var(--f-titulo);min-height:24px}
+html[data-pg="negocios"] body .cd select{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--t-line);border-radius:var(--rd-r-sm);margin-top:10px;background:var(--t-bg)}
+html[data-pg="negocios"] body .kan .mini{font-size:14px}
+
+/* diálogo */
+html[data-pg="negocios"] body dialog{border:0;border-radius:var(--rd-r);padding:22px 20px;box-shadow:var(--rd-sombra-alta);width:min(620px,94vw)}
+html[data-pg="negocios"] body dialog::backdrop{background:rgba(48,30,100,.35)}
+html[data-pg="negocios"] body dialog h3{font-size:21px;margin:0 0 4px}
+@media (max-width:520px){html[data-pg="negocios"] body form.f{grid-template-columns:1fr}html[data-pg="negocios"] body form.f .f{grid-template-columns:1fr!important}}
+html[data-pg="negocios"] body form.f input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--t-accent)}
+html[data-pg="negocios"] body form.f details>summary{min-height:44px;color:var(--t-accent);font-weight:600;display:flex;align-items:center}
+html[data-pg="negocios"] body #msgOut{min-height:200px}
+@media (prefers-reduced-motion:reduce){html[data-pg="negocios"] body section.on{animation:none}}
+html[data-pg="negocios"] body .fil label:has(input[data-f=q]){grid-column:1/-1}
+html[data-pg="negocios"] body #msgTipo{flex:1 1 100%;max-width:100%;min-width:0}
+html[data-pg="negocios"] body details.cartao>summary{flex-wrap:nowrap}
+html[data-pg="negocios"] body details.cartao>summary>.mini{white-space:nowrap}
+html[data-pg="negocios"] body .aviso.ok{font-size:16px!important;line-height:1.55}
+html[data-pg="negocios"] body .tag:not(.ok):not(.amb):not(.ruim):not(.set){background:var(--t-bg);border-color:var(--t-muted)}
+html[data-pg="negocios"] body .legenda>span{white-space:nowrap}

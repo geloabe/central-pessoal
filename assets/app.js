@@ -54,19 +54,26 @@
       el.id = 'app-login';
       el.innerHTML =
         '<style>' +
-        '#app-login{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;' +
-        'background:#141412;color:#EEECE6;font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}' +
-        '#app-login form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}' +
-        '#app-login h1{font-size:22px;margin:0 0 4px}' +
-        '#app-login input{font:inherit;padding:12px;border-radius:10px;border:1px solid #3a3834;background:#1D1C1A;color:inherit}' +
-        '#app-login button{font:inherit;font-weight:600;padding:12px;border-radius:10px;border:0;background:#EEECE6;color:#141412;cursor:pointer}' +
+        '#app-login{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow:auto;' +
+        'background:radial-gradient(700px 320px at 50% -80px,#EFE6FE,transparent 72%),#fff;color:#241A3D;font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}' +
+        '#app-login form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}' +
+        '#app-login .marca{width:44px;height:44px;margin-bottom:10px}' +
+        '#app-login h1{font:600 34px/1.08 "Fraunces",Georgia,serif;letter-spacing:-.02em;margin:0}' +
+        '#app-login .lead{margin:0 0 10px;color:#7461A0;font-size:16px}' +
+        '#app-login input{font:inherit;font-size:16px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid #E3D7F8;background:#fff;color:#241A3D;width:100%;box-sizing:border-box;box-shadow:0 1px 2px rgba(48,30,100,.05)}' +
+        '#app-login input::placeholder{color:#9A8BBF}' +
+        '#app-login input:focus{outline:0;border-color:#7440DB;box-shadow:0 0 0 3px rgba(116,64,219,.18)}' +
+        '#app-login button{font:inherit;font-weight:600;min-height:52px;padding:0 16px;margin-top:6px;border-radius:14px;border:0;background:#7440DB;color:#fff;cursor:pointer;box-shadow:0 10px 20px -12px #7440DB;transition:transform .15s cubic-bezier(.2,.7,.2,1)}' +
+        '#app-login button:active{transform:scale(.98)}' +
         '#app-login button:disabled{opacity:.6;cursor:wait}' +
-        '#app-login .msg{min-height:1.4em;font-size:14px;color:#f08a8a}' +
+        '#app-login .msg{min-height:1.4em;font-size:14px;color:#8A2D45}' +
         '</style>' +
         '<form autocomplete="on">' +
+        '<svg class="marca" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="28" height="28" fill="#241A3D"/><rect x="16" y="16" width="28" height="28" fill="#7440DB"/><rect x="16" y="16" width="16" height="16" fill="#F5A524"/><path d="M16 32A16 16 0 0 1 32 16V32Z" fill="#fff"/></svg>' +
         '<h1>Central Pessoal</h1>' +
-        '<input type="email" name="email" placeholder="e-mail" autocomplete="username" required>' +
-        '<input type="password" name="password" placeholder="senha" autocomplete="current-password" required>' +
+        '<p class="lead">Entre para continuar de onde parou.</p>' +
+        '<input type="email" name="email" placeholder="E-mail" autocomplete="username" aria-label="E-mail" required>' +
+        '<input type="password" name="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" required>' +
         '<button type="submit">Entrar</button>' +
         '<div class="msg" role="alert"></div>' +
         '</form>';

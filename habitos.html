@@ -474,6 +474,7 @@
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-habitos.css">
 <script src="assets/rascunho.js" defer></script>
 <script src="assets/modulo.js"></script>
 </head>
@@ -487,12 +488,12 @@
       <div class="today" id="today-label"></div>
     </div>
     <nav class="tabs" id="tabs-nav">
+      <button data-tab="routine">Hoje</button>
       <button data-tab="overview">Visão geral</button>
-      <button data-tab="summary">Resumo</button>
+      <button data-tab="summary">Semana</button>
       <button data-tab="records">Registros</button>
       <button data-tab="diagnosis">Diagnóstico</button>
       <button data-tab="goals">Metas</button>
-      <button data-tab="routine">Rotina</button>
     </nav>
   </header>
 
@@ -779,7 +780,7 @@ const HABIT_BENEFITS = {
 function habitGoalLabel(h){
   if(h.kind === 'boolean') return h.freq === 'week' ? h.target+'x por semana' : 'todo dia';
   if(h.unit === 'x') return h.target+'x ao dia';
-  return h.unit+' / dia · meta '+h.target+h.unit;
+  return 'meta de '+h.target+h.unit+' por dia';
 }
 const activeCharts = {};
 function destroyChart(key){ if(activeCharts[key]){ activeCharts[key].destroy(); delete activeCharts[key]; } }
@@ -860,10 +861,10 @@ function sugestoesHtml(){
   const tem = new Set(app.CONFIG.habits.map(h=>h.id));
   const falta = SUGESTOES.filter(s=>!tem.has(s.id));
   if(!falta.length) return '';
-  return `<h2 class="section-title" style="margin-top:28px">Sugestões para saúde e bem-estar</h2>
+  return `<details class="sug-det"><summary>Ideias de novos hábitos</summary>
     <p class="section-lede">Escolha só o que fizer sentido agora. Dá para remover depois e o histórico fica guardado.</p>
     <div class="sug-lista">${falta.map(s=>`<div class="sug"><div class="sug-top"><b>${esc(s.name)}</b><span class="sug-freq">${habitGoalLabel(s)}</span></div>
-      <p>${esc(s.why)}</p><button type="button" data-action="add-sug" data-sug="${s.id}">Adicionar</button></div>`).join('')}</div>`;
+      <p>${esc(s.why)}</p><button type="button" data-action="add-sug" data-sug="${s.id}">Adicionar</button></div>`).join('')}</div></details>`;
 }
 
 function renderRoutine(){
@@ -901,7 +902,7 @@ function renderRoutine(){
       <div class="habit-row ${done?'met':''} ${isFlash && done ?'flash':''}">
         <div class="habit-main">
           <p class="habit-name">${esc(h.name)}</p>
-          <p class="habit-sub">${habitGoalLabel(h)} · <span class="streak-pos">${streakLabel}</span></p>
+          <p class="habit-sub"><span class="h-goal">${habitGoalLabel(h)}</span><span class="streak-pos ${streak>0?'on':''}">${streakLabel}</span></p>
         </div>
         <button class="check-btn ${done?'done':''} ${isFlash?'pulse':''}" data-action="toggle-bool" data-habit="${h.id}" aria-label="Marcar ${esc(h.name)}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -916,13 +917,13 @@ function renderRoutine(){
       <div class="habit-row ${met?'met':''} ${isFlash && met ?'flash':''}">
         <div class="habit-main">
           <p class="habit-name">${esc(h.name)}</p>
-          <p class="habit-sub">${habitGoalLabel(h)} · <span class="streak-pos">${streakLabel}</span></p>
-          <div class="mini-progress"><div class="mini-progress-fill ${isFlash?'grow':''}" style="width:${pct}%; background:${met?'var(--green)':'var(--accent)'}"></div></div>
+          <p class="habit-sub"><span class="h-goal">${habitGoalLabel(h)}</span><span class="streak-pos ${streak>0?'on':''}">${streakLabel}</span></p>
+          <div class="mini-progress"><div class="mini-progress-fill ${isFlash?'grow':''}" style="width:${pct}%"></div></div>
         </div>
         <div class="qty-block">
-          <button class="qty-btn" data-action="qty-dec" data-habit="${h.id}">−</button>
-          <span class="qty-value-tag" data-action="qty-edit" data-habit="${h.id}" title="Clique para corrigir">${v}${h.unit.length>1?' ':''}${h.unit}</span>
-          <button class="qty-btn" data-action="qty-inc" data-habit="${h.id}">+</button>
+          <button class="qty-btn" data-action="qty-dec" data-habit="${h.id}" aria-label="Diminuir">−</button>
+          <span class="qty-value-tag" data-action="qty-edit" data-habit="${h.id}" title="Toque para corrigir">${v}${h.unit.length>1?' ':''}${h.unit}</span>
+          <button class="qty-btn" data-action="qty-inc" data-habit="${h.id}" aria-label="Aumentar">+</button>
         </div>
         ${optsHtml(h)}
       </div>`;
@@ -930,24 +931,24 @@ function renderRoutine(){
   });
 
   const dateObj = U.parseISO(today);
-  const lede = atToday ? 'Marque o que você já fez hoje. Leva dez segundos.' : 'Preenchendo um dia anterior — os controles funcionam igual.';
+  const lede = atToday ? 'Toque no círculo para marcar. Leva dez segundos.' : 'Preenchendo um dia anterior. Os controles funcionam igual.';
   const completeMsg = atToday ? 'Dia completo. Sequência mantida em todos os hábitos.' : 'Dia completo.';
 
   el.innerHTML = `
-    <h2 class="section-title">Check-in</h2>
+    <h2 class="section-title">${atToday?'Hoje':'Outro dia'}</h2>
     <p class="section-lede">${lede}</p>
-    ${banner ? `<div class="milestone-banner" id="milestone-banner"><span class="m-dot"></span><span>${banner}</span></div>` : ''}
+    ${banner ? `<div class="milestone-banner ${/recorde/i.test(banner)?'rec':''}" id="milestone-banner"><span class="m-dot"></span><span>${banner}</span></div>` : ''}
     <div class="routine-date-nav">
       <button class="period-arrow" data-daynav="-1" aria-label="Dia anterior">‹</button>
       <div class="routine-date-label">${U.fmtDateLong(dateObj)}</div>
-      <button class="period-arrow" data-daynav="1" aria-label="Dia seguinte" ${atToday?'disabled style="opacity:.3;cursor:default;"':''}>›</button>
+      <button class="period-arrow" data-daynav="1" aria-label="Dia seguinte" ${atToday?'disabled':''}>›</button>
     </div>
     ${atToday ? '' : `<p class="retro-note"><button class="back-today-link" data-action="back-today">voltar para hoje</button></p>`}
     <div class="momentum ${allDone?'complete':''} ${justCompletedNow?'celebrate-wrap':''}">
       <div class="momentum-bar ${justCompletedNow?'celebrate':''}">${segs}</div>
       <div class="momentum-label"><b>${doneCount}/${habits.length}</b> ${atToday?'hoje':'nesse dia'}</div>
     </div>
-    <div class="panel">${rows || '<p class="empty-note">Nenhum hábito cadastrado ainda.</p>'}</div>
+    <div class="habit-list">${rows || '<p class="empty-note">Nenhum hábito cadastrado ainda.</p>'}</div>
     <p class="day-complete-msg ${allDone?'show':''}" id="complete-msg">${completeMsg}</p>
     ${sugestoesHtml()}
   `;
@@ -1076,8 +1077,10 @@ function renderOverview(){
     const streak = U.currentStreak(h);
     const cons = U.consistency(h, h.freq==='week' ? 35 : 30);
     const streakUnit = h.freq==='week' ? (streak===1?'semana':'semanas') : (streak===1?'dia':'dias');
+    const bestS = ((app.CONFIG.bestStreaks||{})[h.id]||{})[h.freq] || 0;
+    const isRecS = streak>0 && streak>=bestS;
     cards += `
-    <div class="stat-card">
+    <div class="stat-card ${isRecS?'rec':''}">
       <div class="sc-name">${esc(h.name)}</div>
       <div class="sc-num-row"><span class="sc-num">${streak}</span><span class="sc-num-unit">${streakUnit} seguidos</span></div>
       <div class="sc-sub">${cons}% de consistência (últ. ${h.freq==='week'?'5 semanas':'30 dias'})</div>
@@ -1087,17 +1090,17 @@ function renderOverview(){
 
   el.innerHTML = `
     <h2 class="section-title">Visão geral</h2>
-    <p class="section-lede">Panorama dos seus hábitos: sequência atual e consistência recente.</p>
-    <div class="perfect-hero">
+    <p class="section-lede">Sua sequência atual e a consistência recente de cada hábito.</p>
+    <div class="perfect-hero ${perfectStreak>0 && perfectStreak>=bestPerfect ? 'rec':''}">
       <div class="perfect-num">${perfectStreak}</div>
       <div class="perfect-copy">
         <div class="perfect-title">dia${perfectStreak===1?'':'s'} perfeito${perfectStreak===1?'':'s'} seguido${perfectStreak===1?'':'s'}</div>
-        <div class="perfect-sub">todos os hábitos em dia · recorde: ${bestPerfect} dia${bestPerfect===1?'':'s'}</div>
+        <div class="perfect-sub">todos os hábitos em dia. Melhor marca: ${bestPerfect} dia${bestPerfect===1?'':'s'}</div>
       </div>
     </div>
     <div class="stat-grid">${cards || '<p class="empty-note">Nenhum hábito cadastrado ainda.</p>'}</div>
     <div class="panel evo-panel">
-      <div class="evo-head"><h3>Evolução — últimos 30 dias</h3><span>score diário combinado</span></div>
+      <div class="evo-head"><h3>Últimos 30 dias</h3><span>score diário combinado</span></div>
       <div class="chart-wrap"><canvas id="evo-chart"></canvas></div>
     </div>
   `;
@@ -1109,7 +1112,7 @@ function renderOverview(){
     const data = sparklineData(h, 14);
     activeCharts['spark-'+h.id] = new Chart(ctx, {
       type:'line',
-      data:{ labels:data.map((_,i)=>i), datasets:[{ data, borderColor:'#e7b463', backgroundColor:'rgba(231,180,99,0.14)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 }]},
+      data:{ labels:data.map((_,i)=>i), datasets:[{ data, borderColor:'#7440DB', backgroundColor:'rgba(116,64,219,0.10)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 }]},
       options:{ responsive:true, maintainAspectRatio:false, animation:false,
         scales:{ x:{display:false}, y:{display:false, min:-0.15, max:1.15} },
         plugins:{ legend:{display:false}, tooltip:{enabled:false} } }
@@ -1127,11 +1130,11 @@ function renderOverview(){
   }
   activeCharts['evo-chart'] = new Chart(evoCtx, {
     type:'bar',
-    data:{ labels, datasets:[{ data:scores, backgroundColor:scores.map(s=> s>=100 ? '#e7b463' : s>=50 ? '#5ecbb8' : s>0 ? '#e2914a' : '#292017'), borderRadius:3, maxBarThickness:14 }]},
+    data:{ labels, datasets:[{ data:scores, backgroundColor:scores.map(s=> s>=100 ? '#2f8f63' : s>=50 ? '#9b7be8' : s>0 ? '#cdbdf3' : '#ece8f5'), borderRadius:3, maxBarThickness:14 }]},
     options:{ responsive:true, maintainAspectRatio:false, animation:false,
       scales:{
-        x:{ grid:{display:false}, ticks:{ color:'#7a6f62', maxRotation:0, autoSkip:true, maxTicksLimit:8, font:{family:'Inter', size:10} } },
-        y:{ min:0, max:100, grid:{color:'rgba(247,238,227,0.06)'}, ticks:{ color:'#7a6f62', stepSize:50, font:{family:'Inter', size:10} } }
+        x:{ grid:{display:false}, ticks:{ color:'#6d6585', maxRotation:0, autoSkip:true, maxTicksLimit:6, font:{family:'Hanken Grotesk', size:11} } },
+        y:{ min:0, max:100, grid:{color:'rgba(48,30,100,0.07)'}, border:{display:false}, ticks:{ color:'#6d6585', stepSize:50, font:{family:'Hanken Grotesk', size:11} } }
       },
       plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c => c.parsed.y+'% do dia' } } } }
   });
@@ -1174,7 +1177,7 @@ function renderSummary(){
     const d = U.addDays(start, i);
     dayList.push(d);
     const lbl = summaryMode==='week' ? U.WEEKDAY_LABELS[i] : String(d.getDate());
-    headCols += `<th>${lbl}</th>`;
+    headCols += `<th class="${U.isoDate(d)===today?'hoje':''}">${lbl}</th>`;
   }
 
   let bodyRows = '';
@@ -1197,14 +1200,14 @@ function renderSummary(){
         }
       } else { cls += ' future'; }
       if(ds === today) cls += ' today-col';
-      cells += `<td><span class="${cls}" data-action="cell-edit" data-habit="${h.id}" data-date="${ds}" ${isFuture?'':'title="Clique para corrigir"'}>${label}</span></td>`;
+      cells += `<td><span class="${cls}" data-action="cell-edit" data-habit="${h.id}" data-date="${ds}" ${isFuture?'':'title="Toque para corrigir"'}>${label}</span></td>`;
     });
     bodyRows += `<tr><td class="habit-col">${esc(h.name)}</td>${cells}</tr>`;
   });
 
   el.innerHTML = `
-    <h2 class="section-title">Resumo</h2>
-    <p class="section-lede">Histórico dia a dia. Clique numa célula para corrigir um registro.</p>
+    <h2 class="section-title">Semana</h2>
+    <p class="section-lede">Seus dias numa olhada. Toque num círculo para corrigir um registro.</p>
     <div class="period-nav">
       <div class="period-toggle">
         <button data-mode="week" class="${summaryMode==='week'?'active':''}">Semana</button>
@@ -1214,7 +1217,7 @@ function renderSummary(){
       <div class="period-label">${periodLabel()}</div>
       <button class="period-arrow" data-nav="1">›</button>
     </div>
-    <div class="panel" style="overflow-x:auto;">
+    <div class="grid-wrap">
       <table class="grid-table">
         <thead><tr><th class="habit-col">Hábito</th>${headCols}</tr></thead>
         <tbody>${bodyRows || ''}</tbody>
@@ -1245,7 +1248,7 @@ TR.summary = renderSummary;
 function openInlineCellEditor(cellEl, h, ds, onDone){
   if(h.kind==='boolean'){
     const cur = !!U.getVal(ds, h.id);
-    cellEl.innerHTML = `<select style="background:var(--panel-2);color:var(--text);border:1px solid var(--accent);border-radius:5px;font:inherit;font-size:11px;">
+    cellEl.innerHTML = `<select style="background:var(--panel-2);color:var(--text);border:1px solid var(--accent);border-radius:5px;font:inherit;font-size:16px;">
       <option value="0" ${!cur?'selected':''}>—</option>
       <option value="1" ${cur?'selected':''}>✓</option>
     </select>`;
@@ -1255,7 +1258,7 @@ function openInlineCellEditor(cellEl, h, ds, onDone){
     sel.addEventListener('blur', ()=> onDone());
   } else {
     const v = U.getVal(ds, h.id) || 0;
-    cellEl.innerHTML = `<input type="number" step="any" min="0" value="${v}" style="width:44px;background:var(--panel-2);color:var(--text);border:1px solid var(--accent);border-radius:5px;font:inherit;font-size:11px;text-align:center;">`;
+    cellEl.innerHTML = `<input type="number" step="any" min="0" value="${v}" style="width:56px;background:var(--panel-2);color:var(--text);border:1px solid var(--accent);border-radius:5px;font:inherit;font-size:16px;text-align:center;">`;
     const input = cellEl.querySelector('input');
     input.focus(); input.select();
     const commit = ()=>{ let nv=parseFloat(input.value); if(isNaN(nv)||nv<0) nv=0; U.setVal(ds, h.id, Math.round(nv*100)/100); onDone(); };
@@ -1306,14 +1309,14 @@ function renderRecords(){
 
   el.innerHTML = `
     <h2 class="section-title">Registros</h2>
-    <p class="section-lede">Log completo. Clique num valor para corrigir.</p>
+    <p class="section-lede">Tudo o que você já marcou. Toque num valor para corrigir.</p>
     <div class="filter-row">
       <select class="filter-select" id="rec-filter">${filterOptions}</select>
     </div>
-    <div class="panel">
-      ${visible.length ? visible.map(rowHtml).join('') : '<p class="empty-note">Nenhum registro ainda. Comece pela aba Rotina.</p>'}
+    <div class="rec-list">
+      ${visible.length ? visible.map(rowHtml).join('') : '<p class="empty-note">Nenhum registro ainda. Comece pela aba Hoje.</p>'}
     </div>
-    ${rest.length ? `<details><summary>Ver mais ${rest.length} registros</summary><div class="panel" style="margin-top:10px;">${rest.map(rowHtml).join('')}</div></details>` : ''}
+    ${rest.length ? `<details><summary>Ver mais ${rest.length} registros</summary><div class="rec-list" style="margin-top:10px;">${rest.map(rowHtml).join('')}</div></details>` : ''}
   `;
   document.getElementById('rec-filter').value = recordsFilter;
 }
@@ -1372,8 +1375,8 @@ function renderDiagnosis(){
     wdRates.forEach((r,i)=>{ if(r>wdRates[worstIdx]) worstIdx = i; });
     const worstDay = U.WEEKDAY_LABELS[worstIdx];
     let sev = failRate>=45 ? 'high' : failRate>=20 ? 'mid' : 'low';
-    let sevColor = sev==='high' ? 'var(--coral)' : sev==='mid' ? 'var(--amber)' : 'var(--green)';
-    let sevText = sev==='high' ? 'Atenção' : sev==='mid' ? 'Observar' : 'Em dia';
+    let sevColor = sev==='high' ? 'var(--t-accent)' : sev==='mid' ? 'color-mix(in srgb,var(--t-accent) 50%,#fff)' : 'var(--t-ok)';
+    let sevText = sev==='high' ? 'Vale ajustar' : sev==='mid' ? 'De olho' : 'Em dia';
     let narrative;
     if(failRate===0){
       narrative = `Consistência total no período analisado. Nenhum padrão de falha identificado.`;
@@ -1390,16 +1393,16 @@ function renderDiagnosis(){
   let cards = analyses.map(a=>{
     const bars = a.wdRates.map((r,i)=>`
       <div class="diag-week-bar">
-        <div class="diag-week-col" style="height:${Math.max(3,r*0.45)}px; background:${i===a.worstIdx && r>0 ? a.sevColor : 'var(--panel-2)'};"></div>
+        <div class="diag-week-col" style="height:${Math.max(3,r*0.45)}px; background:${i===a.worstIdx && r>0 ? a.sevColor : 'var(--t-line)'};"></div>
         <div class="diag-week-lbl">${U.WEEKDAY_LABELS[i]}</div>
       </div>`).join('');
     const stakes = HABIT_STAKES[a.h.id];
     const benefit = HABIT_BENEFITS[a.h.id];
     const extra = (benefit || stakes) ? `
       <details>
-        <summary>Se fizer vs. se não fizer</summary>
-        ${benefit ? `<p class="diag-text" style="margin-top:8px;"><b style="color:var(--green);">Se fizer:</b> ${benefit}</p>` : ''}
-        ${stakes ? `<p class="diag-text" style="margin-top:6px;"><b style="color:var(--coral);">Se não fizer:</b> ${stakes}</p>` : ''}
+        <summary>Por que isso importa</summary>
+        ${benefit ? `<p class="diag-text" style="margin-top:8px;"><b class="se-fizer">Se fizer:</b> ${benefit}</p>` : ''}
+        ${stakes ? `<p class="diag-text" style="margin-top:6px;"><b class="se-nao">Se não fizer:</b> ${stakes}</p>` : ''}
       </details>` : '';
     return `
     <div class="diag-card">
@@ -1416,7 +1419,7 @@ function renderDiagnosis(){
 
   el.innerHTML = `
     <h2 class="section-title">Diagnóstico</h2>
-    <p class="section-lede">Onde seus hábitos mais quebram, ordenado do mais crítico ao mais estável.</p>
+    <p class="section-lede">Onde cada hábito mais escorrega, dos que mais pedem ajuste aos mais firmes. Sem julgamento, só pista.</p>
     ${cards || '<p class="empty-note">Sem dados suficientes ainda.</p>'}
   `;
 }

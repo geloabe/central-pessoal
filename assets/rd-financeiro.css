@@ -1,0 +1,280 @@
+/* Repaginada do Financeiro (rd-financeiro): carregado depois de rd.css.
+   Lavanda é a cor de ação; teal do módulo (--m) só como toque. Verde = dentro do teto, âmbar suave = perto, rosado suave = acima (sem alarme). */
+html[data-pg="financeiro"]:not(#a):not(#b):not(#c){
+  --t-accent:#7440DB;--t-accent-ink:#fff;--m:#227D86;
+  --coral:#B8486D;            /* texto de valor acima do teto / saldo negativo: rosado firme, legível */
+  --fin-bar-ok:#6CC59B;--fin-bar-warn:#F2C57C;--fin-bar-over:#EC9FB7;
+  --fin-trilho:var(--t-realce);--fin-bar-cat:var(--t-pastel);
+  --radius:var(--rd-r);--radius-sm:var(--rd-r-sm);
+}
+html[data-pg="financeiro"] body{background:transparent;font-size:16px;line-height:1.55;font-family:var(--f-texto);padding-inline:0}
+html[data-pg="financeiro"] .wrap{max-width:1040px;padding:8px 16px 72px}
+
+/* topo calmo */
+html[data-pg="financeiro"] header.top{border:0;padding:12px 2px 4px;margin:0;align-items:flex-end}
+html[data-pg="financeiro"] header.top h1{font-size:1.55rem;line-height:1.2;letter-spacing:-.015em}
+html[data-pg="financeiro"] header.top .sub{font-size:.9rem;color:var(--t-muted)}
+html[data-pg="financeiro"] header.top .updated{font:400 .8rem var(--f-texto);color:var(--t-muted)}
+
+/* abas em pílula */
+html[data-pg="financeiro"] nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--t-bg);margin:6px -16px 10px;padding:8px 16px;border:0;gap:6px;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:38px;-webkit-overflow-scrolling:touch}
+html[data-pg="financeiro"] nav.tabs button{flex:none;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:var(--rd-pill);margin:0;background:transparent;color:var(--t-muted);
+  font:600 .95rem var(--f-texto);transition:background .18s var(--rd-ease),color .18s var(--rd-ease)}
+html[data-pg="financeiro"] nav.tabs button:hover{background:var(--t-realce);color:var(--t-ink)}
+html[data-pg="financeiro"] nav.tabs button.active{background:var(--t-accent);color:var(--t-accent-ink);border-color:var(--t-accent)}
+html[data-pg="financeiro"] .view{animation:rdRiseF .2s var(--rd-ease)}
+@keyframes rdRiseF{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* seções */
+html[data-pg="financeiro"] section.block{margin-bottom:28px}
+html[data-pg="financeiro"] section.block > h2{font-size:1.3rem;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+html[data-pg="financeiro"] section.block > p.lead,html[data-pg="financeiro"] p.lead{color:var(--t-muted);font-size:.92rem;line-height:1.55;max-width:60ch}
+html[data-pg="financeiro"] .grid{gap:var(--rd-gap)}
+
+/* cartões: uma sombra só */
+html[data-pg="financeiro"] .card{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:var(--rd-sombra);padding:18px 20px}
+html[data-pg="financeiro"] .card h3{font:600 .88rem var(--f-texto);letter-spacing:0;text-transform:none;color:var(--t-muted);margin:0 0 6px}
+html[data-pg="financeiro"] .stat{font:600 1.85rem/1.1 var(--f-titulo);letter-spacing:-.02em;color:var(--t-ink);font-variant-numeric:lining-nums}
+html[data-pg="financeiro"] .stat.small{font-size:1.4rem}
+html[data-pg="financeiro"] .stat.pos{color:var(--t-ok)}
+html[data-pg="financeiro"] .stat.neg{color:var(--coral)}
+html[data-pg="financeiro"] .stat-label{font-size:.85rem;color:var(--t-muted);margin-top:6px;line-height:1.4}
+
+/* o total primeiro: o card de saldo vira destaque (um por tela) */
+html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(4){order:-1;grid-column:1/-1;background:var(--t-realce);border-color:color-mix(in srgb,var(--t-accent) 22%,var(--t-line));padding:22px 22px}
+html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(4) .stat{font-size:2.9rem}
+html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(3){grid-column:1/-1}
+html[data-pg="financeiro"] .grid.cols-3 > .card:nth-child(1){grid-column:1/-1;background:var(--t-realce);border-color:color-mix(in srgb,var(--t-accent) 22%,var(--t-line));padding:22px}
+html[data-pg="financeiro"] .grid.cols-3 > .card:nth-child(1) .stat{font-size:2.6rem}
+@media (min-width:861px){
+  html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(4){order:0;grid-column:auto;padding:18px 20px}
+  html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(4) .stat{font-size:1.85rem}
+  html[data-pg="financeiro"] .grid.cols-4 > .card:nth-child(3){grid-column:auto}
+  html[data-pg="financeiro"] .grid.cols-3 > .card:nth-child(1){grid-column:auto}
+  html[data-pg="financeiro"] .grid.cols-3 > .card:nth-child(1) .stat{font-size:1.85rem}
+}
+@media (max-width:420px){
+  html[data-pg="financeiro"] .stat{font-size:1.55rem}
+  html[data-pg="financeiro"] .card{padding:16px}
+}
+
+/* sanfonas */
+html[data-pg="financeiro"] details.disclose{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:none;margin-bottom:10px}
+html[data-pg="financeiro"] details.disclose summary{min-height:56px;padding:12px 18px;font:600 1rem var(--f-texto);flex-wrap:wrap;gap:2px 10px}
+html[data-pg="financeiro"] details.disclose summary > span:first-child{flex:1 1 60%}
+html[data-pg="financeiro"] details.disclose summary .hint{order:3;flex:1 0 100%;margin:0;font-size:.85rem;color:var(--t-muted)}
+html[data-pg="financeiro"] details.disclose summary .chev{order:2;font-size:.9rem;color:var(--t-accent)}
+html[data-pg="financeiro"] details.disclose .disclose-body{border-top:1px solid var(--t-line);padding:16px 18px 18px}
+html[data-pg="financeiro"] details.disclose[open]{box-shadow:var(--rd-sombra)}
+
+/* meses em pílulas, numa linha que rola */
+html[data-pg="financeiro"] .month-select{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -16px 18px;padding:2px 16px;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:38px}
+html[data-pg="financeiro"] .month-select::-webkit-scrollbar{display:none}
+html[data-pg="financeiro"] .month-select button{flex:none;min-height:44px;min-width:52px;padding:0 14px;border:1px solid transparent;border-radius:var(--rd-pill);background:var(--t-realce);color:var(--t-muted);font:600 .92rem var(--f-texto)}
+html[data-pg="financeiro"] .month-select button.active{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accent-ink)}
+html[data-pg="financeiro"] .month-select button:hover:not(.active){border-color:var(--t-line);color:var(--t-ink)}
+
+/* categorias: nome e valor na mesma linha, barra fina embaixo */
+html[data-pg="financeiro"] .catbar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:7px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--fin-trilho)}
+html[data-pg="financeiro"] .catbar-row:last-child{border-bottom:0}
+html[data-pg="financeiro"] .catbar-label{width:auto;font-size:.95rem;color:var(--t-ink);grid-column:1;grid-row:1}
+html[data-pg="financeiro"] .catbar-val{width:auto;grid-column:2;grid-row:1;font:500 .9rem var(--f-texto);font-variant-numeric:tabular-nums;color:var(--t-muted)}
+html[data-pg="financeiro"] .catbar-track{grid-column:1/-1;grid-row:2;height:8px;border-radius:var(--rd-pill);background:var(--fin-trilho);overflow:hidden}
+html[data-pg="financeiro"] .catbar-fill{border-radius:var(--rd-pill);transition:width .25s var(--rd-ease)}
+html[data-pg="financeiro"] #topCatList{max-height:none!important;padding-block:8px}
+html[data-pg="financeiro"] #mensalCatList,html[data-pg="financeiro"] #capsCard{padding-block:8px}
+
+/* etiquetas e selects de categoria */
+html[data-pg="financeiro"] .tag{border:0;background:var(--t-realce);color:var(--t-muted);font-size:.78rem;padding:3px 10px;border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] select.tag-edit{border:0;background-color:var(--t-realce);color:var(--t-accent);font:600 .9rem var(--f-texto);border-radius:var(--rd-pill);padding:0 30px 0 14px;min-height:44px;max-width:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 8 8'%3E%3Cpath fill='none' stroke='%237440DB' stroke-width='1.2' d='M1 2.5l3 3 3-3'/%3E%3C/svg%3E");background-position:right 12px center}
+html[data-pg="financeiro"] select.tag-edit:hover,html[data-pg="financeiro"] select.tag-edit:focus{border:0;color:var(--t-accent)}
+html[data-pg="financeiro"] .parcela-badge{background:var(--t-realce);color:var(--t-muted);border:0;font-size:.72rem;font-weight:600;padding:2px 8px}
+
+/* lançamentos: lista limpa (descrição, valor à direita, categoria em etiqueta) */
+html[data-pg="financeiro"] .table-scroll{max-height:none;border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:var(--rd-sombra);overflow:hidden}
+html[data-pg="financeiro"] table.tx{font-size:.95rem}
+html[data-pg="financeiro"] table.tx th{font:600 .8rem var(--f-texto);letter-spacing:0;text-transform:none;color:var(--t-muted);background:var(--t-surface);padding:12px 12px;border-bottom:1px solid var(--t-line)}
+html[data-pg="financeiro"] table.tx td{padding:12px;border-bottom:1px solid var(--fin-trilho);color:var(--t-muted)}
+html[data-pg="financeiro"] table.tx td.desc{color:var(--t-ink)}
+html[data-pg="financeiro"] table.tx td.val{font:600 .98rem var(--f-texto);font-variant-numeric:tabular-nums;color:var(--t-ink)}
+html[data-pg="financeiro"] table.tx tr:hover td{background:color-mix(in srgb,var(--t-realce) 55%,transparent)}
+html[data-pg="financeiro"] table.tx tr.c-dia td{background:var(--t-realce);color:var(--t-muted);font:600 .82rem var(--f-texto);padding:7px 14px;border:0}
+html[data-pg="financeiro"] table.tx tr.c-dia:hover td{background:var(--t-realce)}
+html[data-pg="financeiro"] .empty{color:var(--t-muted);padding:28px 16px}
+html[data-pg="financeiro"] #gastosTable tfoot td{font-weight:600;color:var(--t-ink)}
+html[data-pg="financeiro"] #gastosTable tfoot td.val{font-family:var(--f-titulo);font-size:1.15rem}
+html[data-pg="financeiro"] #gastosTable tr.c-mais button{background:var(--t-realce);color:var(--t-accent);border:0;border-radius:var(--rd-r-sm);font:600 .95rem var(--f-texto);min-height:48px}
+
+@media (max-width:700px){
+  /* Mensal (5 colunas) e manuais (5 colunas) viram lista empilhada */
+  html[data-pg="financeiro"] #mensalTxTable,html[data-pg="financeiro"] #mensalTxTable tbody,
+  html[data-pg="financeiro"] #investTable,html[data-pg="financeiro"] #investTable tbody,
+  html[data-pg="financeiro"] #extraTableWrap table,html[data-pg="financeiro"] #extraTableWrap tbody{display:block;width:100%}
+  html[data-pg="financeiro"] #mensalTxTable thead,html[data-pg="financeiro"] #investTable thead,html[data-pg="financeiro"] #extraTableWrap thead{display:none}
+  html[data-pg="financeiro"] #mensalTxTable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-bottom:1px solid var(--fin-trilho)}
+  html[data-pg="financeiro"] #mensalTxTable tbody td{display:block;padding:0;border:0;background:none}
+  html[data-pg="financeiro"] #mensalTxTable td:nth-child(2){grid-column:1;grid-row:1;color:var(--t-ink);overflow-wrap:anywhere}
+  html[data-pg="financeiro"] #mensalTxTable td:nth-child(5){grid-column:2;grid-row:1;text-align:right}
+  html[data-pg="financeiro"] #mensalTxTable td:nth-child(1){grid-column:1;grid-row:2;font-size:.82rem;color:var(--t-muted)}
+  html[data-pg="financeiro"] #mensalTxTable td:nth-child(4){display:none}
+  html[data-pg="financeiro"] #mensalTxTable td:nth-child(3){grid-column:1/-1;grid-row:3;margin-top:6px}
+  html[data-pg="financeiro"] #investTable tbody tr,html[data-pg="financeiro"] #extraTableWrap tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-bottom:1px solid var(--fin-trilho)}
+  html[data-pg="financeiro"] #investTable tbody td,html[data-pg="financeiro"] #extraTableWrap tbody td{display:block;padding:0;border:0;background:none}
+  html[data-pg="financeiro"] #investTable td:nth-child(2),html[data-pg="financeiro"] #extraTableWrap td.desc{grid-column:1;grid-row:1;color:var(--t-ink);overflow-wrap:anywhere}
+  html[data-pg="financeiro"] #investTable td.val,html[data-pg="financeiro"] #extraTableWrap td.val{grid-column:2;grid-row:1;text-align:right}
+  html[data-pg="financeiro"] #investTable td:nth-child(1),html[data-pg="financeiro"] #extraTableWrap td:nth-child(1){grid-column:1;grid-row:2;font-size:.82rem}
+  html[data-pg="financeiro"] #investTable td:nth-child(3){display:none}
+  html[data-pg="financeiro"] #extraTableWrap td:nth-child(3){grid-column:1;grid-row:3;margin-top:6px}
+  html[data-pg="financeiro"] #extraTableWrap td:nth-child(5){grid-column:2;grid-row:3;justify-self:end;margin-top:6px}
+  html[data-pg="financeiro"] #extraTableWrap td[colspan],html[data-pg="financeiro"] #mensalTxTable td[colspan],html[data-pg="financeiro"] #investTable td[colspan]{grid-column:1/-1;grid-row:auto}
+  /* tabela de ativos da carteira */
+  html[data-pg="financeiro"] #portfolioBody td{padding:10px 6px}
+}
+@media (max-width:700px){
+html[data-pg="financeiro"] #gastosTable td.c-data{display:none}
+html[data-pg="financeiro"] #gastosTable tbody tr.c-dia{display:block;padding:0}
+html[data-pg="financeiro"] #gastosTable tbody tr.c-dia td{display:block;padding:7px 14px}
+}
+
+/* filtros em pílula */
+html[data-pg="financeiro"] .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+html[data-pg="financeiro"] .filters input[type=text]{grid-column:1/-1;min-width:0}
+html[data-pg="financeiro"] .filters input[type=text],html[data-pg="financeiro"] .filters select{min-height:44px;padding:0 16px;border:1px solid var(--t-line);border-radius:var(--rd-pill);background:var(--t-surface);color:var(--t-ink);font:400 16px var(--f-texto);min-width:0;width:100%}
+html[data-pg="financeiro"] .filters select{padding-right:32px;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 8 8'%3E%3Cpath fill='none' stroke='%237461A0' stroke-width='1.2' d='M1 2.5l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+@media (min-width:700px){html[data-pg="financeiro"] .filters{grid-template-columns:minmax(220px,1fr) 220px 180px}html[data-pg="financeiro"] .filters input[type=text]{grid-column:auto}}
+
+/* formulários: campos 16px, alvos 44px, rótulo acima */
+html[data-pg="financeiro"] .invest-input-row{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:14px}
+html[data-pg="financeiro"] .invest-input-row label{width:auto;font:600 .88rem var(--f-texto);color:var(--t-muted)}
+html[data-pg="financeiro"] .invest-input-row:has(> label:empty){display:none}
+html[data-pg="financeiro"] .invest-input-row input,html[data-pg="financeiro"] .invest-input-row select,html[data-pg="financeiro"] #txType,html[data-pg="financeiro"] #txCat,html[data-pg="financeiro"] #txPay{
+  width:100%!important;min-height:44px;padding:0 14px;border:1px solid var(--t-line);border-radius:var(--rd-r-sm);background:var(--t-surface);color:var(--t-ink);font:400 16px var(--f-texto)!important;font-variant-numeric:tabular-nums;box-sizing:border-box}
+html[data-pg="financeiro"] .invest-input-row input:focus,html[data-pg="financeiro"] .invest-input-row select:focus,html[data-pg="financeiro"] .filters :focus{outline:2px solid var(--t-accent);outline-offset:1px;border-color:var(--t-accent)}
+html[data-pg="financeiro"] #capsEdit .invest-input-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:6px 12px}
+html[data-pg="financeiro"] #capsEdit .invest-input-row > span{width:100%!important}
+html[data-pg="financeiro"] #capsEdit .invest-input-row > span input{width:100%!important}
+html[data-pg="financeiro"] #capsEdit .invest-input-row > span > span{font-size:.8rem}
+html[data-pg="financeiro"] #budgetEditBody .invest-input-row{grid-template-columns:minmax(0,1fr) 120px;align-items:center}
+html[data-pg="financeiro"] #budgetEditBody .invest-input-row input{text-align:right}
+@media (min-width:700px){html[data-pg="financeiro"] #lancarForm .invest-input-row{max-width:440px}}
+html[data-pg="financeiro"] button.primary{background:var(--t-accent);color:var(--t-accent-ink);border:0;border-radius:var(--rd-r-sm);min-height:48px;padding:0 24px;font:700 1rem var(--f-texto);width:100%;box-shadow:none;transition:background .18s var(--rd-ease),transform .18s var(--rd-ease)}
+html[data-pg="financeiro"] button.primary:hover{background:color-mix(in srgb,var(--t-accent) 88%,#000)}
+html[data-pg="financeiro"] button.primary:active{transform:scale(.99)}
+@media (min-width:700px){html[data-pg="financeiro"] button.primary{width:auto;min-width:200px}}
+html[data-pg="financeiro"] button.ghost{min-height:44px;padding:0 14px;border:0;border-radius:var(--rd-pill);background:var(--t-realce);color:var(--t-muted);font:600 .88rem var(--f-texto)}
+html[data-pg="financeiro"] button.ghost:hover{color:var(--t-accent)}
+html[data-pg="financeiro"] .save-note{color:var(--t-ok);font-size:.9rem}
+
+/* avisos e diagnóstico: sem faixas gritantes, sem culpa */
+html[data-pg="financeiro"] .diag-item{background:var(--t-surface);border:1px solid var(--t-line);border-left:4px solid var(--fin-bar-over);border-radius:var(--rd-r-sm);padding:14px 16px;margin-bottom:10px}
+html[data-pg="financeiro"] .diag-item.warn{border-left-color:var(--fin-bar-warn)}
+html[data-pg="financeiro"] .diag-item.good{border-left-color:var(--fin-bar-ok)}
+html[data-pg="financeiro"] .diag-item h4{font:600 1rem var(--f-titulo);margin:0 0 6px}
+html[data-pg="financeiro"] .diag-item p{font-size:.92rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .diag-item .num{font-family:var(--f-texto);color:var(--t-ink)}
+html[data-pg="financeiro"] .flag{background:var(--t-realce);border:0;color:var(--t-muted)}
+html[data-pg="financeiro"] .insight-hero{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:var(--rd-sombra);padding:18px 20px}
+html[data-pg="financeiro"] .insight-hero .txt h3{font:600 1.1rem var(--f-titulo);letter-spacing:0;text-transform:none;color:var(--t-ink)}
+html[data-pg="financeiro"] .insight-hero .txt p{font-size:.92rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .section-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -16px 22px;padding:2px 38px 2px 16px;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+html[data-pg="financeiro"] .section-nav::-webkit-scrollbar{display:none}
+html[data-pg="financeiro"] .section-nav a{flex:none;min-height:44px;padding:0 16px;border:0;background:var(--t-realce);color:var(--t-muted);border-radius:var(--rd-pill);font:600 .9rem var(--f-texto)}
+html[data-pg="financeiro"] .section-nav a:hover{color:var(--t-accent);border:0}
+
+/* fixo x variável */
+html[data-pg="financeiro"] .split-bar{height:34px;border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] .split-bar > div{color:#fff;font:700 .85rem var(--f-texto)}
+html[data-pg="financeiro"] .split-bar > div[style*="--coral"]{background:var(--fin-bar-over)!important;color:#5b1d33}
+html[data-pg="financeiro"] .split-legend{font-size:.88rem;flex-wrap:wrap;gap:6px 18px}
+html[data-pg="financeiro"] .split-legend .dot[style*="--coral"]{background:var(--fin-bar-over)!important}
+
+/* recomendações */
+html[data-pg="financeiro"] .rec-card{flex-wrap:wrap;border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);padding:16px 18px;gap:8px 14px}
+html[data-pg="financeiro"] .rec-card .sev{width:8px;height:8px;border-radius:50%;align-self:flex-start;margin-top:8px;opacity:.9}
+html[data-pg="financeiro"] .rec-card .sev.high{background:var(--fin-bar-over)}
+html[data-pg="financeiro"] .rec-card .sev.med{background:var(--fin-bar-warn)}
+html[data-pg="financeiro"] .rec-card .sev.low{background:var(--fin-bar-ok)}
+html[data-pg="financeiro"] .rec-card .body{flex:1 1 220px;min-width:0}
+html[data-pg="financeiro"] .rec-card h4{font:600 1rem var(--f-titulo)}
+html[data-pg="financeiro"] .rec-card p{font-size:.92rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .rec-card .save-badge{flex:1 0 100%;display:flex;align-items:baseline;gap:8px;text-align:left;align-self:auto;background:color-mix(in srgb,var(--t-ok) 12%,var(--t-surface));border-radius:var(--rd-r-sm);padding:8px 14px;min-width:0}
+html[data-pg="financeiro"] .rec-card .save-badge .n{font:600 1.15rem var(--f-titulo);color:var(--t-ok)}
+html[data-pg="financeiro"] .rec-card .save-badge .l{font-size:.82rem;text-transform:none;letter-spacing:0;color:var(--t-muted);margin:0}
+
+/* padrão semanal e tendências */
+html[data-pg="financeiro"] .weekday-grid{gap:6px}
+html[data-pg="financeiro"] .weekday-cell .bar-outer{height:110px;background:var(--fin-trilho);border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] .weekday-cell .bar-inner{background:var(--t-accent);opacity:.75;border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] .weekday-cell .wd-label{font-size:.8rem;color:var(--t-ink);margin-top:8px}
+html[data-pg="financeiro"] .weekday-cell .wd-val{font:400 .72rem var(--f-texto)!important;color:var(--t-muted);letter-spacing:-.01em;white-space:nowrap}
+html[data-pg="financeiro"] .mini-trend-card{border:1px solid var(--t-line);border-radius:var(--rd-r-sm);background:var(--t-surface)}
+html[data-pg="financeiro"] .mini-trend-card .mt-head .delta{font-family:var(--f-texto)}
+html[data-pg="financeiro"] .mini-trend-card .mt-head .delta.up{color:var(--coral)}
+
+/* hábitos: feito fica verde-suave com check */
+html[data-pg="financeiro"] .habit{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);padding:14px 16px;min-height:56px;margin-bottom:10px;transition:background .18s var(--rd-ease),border-color .18s var(--rd-ease)}
+html[data-pg="financeiro"] .habit input[type=checkbox]{width:24px;height:24px;margin-top:1px;accent-color:var(--t-ok)}
+html[data-pg="financeiro"] .habit .htext h4{font:600 1rem var(--f-titulo);margin-bottom:4px}
+html[data-pg="financeiro"] .habit .htext p{font-size:.92rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .habit.done{opacity:1;background:color-mix(in srgb,var(--t-ok) 9%,var(--t-surface));border-color:color-mix(in srgb,var(--t-ok) 30%,var(--t-line))}
+html[data-pg="financeiro"] .habit.done .htext h4,html[data-pg="financeiro"] .habit.done .htext p{text-decoration:none;color:var(--t-muted)}
+
+/* metas: progresso é conquista (verde) */
+html[data-pg="financeiro"] .goal-hero{background:var(--t-surface);border:1px solid var(--t-line);border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:24px 22px}
+html[data-pg="financeiro"] .goal-hero .goal-amount{font:600 3rem/1.1 var(--f-titulo);color:var(--t-ink);letter-spacing:-.02em;margin:8px 0}
+html[data-pg="financeiro"] .goal-hero .goal-label{color:var(--t-muted);font-size:.92rem}
+html[data-pg="financeiro"] .progress-outer{height:12px;background:var(--fin-trilho);border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] .progress-inner{background:var(--fin-bar-ok);border-radius:var(--rd-pill)}
+html[data-pg="financeiro"] .progress-labels{font-size:.88rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .calc-card{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:var(--rd-sombra);padding:20px}
+html[data-pg="financeiro"] .calc-row{gap:14px}
+html[data-pg="financeiro"] .calc-slider{accent-color:var(--t-accent);min-height:44px;min-width:0;width:100%}
+html[data-pg="financeiro"] .calc-input-big{min-height:48px;width:100%;max-width:220px;text-align:left;font:600 1.4rem var(--f-titulo);padding:0 14px;border-radius:var(--rd-r-sm);border:1px solid var(--t-line);background:var(--t-surface);color:var(--t-ink)}
+html[data-pg="financeiro"] .calc-result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+html[data-pg="financeiro"] .calc-result .rbox{min-width:0;background:var(--t-realce);border-radius:var(--rd-r-sm);padding:14px 12px;text-align:left}
+html[data-pg="financeiro"] .calc-result .rbox:first-child{grid-column:1/-1;padding:16px}
+html[data-pg="financeiro"] .calc-result .rbox .n{font:600 1.35rem/1.15 var(--f-titulo);color:var(--t-ink)}
+html[data-pg="financeiro"] .calc-result .rbox:first-child .n{font-size:1.9rem;color:var(--t-accent)}
+html[data-pg="financeiro"] .calc-result .rbox .l{font-size:.85rem;color:var(--t-muted)}
+html[data-pg="financeiro"] .scenario-compare{grid-template-columns:1fr!important;gap:var(--rd-gap)}
+@media (min-width:900px){html[data-pg="financeiro"] .scenario-compare{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+html[data-pg="financeiro"] .scenario-card{border:1px solid var(--t-line);border-radius:var(--rd-r);background:var(--t-surface);box-shadow:var(--rd-sombra);padding:18px 20px}
+html[data-pg="financeiro"] .scenario-card.highlight{background:var(--t-realce);border-color:color-mix(in srgb,var(--t-accent) 30%,var(--t-line))}
+html[data-pg="financeiro"] .scenario-card h4{font:600 .92rem var(--f-texto);text-transform:none;letter-spacing:0;color:var(--t-muted)}
+html[data-pg="financeiro"] .scenario-card .big{font:600 2rem/1.15 var(--f-titulo);color:var(--t-ink);letter-spacing:-.02em;overflow-wrap:normal}
+html[data-pg="financeiro"] .scenario-card .big small,html[data-pg="financeiro"] .scenario-card .big span{font-family:var(--f-texto);font-size:.9rem;color:var(--t-muted);font-weight:400}
+html[data-pg="financeiro"] .scenario-card .big.teal{color:var(--t-accent)}
+html[data-pg="financeiro"] .scenario-card p{font-size:.92rem;color:var(--t-muted)}
+
+/* gráficos */
+html[data-pg="financeiro"] .chart-wrap{height:260px}
+html[data-pg="financeiro"] .chart-wrap.tall{height:300px}
+@media (max-width:600px){html[data-pg="financeiro"] #chartCatDonut{min-height:340px}html[data-pg="financeiro"] .card:has(#chartCatDonut) .chart-wrap{height:360px}}
+
+html[data-pg="financeiro"] a[href]{color:var(--t-accent)}
+@media (min-width:861px){html[data-pg="financeiro"] .wrap{padding-top:16px}}
+
+/* lista do mês: rola dentro do cartão para a página não ficar interminável */
+html[data-pg="financeiro"] section:has(#mensalTxTable) .table-scroll{max-height:560px;overflow-y:auto}
+@media (max-width:700px){
+  html[data-pg="financeiro"] #gastosTable tbody tr{padding:12px 14px;gap:6px 12px}
+  html[data-pg="financeiro"] #gastosTable td.c-cat{margin-top:0}
+  html[data-pg="financeiro"] #gastosTable td.c-cat select{width:auto!important;max-width:100%}
+  html[data-pg="financeiro"] #gastosTable tfoot tr{padding:14px}
+  html[data-pg="financeiro"] #gastosTable,html[data-pg="financeiro"] #gastosTable tbody,html[data-pg="financeiro"] #gastosTable tfoot{box-sizing:border-box;max-width:100%}
+}
+html[data-pg="financeiro"] details.disclose .disclose-body{overflow-x:auto}
+html[data-pg="financeiro"] .insight-hero{gap:14px;align-items:flex-start}
+html[data-pg="financeiro"] .insight-hero .emoji{font-size:1.6rem;margin-top:2px}
+@media (max-width:700px){html[data-pg="financeiro"] .calc-row{flex-direction:column;align-items:stretch}html[data-pg="financeiro"] .calc-input-big{max-width:none}}
+@media (min-width:701px){
+  html[data-pg="financeiro"] .table-scroll{overflow-x:auto}
+  html[data-pg="financeiro"] #gastosTable td.c-orig,html[data-pg="financeiro"] #gastosTable th:nth-child(5){white-space:nowrap}
+  html[data-pg="financeiro"] #gastosTable td.desc{min-width:200px}
+  html[data-pg="financeiro"] #gastosTable td.c-cat select{width:auto}
+}

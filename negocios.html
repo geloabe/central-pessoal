@@ -99,6 +99,7 @@ nav#tabs2{margin-top:-6px}
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-negocios.css">
 <script src="assets/rascunho.js" defer></script>
 </head>
 <body class="t">
@@ -259,7 +260,7 @@ var DOS_FORM=[
  ['decisao','Quem decide','Dono, sócios ou gerente publicados, e como chegar neles.'],
  ['lacunas','O que ainda não sei','Perguntas abertas. "Não sei" também é resposta.']
 ];
-var TAGS={'Fato':'ok','Indício':'amb','Setor':'amb','Hipótese':'','Não sei':'ruim'};
+var TAGS={'Fato':'ok','Indício':'amb','Setor':'amb set','Hipótese':'','Não sei':'ruim'};
 function fmt(t){
   var linhas=String(t||'').split('\n').filter(function(x){return x.trim()});
   return linhas.map(function(l){
@@ -300,20 +301,21 @@ function abreDor(e,idx){
   dlg.showModal();$('#cancela').onclick=function(){dlg.close()};
   if(idx>=0)$('#apagaDor').onclick=function(){if(confirm('Apagar esta dor?')){var d=Object.assign({},e);d.dossie=Object.assign({},e.dossie);d.dossie.dores=dores(e).filter(function(_,i){return i!==idx});saveEmp(d);dlg.close()}};
 }
+function dsec(t,inner){return '<details class="dsec"><summary>'+t+'</summary>'+inner+'</details>'}
 function blocoDossie(e){
   var pr=prontidao(e),d=e.dossie||{},l=dores(e).filter(function(x){return x.status!=='descartada'}),fe=d.fontes||[];
   var h='<div class="row"><button class="btn sec" data-dossie="'+esc(e.id)+'">Editar dossiê</button><button class="btn sec" data-novador="'+esc(e.id)+'">+ Dor</button><span class="sp"></span><span class="mini">Prontidão '+pr.pct+'%'+(d.atualizado?' · atualizado em '+dBR(d.atualizado):'')+'</span></div>'+barra(pr.pct);
   if(pr.pct<100)h+='<div class="mini" style="margin-top:6px">'+pr.itens.filter(function(x){return !x.ok}).map(function(x){return '○ '+esc(x.t)}).join(' · ')+'</div>';
   if(d.resumo)h+='<div class="aviso ok" style="margin-top:12px;font-size:17px"><b>Resumo.</b> '+esc(d.resumo)+'</div>';
-  h+='<div class="mini" style="margin:10px 0 0">Legenda: <span class="tag ok">Fato</span> confirmado em fonte · <span class="tag amb">Indício</span> sinal público · <span class="tag amb">Típico do setor</span> generalização · <span class="tag">Hipótese</span> a validar</div>';
-  DOS_FORM.filter(function(x){return x[0]!=='resumo'&&(d[x[0]]||'').trim()}).forEach(function(x){h+='<h4 style="font:600 19px var(--f-titulo);margin:18px 0 4px">'+esc(x[1])+'</h4>'+fmt(d[x[0]])});
-  if((d.perguntas||[]).length)h+='<h4 style="font:600 19px var(--f-titulo);margin:18px 0 4px">Perguntas para a conversa</h4><ol class="l">'+d.perguntas.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol>';
-  h+='<h4 style="font:600 19px var(--f-titulo);margin:18px 0 4px">Dores</h4>';
+  h+='<div class="legenda"><span><span class="tag ok">Fato</span> confirmado em fonte</span><span><span class="tag amb">Indício</span> sinal público</span><span><span class="tag amb set">Típico do setor</span> generalização</span><span><span class="tag">Hipótese</span> a validar</span></div>';
+  DOS_FORM.filter(function(x){return x[0]!=='resumo'&&(d[x[0]]||'').trim()}).forEach(function(x){h+=dsec(esc(x[1]),fmt(d[x[0]]))});
+  if((d.perguntas||[]).length)h+=dsec('Perguntas para a conversa','<ol class="l">'+d.perguntas.map(function(q){return '<li>'+esc(q)+'</li>'}).join('')+'</ol>');
+  var hd=h;h='';
   var esp=l.filter(function(x){return x.status!=='segmento'}),seg=l.filter(function(x){return x.status==='segmento'});
   function lista(arr,titulo){return arr.length?'<div class="mini" style="margin-top:8px"><b>'+titulo+'</b></div>'+arr.map(function(x){var i=dores(e).indexOf(x);return '<div class="item"><div style="flex:1"><b>'+esc(x.texto)+'</b> <span class="tag '+(x.status==='confirmada'?'ok':'amb')+'">'+esc(DOR_ST[x.status]||'')+'</span>'+(x.impacto?'<div class="mini">Impacto provável: '+esc(x.impacto)+'</div>':'')+(x.evidencia?'<div class="mini">Base: '+esc(x.evidencia)+(urlOk(x.fonte)&&x.fonte?' <a href="'+esc(x.fonte)+'" target="_blank" rel="noopener noreferrer">fonte ↗</a>':'')+'</div>':'<div class="mini">Sem evidência registrada.</div>')+(x.pergunta?'<div class="mini"><b>Perguntar:</b> '+esc(x.pergunta)+'</div>':'')+'</div><button class="btn sec" data-dor="'+esc(e.id)+':'+i+'">Editar</button></div>'}).join(''):''}
   h+=lista(esp,'Da própria empresa (hipótese ou indício)')+lista(seg,'Comuns neste segmento (generalização — confirmar na conversa)');
-  if(!l.length)h+='<div class="mini">Nenhuma dor registrada ainda.</div>';
-  if(fe.length)h+='<h4 style="font:600 19px var(--f-titulo);margin:18px 0 4px">Fontes do dossiê</h4><ul class="l">'+fe.map(function(f){return '<li>'+(urlOk(f.url)?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(f.titulo||dominio(f.url))+' ↗</a>':esc(f.titulo||''))+' <span class="mini">'+esc(f.tipo||'')+(f.dataConsulta?' · '+dBR(f.dataConsulta):'')+'</span></li>'}).join('')+'</ul>';
+  if(!l.length)h+='<div class="mini">Nenhuma dor registrada ainda.</div>';h=hd+dsec('Dores <span class="mini">'+l.length+'</span>',h);
+  if(fe.length)h+=dsec('Fontes do dossiê','<ul class="l">'+fe.map(function(f){return '<li>'+(urlOk(f.url)?'<a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+esc(f.titulo||dominio(f.url))+' ↗</a>':esc(f.titulo||''))+' <span class="mini">'+esc(f.tipo||'')+(f.dataConsulta?' · '+dBR(f.dataConsulta):'')+'</span></li>'}).join('')+'</ul>');
   return h;
 }
 function cardMetodologia(){
@@ -364,7 +366,7 @@ function rPainel(){
   var i=f.length?(S.focoIdx||0)%f.length:0,foco=f[i],h='';
   if(!S.emp.length)h+='<div class="aviso">Nenhuma empresa cadastrada ainda. Cadastre em <b>Empresas</b> ou importe a base inicial (<code>npm run import -- negocios-base.json</code>).</div>';
   if(foco){var e=foco.e,pr=prontidao(e);
-    h+='<div class="cartao foco"><div class="rotulo">Próximo passo</div><div class="big" style="margin:6px 0 2px">'+esc(e.nome)+'</div><div class="mini">'+esc(e.cidade||'')+' · '+esc(e.segmento||'')+'</div>'+
+    h+='<div class="cartao foco"><div class="rotulo">Próximo passo</div><div class="big" style="margin:6px 0 2px">'+esc(e.nome)+'</div><div class="mini">'+[e.cidade,e.segmento].filter(Boolean).map(esc).join(', ')+'</div>'+
       '<p style="margin:12px 0 4px"><b>Por quê:</b> '+esc(porque(e)[0])+'</p><p style="margin:0 0 12px"><b>Como:</b> '+esc(comoContatar(e)[1]||'')+'</p>'+
       (pr.pct<80?'<div class="aviso" style="margin-bottom:12px">Antes de abordar, entenda as dores desta empresa (dossiê '+pr.pct+'%). Falta: '+esc(pr.falta[0]||'')+'.</div>':'')+
       '<div class="row"><button class="btn" data-emp="'+esc(e.id)+'">'+(pr.pct<80?'Preparar':'Abrir e gerar mensagem')+'</button>'+(f.length>1?'<button class="btn sec" data-outra="1">Ver outra</button>':'')+'</div></div>';
@@ -374,7 +376,7 @@ function rPainel(){
     '<div class="cartao"><div class="rotulo">Dinheiro</div><div class="big">'+brl(v.contr)+'</div><div class="mini">contratado</div><div class="kv" style="margin-top:8px"><span>Em negociação (ponderado)</span><b>'+brl(v.pond)+'</b></div><div class="mini">Projeção, não dinheiro garantido.</div></div></div>';
   if(ret.length)h+='<div class="cartao"><h3>Hora de retornar</h3>'+ret.slice(0,4).map(function(e){return '<div class="item"><div style="flex:1"><b>'+esc(e.nome)+'</b><div class="mini">último contato em '+dBR(ultimoContato(e.id).data)+'</div></div><button class="btn sec" data-emp="'+esc(e.id)+'">Abrir</button></div>'}).join('')+'</div>';
   var depois=f.filter(function(_,k){return k!==i}).slice(0,3);
-  if(depois.length)h+='<div class="cartao"><h3>Depois dessa</h3>'+depois.map(function(x){return '<div class="item"><div style="flex:1"><a href="#" data-emp="'+esc(x.e.id)+'"><b>'+esc(x.e.nome)+'</b></a><div class="mini">'+esc(x.e.cidade||'')+' · '+esc(x.e.segmento||'')+'</div></div></div>'}).join('')+'</div>';
+  if(depois.length)h+='<div class="cartao"><h3>Depois dessa</h3>'+depois.map(function(x){return '<div class="item"><div style="flex:1"><a href="#" data-emp="'+esc(x.e.id)+'"><b>'+esc(x.e.nome)+'</b></a><div class="mini">'+[x.e.cidade,x.e.segmento].filter(Boolean).map(esc).join(', ')+'</div></div></div>'}).join('')+'</div>';
   h+='<details class="mais"><summary>Ver números completos</summary>'+painelCompleto()+'</details>';
   $('#painel').innerHTML=h;
 }
@@ -409,7 +411,7 @@ function painelCompleto(){
   // o que fazer agora
   var prox=S.emp.filter(function(e){return e.aderente!=='nao'&&!ehIntermediario(e)&&['ganha','perdida','nutricao'].indexOf(e.etapa)<0}).map(function(e){return {e:e,s:score(e)}}).sort(function(a,b){return b.s.total-a.s.total}).slice(0,6);
   h+='<div class="grid2"><div class="cartao"><h3>Vale abordar primeiro</h3><div class="mini">Ordenado pela pontuação (provisória quando a pesquisa não está verificada).</div>'+
-    (prox.length?prox.map(function(x){return '<div class="item"><div style="flex:1"><b><a href="#" data-emp="'+esc(x.e.id)+'">'+esc(x.e.nome)+'</a></b> <span class="mini">'+esc(x.e.cidade||'')+' · '+esc(x.e.segmento||'')+'</span><div class="mini"><b>Por quê:</b> '+esc(porque(x.e)[0])+'</div><div class="mini"><b>Como:</b> '+esc(comoContatar(x.e)[1]||'')+'</div><div class="mini"><a href="#" data-emp="'+esc(x.e.id)+'">ver detalhes e mensagem →</a></div></div><span class="tag '+(x.s.prov?'amb':'ok')+'">'+x.s.total+(x.s.prov?' prov.':'')+'</span></div>'}).join(''):'<div class="vazio">Sem candidatas.</div>')+'</div>'+
+    (prox.length?prox.map(function(x){return '<div class="item"><div style="flex:1"><b><a href="#" data-emp="'+esc(x.e.id)+'">'+esc(x.e.nome)+'</a></b> <span class="mini">'+[x.e.cidade,x.e.segmento].filter(Boolean).map(esc).join(', ')+'</span><div class="mini"><b>Por quê:</b> '+esc(porque(x.e)[0])+'</div><div class="mini"><b>Como:</b> '+esc(comoContatar(x.e)[1]||'')+'</div><div class="mini"><a href="#" data-emp="'+esc(x.e.id)+'">ver detalhes e mensagem</a></div></div><span class="tag '+(x.s.prov?'amb':'ok')+'">'+x.s.total+(x.s.prov?' prov.':'')+'</span></div>'}).join(''):'<div class="vazio">Sem candidatas.</div>')+'</div>'+
     '<div class="cartao"><h3>Atrasado</h3>'+(at.length?at.slice(0,8).map(function(a){var e=emp(a.empresaId);return '<div class="item"><div style="flex:1"><b>'+esc(a.txt)+'</b><div class="mini">'+esc(e?e.nome:'')+' · venceu em '+dBR(a.data)+'</div></div></div>'}).join(''):'<div class="vazio">Nada atrasado.</div>')+'</div></div>';
   h+='<div class="cartao"><h3>Perguntas rápidas</h3><div class="mini">Respondidas com os dados da central (sem IA externa).</div><div class="row" style="margin:8px 0">'+
     [['top','Quem abordar primeiro?'],['sobral','Sobral sem contato'],['seguir','Sem acompanhamento'],['cabem','Cabem na minha disponibilidade?'],['escalas','Podem ter escalas complexas'],['recorr','Maior potencial recorrente'],['semana','O que fazer esta semana?']].map(function(q){return '<button class="btn sec" data-q="'+q[0]+'">'+q[1]+'</button>'}).join('')+
@@ -452,7 +454,7 @@ function responde(q){
 
 /* ---------- Pipeline ---------- */
 var GRUPOS=[['Pesquisar',['descoberta','pesquisa']],['Prontas',['qualificada','pronta']],['Em contato',['contato','aguardando','conversa']],['Proposta',['diagnostico','oportunidade','prep','enviada','negociacao']],['Fechadas',['ganha','perdida','nutricao']]];
-function cartaoFunil(e,et){var sc=score(e);return '<div class="cd"><b data-emp="'+esc(e.id)+'">'+esc(e.nome)+'</b><div class="mini">'+esc(e.cidade||'')+' · '+esc(e.segmento||'')+'</div><div class="mini">Pontuação '+sc.total+(sc.prov?'*':'')+'</div>'+
+function cartaoFunil(e,et){var sc=score(e);return '<div class="cd"><b data-emp="'+esc(e.id)+'">'+esc(e.nome)+'</b><div class="mini">'+[e.cidade,e.segmento].filter(Boolean).map(esc).join(', ')+'</div><div class="mini">Pontuação '+sc.total+(sc.prov?'*':'')+'</div>'+
   '<select data-mover="'+esc(e.id)+'" aria-label="Mover etapa">'+et.map(function(y){return '<option value="'+y.id+'"'+(y.id===(e.etapa||'descoberta')?' selected':'')+'>'+esc(y.nome)+'</option>'}).join('')+'</select></div>'}
 function rPipeline(){
   var et=etapas(),vis=S.vis||'grupos',
@@ -501,7 +503,7 @@ function rEmpresas(){
    '<button class="btn sec" data-csv="emp">Exportar CSV</button></details>';
   if(!l.length)h+='<div class="cartao vazio">'+(S.emp.length?'Nenhuma empresa com esses filtros.':'Nenhuma empresa ainda.')+'</div>';
   else h+='<div class="cartao scroll"><table><thead><tr><th>Empresa</th><th>Etapa</th><th class="n">Pont.</th><th>Próxima ação</th></tr></thead><tbody>'+
-    l.map(function(e){var sc=score(e);return '<tr class="cl" data-emp="'+esc(e.id)+'"><td><b>'+esc(e.nome)+'</b>'+(e.aderente==='nao'?' <span class="tag">não aderente</span>':'')+'<div class="mini">'+esc(e.cidade||'')+' · '+esc(e.segmento||'')+(e.pesquisa==='pendente'?' · pesquisa pendente':'')+'</div></td><td>'+esc(nomeEtapa(e.etapa||'descoberta'))+'</td><td class="n">'+sc.total+(sc.prov?'*':'')+'</td><td>'+esc(proximaAcao(e))+(e.proxData?'<div class="mini">'+dBR(e.proxData)+'</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div><div class="mini" style="margin-top:6px">* pontuação provisória (pesquisa não verificada)</div>';
+    l.map(function(e){var sc=score(e);return '<tr class="cl" data-emp="'+esc(e.id)+'"><td><b>'+esc(e.nome)+'</b>'+(e.aderente==='nao'?' <span class="tag">não aderente</span>':'')+'<div class="mini">'+[e.cidade,e.segmento].filter(Boolean).map(esc).join(', ')+(e.pesquisa==='pendente'?' · pesquisa pendente':'')+'</div></td><td>'+esc(nomeEtapa(e.etapa||'descoberta'))+'</td><td class="n">'+sc.total+(sc.prov?'*':'')+'</td><td>'+esc(proximaAcao(e))+(e.proxData?'<div class="mini">'+dBR(e.proxData)+'</div>':'')+'</td></tr>'}).join('')+'</tbody></table></div><div class="mini" style="margin-top:6px">* pontuação provisória (pesquisa não verificada)</div>';
   keepFocus('#empresas',h);
 }
 function arrObj(a){var o={};a.forEach(function(x){o[x]=x});return o}
@@ -520,10 +522,10 @@ function rDetalhe(e){
   var sc=score(e),cs=S.con.filter(function(c){return c.empresaId===e.id}),ops=opsDe(e.id),at=atDe(e.id),ta=S.tar.filter(function(t){return t.empresaId===e.id&&!t.feito}),pr=prontidao(e);
   var h='<div class="row" style="margin-bottom:12px"><button class="btn sec" data-voltar="1">← Empresas</button><span class="sp"></span><button class="btn sec" data-edit="emp:'+esc(e.id)+'">Editar</button></div>';
   h+='<div class="cartao"><div class="row"><h3 style="font-size:26px">'+esc(e.nome)+'</h3><span class="sp"></span><span class="tag">'+esc(nomeEtapa(e.etapa||'descoberta'))+'</span></div>'+
-   '<div class="mini">'+esc(e.cidade||'')+' · '+esc(e.segmento||'')+(e.subsegmento?' · '+esc(e.subsegmento):'')+'</div>'+(e.descricao?'<p>'+esc(e.descricao)+'</p>':'')+
+   '<div class="mini">'+[e.cidade,e.segmento].filter(Boolean).map(esc).join(', ')+(e.subsegmento?' · '+esc(e.subsegmento):'')+'</div>'+(e.descricao?'<p>'+esc(e.descricao)+'</p>':'')+
    (e.site&&urlOk(e.site)?kv('Site','<a href="'+esc(e.site)+'" target="_blank" rel="noopener noreferrer">'+esc(dominio(e.site))+' ↗</a>',true):'')+(e.whatsapp?kv('WhatsApp',esc(e.whatsapp),true):'')+(e.telefone?kv('Telefone',esc(e.telefone),true):'')+(e.email?kv('E-mail',esc(e.email),true):'')+kv('Próxima ação',esc(proximaAcao(e)||'—')+(e.proxData?' · '+dBR(e.proxData):''),true)+'</div>';
-  h+='<div class="cartao"><h3>Por que esta empresa e como contatar</h3><div class="grid2"><div>'+bloco('Por que abordar',porque(e))+'</div><div>'+bloco('Como contatar',comoContatar(e))+'</div></div></div>';
-  h+=det('Dossiê da empresa','Prontidão '+pr.pct+'%',blocoDossie(e),true);
+  h+=det('Por que abordar e como contatar','','<div class="grid2"><div>'+bloco('Por que abordar',porque(e))+'</div><div>'+bloco('Como contatar',comoContatar(e))+'</div></div>',true);
+  h+=det('Dossiê da empresa','Prontidão '+pr.pct+'%',blocoDossie(e),false);
   h+='<div class="cartao"><h3>Mensagem</h3><div class="mini">Rascunho editável. Nada é enviado automaticamente.</div>'+
    '<div class="row" style="margin:10px 0"><select id="msgTipo" style="font:inherit;font-size:16px;padding:10px;border:1px solid var(--t-line);background:var(--t-bg);color:var(--t-ink)">'+opts(MSG_TIPOS,S.msgTipo||'whatsapp')+'</select><button class="btn" data-gerar="'+esc(e.id)+'">Gerar</button><button class="btn sec" data-copiar="1">Copiar</button><button class="btn sec" data-regcontato="'+esc(e.id)+'">Registrar contato feito</button></div>'+
    '<textarea class="ta" id="msgOut" style="min-height:190px" placeholder="Escolha o tipo e clique em Gerar"></textarea></div>';

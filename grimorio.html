@@ -399,6 +399,7 @@
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-grimorio.css">
 <script src="assets/rascunho.js" defer></script>
 <script src="assets/modulo.js"></script>
 <script src="assets/progresso.js?v=20261106"></script>
@@ -417,7 +418,7 @@
     <button class="theme-toggle" id="themeToggle">noite / dia</button>
   </header>
 
-  <nav class="tabs">
+  <nav class="tabs" id="abas">
     <button class="tab-btn active" data-tab="hoje">Hoje</button>
     <button class="tab-btn" data-tab="diario">Diário</button>
     <button class="tab-btn" data-tab="sonhos">Sonhos</button>
@@ -482,9 +483,10 @@
 
   <!-- DIÁRIO -->
   <section class="panel" id="panel-diario">
-    <div class="card">
-      <h2>Diário de práticas</h2>
-      <p class="muted">Todo registro que você fizer aqui entra automaticamente na sua contagem de dias seguidos.</p>
+    <div class="aba-topo"><h2>Diário de práticas</h2>
+      <p class="muted">Todo registro entra na sua contagem de dias seguidos.</p></div>
+    <details class="card novo">
+      <summary>Nova entrada</summary>
       <div class="form-grid">
         <div class="row2">
           <div>
@@ -516,9 +518,9 @@
         </div>
         <div><button class="primary" id="d-save">Adicionar entrada</button></div>
       </div>
-    </div>
+    </details>
 
-    <div class="card">
+    <div class="card lista">
       <h2>Registros</h2>
       <div class="filtro-ent"><select id="ent-trad" aria-label="Filtrar por tradição"><option value="">Todas as tradições</option><option>Umbanda</option><option>Baralho Cigano</option><option>Hoodoo</option><option>Outra</option></select><input type="text" id="ent-busca" placeholder="Buscar nas anotações" aria-label="Buscar nas anotações"></div>
       <div class="mini-cont" id="entCont" style="font-size:12px;opacity:.7;margin:-4px 0 8px"></div>
@@ -528,9 +530,10 @@
 
   <!-- SONHOS -->
   <section class="panel" id="panel-sonhos">
-    <div class="card">
-      <h2>Diário de sonhos</h2>
-      <p class="muted">Registre enquanto ainda está fresco — símbolos recorrentes fazem mais sentido com o tempo.</p>
+    <div class="aba-topo"><h2>Diário de sonhos</h2>
+      <p class="muted">Registre enquanto ainda está fresco: símbolos recorrentes fazem mais sentido com o tempo.</p></div>
+    <details class="card novo">
+      <summary>Registrar um sonho</summary>
       <div class="form-grid">
         <div class="row2">
           <div>
@@ -568,18 +571,23 @@
         </div>
         <div><button class="primary" id="sn-save">Registrar sonho</button></div>
       </div>
-    </div>
-    <div class="card">
+    </details>
+    <div class="card lista">
       <div id="dreamList"></div>
     </div>
   </section>
 
   <!-- TRILHAS -->
   <section class="panel" id="panel-trilhas">
-    <div class="card">
-      <h2>Trilhas de estudo</h2>
+    <div class="aba-topo"><h2>Trilhas de estudo</h2>
+      <p class="muted">Deixe em foco só o que está estudando agora: o próximo passo de cada trilha aparece em Hoje.</p></div>
+    <details class="como">
+      <summary>Como as trilhas funcionam</summary>
       <p class="muted">As trilhas seguem cinco fases: 1) régua e fundamentos, 2) a Umbanda e o Hoodoo como âncoras, que continuam o tempo todo, 3) base filosófica, 4) divinação e símbolos, 5) magia prática e histórica. Comece pela Fundamentos da Magia, pela Umbanda e pelo Hoodoo, e deixe as outras esperando (botão Foco). As trilhas em foco aparecem na aba Hoje com o próximo tópico. Em cada trilha, a seção Leituras separa os livros curtos para começar dos que ficam para depois. O selo “registro confirmado” quer dizer que achei o livro em catálogo ou editora; o resto, confira antes de comprar. Marque o que já estudou e acrescente os seus próprios checkpoints.</p>
       <p class="muted">Um aviso de quem já andou por muitas casas: livros são mapa e prática é território. Em religiões vivas como a Umbanda, quem ensina é a casa. Em práticas com ervas, fogo ou metais, a segurança vem antes da curiosidade.</p>
+    </details>
+    <details class="card novo">
+      <summary>Criar nova trilha</summary>
       <div class="form-grid">
         <div class="row2">
           <div>
@@ -593,15 +601,16 @@
         </div>
         <div><button class="primary" id="nt-save">Criar trilha</button></div>
       </div>
-    </div>
+    </details>
     <div class="card" id="tracksHost"></div>
   </section>
 
   <!-- ORAÇÕES & FEITIÇOS -->
   <section class="panel" id="panel-pratica">
-    <div class="card">
-      <h2>Orações</h2>
-      <p class="muted">A oração em si, pra que serve e quando usar — pra você não depender da memória.</p>
+    <div class="aba-topo"><h2>Orações</h2>
+      <p class="muted">A oração em si, para que serve e quando usar, para você não depender da memória.</p></div>
+    <details class="card novo">
+      <summary>Adicionar oração</summary>
       <div class="form-grid">
         <label>Nome da oração</label>
         <input type="text" id="pr-name" placeholder="ex: Oração de Ogum, Salmo 23...">
@@ -619,14 +628,15 @@
         </div>
         <div><button class="primary" id="pr-save">Adicionar oração</button></div>
       </div>
-    </div>
-    <div class="card">
+    </details>
+    <div class="card lista">
       <div id="prayerList"></div>
     </div>
 
-    <div class="card">
-      <h2>Feitiços</h2>
-      <p class="muted">Ingredientes, entidade responsável (se houver), reza ou salmo, e pra que serve.</p>
+    <div class="aba-topo sec2"><h2>Feitiços</h2>
+      <p class="muted">Ingredientes, entidade responsável (se houver), reza ou salmo, e para que serve.</p></div>
+    <details class="card novo">
+      <summary>Adicionar feitiço</summary>
       <div class="form-grid">
         <label>Nome do feitiço / trabalho</label>
         <input type="text" id="sp-name" placeholder="ex: Banho de descarrego, Vela de Exu...">
@@ -646,17 +656,18 @@
         <textarea id="sp-prayer" placeholder="Reza, ponto cantado ou salmo usado no trabalho..."></textarea>
         <div><button class="primary" id="sp-save">Adicionar feitiço</button></div>
       </div>
-    </div>
-    <div class="card">
+    </details>
+    <div class="card lista">
       <div id="spellList"></div>
     </div>
   </section>
 
   <!-- GLOSSÁRIO -->
   <section class="panel" id="panel-glossario">
-    <div class="card">
-      <h2>Correspondências e anotações</h2>
-      <p class="muted">Seu próprio glossário — ervas, cartas, orixás, cores, o que fizer sentido pra você.</p>
+    <div class="aba-topo"><h2>Correspondências e anotações</h2>
+      <p class="muted">Seu próprio glossário: ervas, cartas, orixás, cores, o que fizer sentido para você.</p></div>
+    <details class="card novo">
+      <summary>Adicionar termo</summary>
       <div class="form-grid">
         <div class="row2">
           <div>
@@ -680,7 +691,7 @@
         </div>
         <div><button class="primary" id="g-save">Adicionar ao grimório</button></div>
       </div>
-    </div>
+    </details>
     <div class="gloss-grid" id="glossGrid"></div>
   </section>
 
@@ -721,6 +732,7 @@ window.__appReady.then(function(){ return window.appKV.load("grimorio_"); }).the
       document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      try{ const nv = btn.parentNode; nv.scrollTo({left: btn.offsetLeft - (nv.clientWidth - btn.offsetWidth)/2, behavior: 'smooth'}); }catch(e){}
     });
   });
 
@@ -2718,6 +2730,7 @@ window.__appReady.then(function(){ return window.appKV.load("grimorio_"); }).the
   function setTracks(data){ save('grimorio_tracks', data); }
 
   const livrosAbertos = new Set();
+  const trilhasAbertas = new Set();
   function renderTracks(){
     const data = getTracks();
     const host = document.getElementById('tracksHost');
@@ -2729,13 +2742,14 @@ window.__appReady.then(function(){ return window.appKV.load("grimorio_"); }).the
       const pct = total ? Math.round((done/total)*100) : 0;
 
       const wrap = document.createElement('div');
-      wrap.className = 'track';
+      wrap.className = 'track' + (trilhasAbertas.has(name) ? ' aberta' : '');
       wrap.innerHTML =
         '<div class="track-head"><h3>'+escapeHTML(name)+(track.foco ? '' : ' <small class="fora-foco">fora do foco</small>')+(def.fase ? '<small class="fase">'+escapeHTML(def.fase)+'</small>' : '')+'</h3>' +
           '<div class="track-head-right"><span class="track-pct">'+done+'/'+total+'</span>' +
           '<button class="foco-btn'+(track.foco ? ' on' : '')+'" data-foco="'+escapeHTML(name)+'" aria-pressed="'+(!!track.foco)+'">'+(track.foco ? '★ Em foco' : '☆ Foco')+'</button>' +
           '<button class="track-del" data-track="'+escapeHTML(name)+'">remover trilha</button></div></div>' +
         '<div class="bar"><div class="bar-fill" style="width:'+pct+'%"></div></div>' +
+        '<button type="button" class="track-toggle" data-toggle="'+escapeHTML(name)+'" aria-expanded="'+trilhasAbertas.has(name)+'">'+(trilhasAbertas.has(name) ? 'Recolher checkpoints' : 'Ver checkpoints ('+done+' de '+total+')')+'</button>' +
         (track.note ? '<p class="track-note">'+escapeHTML(track.note)+'</p>' : '');
 
       if(def.livros && def.livros.length){
@@ -2801,6 +2815,16 @@ window.__appReady.then(function(){ return window.appKV.load("grimorio_"); }).the
       });
     });
 
+    host.querySelectorAll('.track-toggle').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const n = btn.dataset.toggle, w = btn.closest('.track');
+        const abre = !w.classList.contains('aberta');
+        w.classList.toggle('aberta', abre);
+        if(abre) trilhasAbertas.add(n); else trilhasAbertas.delete(n);
+        btn.setAttribute('aria-expanded', abre);
+        btn.textContent = abre ? 'Recolher checkpoints' : 'Ver checkpoints ('+w.querySelectorAll('.topic input:checked').length+' de '+w.querySelectorAll('.topic').length+')';
+      });
+    });
     host.querySelectorAll('.topic-del').forEach(function(btn){
       btn.addEventListener('click', function(){
         const data = getTracks();

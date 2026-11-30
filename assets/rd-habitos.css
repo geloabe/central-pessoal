@@ -1,0 +1,206 @@
+/* Repaginada do modulo Habitos: marcar e um toque grande e gostoso; verde = conquista, ambar so em recorde,
+   dia sem marcar fica neutro (lavanda suave), nunca vermelho. Carregado depois de rd.css. */
+html[data-pg="habitos"]:not(#a):not(#b):not(#c){--m:#7440DB;--t-accent:#7440DB;--t-accent-ink:#fff;
+  --ok-soft:color-mix(in srgb,var(--t-ok) 11%,#fff);--acc-soft:color-mix(in srgb,var(--t-accent) 8%,#fff);
+  --gold:var(--t-ok);--gold-soft:var(--ok-soft);--gold-soft-strong:color-mix(in srgb,var(--t-ok) 30%,#fff);
+  --coral:var(--t-accent);--coral-soft:var(--acc-soft);--amber:var(--t-muted);--amber-soft:var(--acc-soft);
+  --rec:var(--t-accent2);--rec-soft:color-mix(in srgb,var(--t-accent2) 14%,#fff)}
+html[data-pg="habitos"]:not(#z) body,html[data-pg="habitos"]:not(#z) body *{font-family:var(--f-texto)}
+html[data-pg="habitos"]:not(#z) body{background:radial-gradient(1000px 380px at 50% -160px,var(--t-realce),transparent 72%),#fff}
+html[data-pg="habitos"]:not(#z) main{max-width:640px;padding:8px 16px 72px}
+html[data-pg="habitos"]:not(#z) .top-inner{display:none}
+html[data-pg="habitos"]:not(#z) header.top{background:#fff;border-bottom:0;box-shadow:0 1px 0 var(--t-line)}
+
+/* abas em pilula */
+html[data-pg="habitos"]:not(#z) nav.tabs{max-width:640px;padding:10px 16px;gap:6px;-webkit-overflow-scrolling:touch;scroll-padding:0 16px}
+html[data-pg="habitos"]:not(#z) nav.tabs button{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:var(--rd-pill);background:transparent;color:var(--t-muted);font:600 15px var(--f-texto);transition:background .18s var(--rd-ease),color .18s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) nav.tabs button.active{background:var(--t-accent);color:#fff;border:0;box-shadow:0 8px 16px -10px var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .tab-panel.active{animation:none}
+
+/* titulos */
+html[data-pg="habitos"]:not(#z) h2.section-title{font:600 26px/1.15 var(--f-titulo);letter-spacing:var(--titulo-tracking);color:var(--t-ink);margin:18px 0 4px}
+html[data-pg="habitos"]:not(#z) p.section-lede{font-size:15px;line-height:1.45;color:var(--t-muted);margin:0 0 16px}
+
+/* ===== HOJE ===== */
+html[data-pg="habitos"]:not(#z) .routine-date-nav{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+html[data-pg="habitos"]:not(#z) .routine-date-label{flex:1;text-align:center;font:500 17px var(--f-titulo);color:var(--t-ink)}
+html[data-pg="habitos"]:not(#z) .period-arrow{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc-soft);color:var(--t-accent);font-size:22px;line-height:1;transition:background .15s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .period-arrow:active{background:color-mix(in srgb,var(--t-accent) 18%,#fff)}
+html[data-pg="habitos"]:not(#z) .period-arrow:disabled{opacity:.35}
+html[data-pg="habitos"]:not(#z) .retro-note{margin:0 0 6px;font-size:14px}
+html[data-pg="habitos"]:not(#z) .back-today-link{min-height:44px;color:var(--t-accent);font:600 14px var(--f-texto)}
+html[data-pg="habitos"]:not(#z) .momentum{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;margin:14px 0 18px}
+html[data-pg="habitos"]:not(#z) .momentum-label{order:-1;min-width:0;text-align:left;font-size:14px;color:var(--t-muted);white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+html[data-pg="habitos"]:not(#z) .momentum-label b{font:600 34px/1 var(--f-titulo);color:var(--t-ok);font-variant-numeric:tabular-nums}
+html[data-pg="habitos"]:not(#z) .momentum-bar{height:10px;padding:0;gap:4px;border:0;background:none;border-radius:var(--rd-pill)}
+html[data-pg="habitos"]:not(#z) .momentum-seg{border-radius:var(--rd-pill);background:var(--t-line);transition:background .3s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .momentum-seg.done{background:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .momentum.complete .momentum-label b{color:var(--t-ok)}
+
+html[data-pg="habitos"]:not(#z) .habit-list{display:grid;gap:12px}
+html[data-pg="habitos"]:not(#z) .habit-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:14px 56px 14px 14px;min-height:84px;background:#fff;border:1.5px solid transparent;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);transition:background .2s var(--rd-ease),border-color .2s var(--rd-ease),box-shadow .2s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .habit-row:last-child{border-bottom:1.5px solid transparent}
+html[data-pg="habitos"]:not(#z) .habit-row.met{background:var(--ok-soft);box-shadow:none;border-color:color-mix(in srgb,var(--t-ok) 30%,#fff)}
+html[data-pg="habitos"]:not(#z) .habit-row.flash{animation:none}
+html[data-pg="habitos"]:not(#z) .habit-main{order:1;flex:1 1 0;min-width:0}
+html[data-pg="habitos"]:not(#z) .habit-name{font:600 18px/1.25 var(--f-titulo);letter-spacing:var(--titulo-tracking);color:var(--t-ink);margin:0 0 4px}
+html[data-pg="habitos"]:not(#z) .habit-sub{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13.5px;line-height:1.4;color:var(--t-muted);margin:0}
+html[data-pg="habitos"]:not(#z) .habit-sub .streak-pos{color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .habit-sub .streak-pos.on{color:var(--t-ok);font-weight:600}
+html[data-pg="habitos"]:not(#z) .habit-row.met .habit-name{color:var(--t-ink)}
+
+/* o circulo: alvo grande; o toque vale para o cartao inteiro */
+html[data-pg="habitos"]:not(#z) .check-btn{position:static;order:0;flex:0 0 auto;width:56px;height:56px;border:2px solid color-mix(in srgb,var(--t-accent) 35%,#fff);background:#fff;color:transparent;transition:background .18s var(--rd-ease),border-color .18s var(--rd-ease),transform .15s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .check-btn::after{content:"";position:absolute;inset:0;border-radius:var(--rd-r)}
+html[data-pg="habitos"]:not(#z) .check-btn:active{background:color-mix(in srgb,var(--t-accent) 12%,#fff)}
+html[data-pg="habitos"]:not(#z) .check-btn.done:active{background:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .check-btn svg{width:26px;height:26px;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s var(--rd-ease) .05s}
+html[data-pg="habitos"]:not(#z) .check-btn.done{background:var(--t-ok);border-color:var(--t-ok);color:#fff}
+html[data-pg="habitos"]:not(#z) .check-btn.done svg{stroke-dashoffset:0}
+html[data-pg="habitos"]:not(#z) .check-btn.pulse{animation:rdPop .38s var(--rd-ease)}
+@keyframes rdPop{0%{transform:scale(.8)}55%{transform:scale(1.14);box-shadow:0 0 0 10px color-mix(in srgb,var(--t-ok) 18%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
+
+/* hábitos de quantidade */
+html[data-pg="habitos"]:not(#z) .habit-row:has(.qty-block){padding-left:16px}
+html[data-pg="habitos"]:not(#z) .qty-block{order:2;flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+html[data-pg="habitos"]:not(#z) .qty-btn{width:56px;height:48px;border-radius:var(--rd-r-sm);border:0;background:var(--acc-soft);color:var(--t-accent);font-size:26px;font-weight:500;transition:background .15s var(--rd-ease),transform .15s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .qty-btn:active{transform:scale(.94);background:color-mix(in srgb,var(--t-accent) 18%,#fff)}
+html[data-pg="habitos"]:not(#z) .habit-row.met .qty-btn{background:color-mix(in srgb,var(--t-ok) 16%,#fff);color:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .qty-value-tag{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;font:600 26px var(--f-titulo);color:var(--t-ink);border-radius:var(--rd-r-sm);padding:0 8px;font-variant-numeric:tabular-nums}
+html[data-pg="habitos"]:not(#z) .qty-value-tag:hover{background:transparent;border-color:transparent}
+html[data-pg="habitos"]:not(#z) .qty-value-tag input{width:96px;min-height:44px;font:600 20px var(--f-titulo);border:1.5px solid var(--t-accent);border-radius:var(--rd-r-sm);background:#fff;color:var(--t-ink);padding:0 8px}
+html[data-pg="habitos"]:not(#z) .habit-row.met .qty-value-tag{color:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .mini-progress{height:6px;border-radius:var(--rd-pill);background:var(--t-line);margin-top:10px}
+html[data-pg="habitos"]:not(#z) .mini-progress-fill{border-radius:inherit;background:var(--t-accent);transition:width .3s var(--rd-ease)}
+html[data-pg="habitos"]:not(#z) .habit-row.met .mini-progress-fill{background:var(--t-ok)}
+
+/* opções discretas no canto */
+html[data-pg="habitos"]:not(#z) .h-opts{order:3;position:absolute;top:6px;right:6px;margin:0;flex-basis:auto;z-index:2}
+html[data-pg="habitos"]:not(#z) .h-opts summary{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:0;color:var(--t-muted);border-radius:50%;list-style:none}
+html[data-pg="habitos"]:not(#z) .h-opts summary::-webkit-details-marker{display:none}
+html[data-pg="habitos"]:not(#z) .h-opts summary::before{content:"\22EF";font-size:22px;line-height:1}
+html[data-pg="habitos"]:not(#z) .h-opts[open]{position:static;flex:1 1 100%;margin-top:6px;padding-top:6px;border-top:1px solid var(--t-line)}
+html[data-pg="habitos"]:not(#z) .h-opts[open] summary{position:absolute;top:6px;right:6px}
+html[data-pg="habitos"]:not(#z) .h-opts[open] button{min-height:44px;margin:0 8px 0 0;padding:0 16px;border:0;border-radius:var(--rd-pill);background:var(--acc-soft);color:var(--t-accent);font:600 14px var(--f-texto)}
+html[data-pg="habitos"]:not(#z) .h-opts button{min-height:44px}
+html[data-pg="habitos"]:not(#z) .h-opts[open] button:last-child{background:transparent;color:var(--t-muted)}
+
+html[data-pg="habitos"]:not(#z) .day-complete-msg{font-size:15px;font-weight:600;color:var(--t-ok);margin:16px 0 0;text-align:center}
+html[data-pg="habitos"]:not(#z) .empty-note{font-size:15px;color:var(--t-muted);padding:16px 0}
+
+/* marco: recompensa discreta; ambar so em recorde */
+html[data-pg="habitos"]:not(#z) .milestone-banner{background:var(--ok-soft);border:0;border-radius:var(--rd-r-sm);padding:14px 16px;font-size:15px;line-height:1.4;color:var(--t-ink);margin:0 0 14px;max-height:120px}
+html[data-pg="habitos"]:not(#z) .milestone-banner .m-dot{width:10px;height:10px;background:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .milestone-banner b{color:inherit}
+html[data-pg="habitos"]:not(#z) .milestone-banner.rec{background:var(--rec-soft)}
+html[data-pg="habitos"]:not(#z) .milestone-banner.rec .m-dot{background:var(--rec)}
+html[data-pg="habitos"]:not(#z) .milestone-banner.fade-out{max-height:0}
+
+/* sugestoes recolhidas */
+html[data-pg="habitos"]:not(#z) .sug-det{margin-top:28px}
+html[data-pg="habitos"]:not(#z) .sug-det>summary{min-height:48px;padding:0 16px;border-radius:var(--rd-pill);background:var(--acc-soft);color:var(--t-accent);font:600 15px var(--f-texto);display:flex;align-items:center;justify-content:center;gap:8px}
+html[data-pg="habitos"]:not(#z) .sug-det>summary::before{content:"+";color:inherit;font-size:20px;transform:none}
+html[data-pg="habitos"]:not(#z) .sug-det[open]>summary::before{content:"\2212";transform:none}
+html[data-pg="habitos"]:not(#z) .sug-det>.section-lede{margin:14px 0 12px}
+html[data-pg="habitos"]:not(#z) .sug-lista{gap:12px}
+html[data-pg="habitos"]:not(#z) .sug{border:0;border-radius:var(--rd-r);background:#fff;box-shadow:var(--rd-sombra);padding:16px}
+html[data-pg="habitos"]:not(#z) .sug-top b{font:600 17px/1.25 var(--f-titulo)}
+html[data-pg="habitos"]:not(#z) .sug-freq{display:inline-block;font-size:12.5px;font-weight:600;opacity:1;background:var(--t-realce);color:var(--t-accent);padding:3px 10px;border-radius:var(--rd-pill)}
+html[data-pg="habitos"]:not(#z) .sug p{font-size:15px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .sug button{min-height:44px;border-radius:var(--rd-pill);border:0;background:var(--t-accent);color:#fff;font:600 15px var(--f-texto);padding:0 22px}
+
+/* ===== VISAO GERAL ===== */
+html[data-pg="habitos"]:not(#z) .perfect-hero{background:var(--acc-soft);border:0;border-radius:var(--rd-r);padding:20px;gap:16px;margin:0 0 16px}
+html[data-pg="habitos"]:not(#z) .perfect-hero::before{display:none}
+html[data-pg="habitos"]:not(#z) .perfect-num{font:600 56px/1 var(--f-titulo);color:var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .perfect-title{font:600 17px/1.3 var(--f-texto);color:var(--t-ink)}
+html[data-pg="habitos"]:not(#z) .perfect-sub{font-size:14px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .perfect-hero.rec{background:var(--rec-soft)}
+html[data-pg="habitos"]:not(#z) .perfect-hero.rec .perfect-num{color:var(--rec)}
+html[data-pg="habitos"]:not(#z) .stat-grid{grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+html[data-pg="habitos"]:not(#z) .stat-card{background:#fff;border:0;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+html[data-pg="habitos"]:not(#z) .stat-card .sc-name{grid-column:1/-1;font:600 16px/1.25 var(--f-titulo);color:var(--t-ink);margin:0 0 6px}
+html[data-pg="habitos"]:not(#z) .sc-num-row{grid-column:1;margin:0}
+html[data-pg="habitos"]:not(#z) .sc-num{font:600 36px/1 var(--f-titulo);color:var(--t-ink);font-variant-numeric:tabular-nums}
+html[data-pg="habitos"]:not(#z) .stat-card.rec .sc-num{color:var(--rec)}
+html[data-pg="habitos"]:not(#z) .sc-num-unit{font-size:14px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .sc-sub{grid-column:1/-1;font-size:13.5px;color:var(--t-muted);margin:2px 0 6px}
+html[data-pg="habitos"]:not(#z) .sc-spark{grid-column:1/-1;height:32px}
+html[data-pg="habitos"]:not(#z) .evo-panel{background:#fff;border:0;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:20px 16px 12px}
+html[data-pg="habitos"]:not(#z) .evo-head{flex-wrap:wrap;gap:2px 12px}
+html[data-pg="habitos"]:not(#z) .evo-head h3{font:600 19px var(--f-titulo)}
+html[data-pg="habitos"]:not(#z) .evo-head span{font-size:13.5px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .chart-wrap{height:200px}
+
+/* ===== SEMANA (resumo) ===== */
+html[data-pg="habitos"]:not(#z) .period-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+html[data-pg="habitos"]:not(#z) .period-toggle{flex:1 1 100%;display:flex;background:var(--t-realce);border:0;border-radius:var(--rd-pill);padding:3px}
+html[data-pg="habitos"]:not(#z) .period-toggle button{flex:1;min-height:44px;border-radius:var(--rd-pill);padding:0 16px;color:var(--t-muted);font:600 15px var(--f-texto)}
+html[data-pg="habitos"]:not(#z) .period-toggle button.active{background:#fff;color:var(--t-accent);box-shadow:0 1px 2px rgba(48,30,100,.10),0 6px 14px -8px rgba(48,30,100,.35)}
+html[data-pg="habitos"]:not(#z) .period-label{flex:1;text-align:center;font:500 17px var(--f-titulo)}
+html[data-pg="habitos"]:not(#z) .grid-wrap{background:#fff;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:8px 4px 8px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+html[data-pg="habitos"]:not(#z) table.grid-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+html[data-pg="habitos"]:not(#z) table.grid-table th{font:600 12.5px var(--f-texto);color:var(--t-muted);padding:8px 0;border:0;text-align:center}
+html[data-pg="habitos"]:not(#z) table.grid-table th.hoje{color:var(--t-accent)}
+html[data-pg="habitos"]:not(#z) table.grid-table th.habit-col,html[data-pg="habitos"]:not(#z) table.grid-table td.habit-col{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding:4px 6px 4px 16px;min-width:88px;max-width:104px;font:600 13px/1.25 var(--f-texto);color:var(--t-ink)}
+html[data-pg="habitos"]:not(#z) table.grid-table td{border:0;padding:4px 0;text-align:center}
+html[data-pg="habitos"]:not(#z) .grid-cell{position:relative;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--t-accent) 9%,#fff);border:0;color:var(--t-muted);font-size:12.5px;font-weight:600}
+html[data-pg="habitos"]:not(#z) .grid-cell::before{content:"";position:absolute;inset:-7px -2px}
+html[data-pg="habitos"]:not(#z) .grid-cell.hit{background:var(--t-ok);color:#fff;font-size:14px}
+html[data-pg="habitos"]:not(#z) .grid-cell.partial{background:color-mix(in srgb,var(--t-accent) 22%,#fff);color:var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .grid-cell.future{opacity:1;background:var(--t-line);width:8px;height:8px;margin:11px}
+html[data-pg="habitos"]:not(#z) .grid-cell.today-col:not(.hit){box-shadow:inset 0 0 0 2px var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .grid-cell.today-col.hit{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .grid-cell:has(input),html[data-pg="habitos"]:not(#z) .grid-cell:has(select){width:auto;min-width:64px;border-radius:var(--rd-r-sm)}
+html[data-pg="habitos"]:not(#z) .grid-cell input,html[data-pg="habitos"]:not(#z) .grid-cell select{font-size:16px!important;min-height:44px;border-radius:var(--rd-r-sm)!important;border:1.5px solid var(--t-accent)!important;background:#fff!important;color:var(--t-ink)!important}
+
+/* ===== REGISTROS ===== */
+html[data-pg="habitos"]:not(#z) .filter-row{margin:0 0 12px}
+html[data-pg="habitos"]:not(#z) select.filter-select{width:100%;min-height:48px;font:500 16px var(--f-texto);color:var(--t-ink);background:#fff;border:1.5px solid var(--t-line);border-radius:var(--rd-r-sm);padding:0 12px}
+html[data-pg="habitos"]:not(#z) .rec-list{background:#fff;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:4px 16px}
+html[data-pg="habitos"]:not(#z) .record-row{min-height:56px;padding:6px 0;border-bottom:1px solid var(--t-line);gap:12px}
+html[data-pg="habitos"]:not(#z) .record-row:last-child{border-bottom:0}
+html[data-pg="habitos"]:not(#z) .rec-left{gap:12px;flex:1}
+html[data-pg="habitos"]:not(#z) .rec-date{min-width:46px;font:600 14px var(--f-titulo);color:var(--t-muted);font-variant-numeric:tabular-nums}
+html[data-pg="habitos"]:not(#z) .rec-habit{font-size:15px;color:var(--t-ink);line-height:1.3}
+html[data-pg="habitos"]:not(#z) .rec-tag{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:64px;padding:0 14px;border-radius:var(--rd-pill);font:600 14px var(--f-texto);border:0}
+html[data-pg="habitos"]:not(#z) .rec-tag.hit{background:var(--ok-soft);color:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .rec-tag.miss{background:var(--acc-soft);color:var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .rec-tag select,html[data-pg="habitos"]:not(#z) .rec-tag input{font-size:16px;min-height:44px;color:inherit}
+html[data-pg="habitos"]:not(#z) .rec-tag input{width:64px;text-align:center}
+html[data-pg="habitos"]:not(#z) #tab-records details{margin-top:12px}
+html[data-pg="habitos"]:not(#z) #tab-records details>summary,html[data-pg="habitos"]:not(#z) .diag-card details>summary{min-height:44px;color:var(--t-accent);font:600 15px var(--f-texto)}
+
+/* ===== DIAGNOSTICO: sem vermelho, sem julgamento ===== */
+html[data-pg="habitos"]:not(#z) .diag-card{background:#fff;border:0;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:20px;margin-bottom:12px}
+html[data-pg="habitos"]:not(#z) .diag-name{font:600 18px/1.25 var(--f-titulo)}
+html[data-pg="habitos"]:not(#z) .diag-sev-tag{font:600 13px var(--f-texto);padding:4px 12px;border-radius:var(--rd-pill)}
+html[data-pg="habitos"]:not(#z) .diag-sev-tag.low{background:var(--ok-soft);color:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .diag-sev-tag.mid{background:var(--acc-soft);color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .diag-sev-tag.high{background:color-mix(in srgb,var(--t-accent) 14%,#fff);color:var(--t-accent)}
+html[data-pg="habitos"]:not(#z) .diag-text{font-size:15px;line-height:1.5;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .sev-bar{height:6px;border-radius:var(--rd-pill);background:var(--t-line)}
+html[data-pg="habitos"]:not(#z) .sev-bar-fill{border-radius:inherit}
+html[data-pg="habitos"]:not(#z) .diag-week{height:60px;gap:8px}
+html[data-pg="habitos"]:not(#z) .diag-week-col{border-radius:var(--rd-pill)}
+html[data-pg="habitos"]:not(#z) .diag-week-lbl{font-size:12px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .se-fizer{color:var(--t-ok)}
+html[data-pg="habitos"]:not(#z) .se-nao{color:var(--t-ink)}
+
+/* ===== METAS ===== */
+html[data-pg="habitos"]:not(#z) .goal-card{background:#fff;border:0;border-radius:var(--rd-r);box-shadow:var(--rd-sombra);padding:20px;margin-bottom:12px}
+html[data-pg="habitos"]:not(#z) .goal-top{flex-wrap:wrap;gap:2px 12px}
+html[data-pg="habitos"]:not(#z) .goal-name{font:600 18px/1.25 var(--f-titulo)}
+html[data-pg="habitos"]:not(#z) .goal-target{font-size:13.5px;color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .goal-status{font-size:15px;margin-bottom:12px}
+html[data-pg="habitos"]:not(#z) .goal-status.ontrack{color:var(--t-ok);font-weight:600}
+html[data-pg="habitos"]:not(#z) .goal-status.behind,html[data-pg="habitos"]:not(#z) .goal-status.risk{color:var(--t-muted)}
+html[data-pg="habitos"]:not(#z) .goal-bar{height:8px;border-radius:var(--rd-pill);background:var(--t-line)}
+html[data-pg="habitos"]:not(#z) .goal-bar-fill{background:var(--t-ok);border-radius:inherit}
+html[data-pg="habitos"]:not(#z) .goal-foot{font-size:13.5px;color:var(--t-muted);flex-wrap:wrap;gap:2px 12px}
+
+@media (min-width:700px){
+  html[data-pg="habitos"]:not(#z) main{padding-top:16px}
+  html[data-pg="habitos"]:not(#z) nav.tabs{justify-content:center}
+  html[data-pg="habitos"]:not(#z) .stat-grid{grid-template-columns:1fr 1fr}
+}

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="assets/extras.css">
 <link rel="stylesheet" href="assets/mobile.css">
 <link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-financeiro.css">
 <script src="assets/rascunho.js" defer></script>
 <script src="assets/modulo.js"></script>
 </head><body>
@@ -346,8 +347,8 @@
 
   <header class="top">
     <div>
-      <h1>Controle financeiro — Eloabe</h1>
-      <div class="sub">Jan – Set 2026 · Nubank, Cora e cartões de crédito</div>
+      <h1>Controle financeiro</h1>
+      <div class="sub">Nubank, Cora e cartões de crédito</div>
     </div>
     <div class="updated" id="lastUpdated"></div>
   </header>
@@ -612,7 +613,7 @@ function renderGeral(){
 
     <section class="block">
       <h2>Renda × Gasto por mês</h2>
-      <p class="lead">Barras acima da linha zero = sobrou dinheiro. Abaixo = mês fechou no vermelho.</p>
+      <p class="lead">Barras acima da linha zero = sobrou dinheiro. Abaixo = mês em que gastou mais do que entrou.</p>
       <div class="card"><div class="chart-wrap tall"><canvas id="chartSaldoMes"></canvas></div></div>
     </section>
 
@@ -716,15 +717,15 @@ function renderGeral(){
     data:{
       labels: MONTHS.map(m=>MONTH_SHORT[m]),
       datasets:[
-        {label:'Saldo do mês', data: saldoArr, backgroundColor: saldoArr.map(v=>v>=0?'#7fc98f':'#e8757a'), borderRadius:6, maxBarThickness:44}
+        {label:'Saldo do mês', data: saldoArr, backgroundColor: saldoArr.map(v=>v>=0?'#7CC3A0':'#E9A3B8'), borderRadius:6, maxBarThickness:44}
       ]
     },
     options:{
       responsive:true, maintainAspectRatio:false,
       plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>fmt(c.parsed.y)}}},
       scales:{
-        x:{grid:{display:false}, ticks:{color:'#a7b6bc'}},
-        y:{grid:{color:'#2b363d'}, ticks:{color:'#a7b6bc', callback:v=>fmtShort(v)}}
+        x:{grid:{display:false}, ticks:{color:'#7461A0'}},
+        y:{grid:{color:'#EFE6FE'}, ticks:{color:'#7461A0', callback:v=>fmtShort(v)}}
       }
     }
   });
@@ -736,14 +737,14 @@ function renderGeral(){
   const restSum = catSorted.slice(8).reduce((a,[,v])=>a+v,0);
   const labels = top8.map(([c])=>catLabel(c)).concat(restSum>0?['Outras categorias']:[]);
   const values = top8.map(([,v])=>v).concat(restSum>0?[restSum]:[]);
-  const colors = top8.map(([c])=>catColor(c)).concat(restSum>0?['#4a565d']:[]);
+  const colors = top8.map(([c])=>catColor(c)).concat(restSum>0?['#B9AFCF']:[]);
   charts.catDonut = new Chart(ctx2, {
     type:'doughnut',
     data:{ labels, datasets:[{data: values, backgroundColor: colors, borderWidth:0}] },
     options:{
       responsive:true, maintainAspectRatio:false, cutout:'62%',
       plugins:{
-        legend:{position:'right', labels:{color:'#eef3f4', boxWidth:11, font:{size:11}, padding:10}},
+        legend:{position:(window.innerWidth<600?'bottom':'right'), labels:{color:'#241A3D', boxWidth:10, boxHeight:10, usePointStyle:true, pointStyle:'circle', font:{size:12}, padding:12}},
         tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.parsed)}`}}
       }
     }
@@ -754,7 +755,7 @@ function renderGeral(){
   document.getElementById('topCatList').innerHTML = catSorted.map(([c,v])=>`
     <div class="catbar-row">
       <div class="catbar-label">${catLabel(c)}</div>
-      <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal*100).toFixed(1)}%; background:${catColor(c)}"></div></div>
+      <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal*100).toFixed(1)}%; background:var(--fin-bar-cat)"></div></div>
       <div class="catbar-val">${fmtShort(v)}</div>
     </div>
   `).join('');
@@ -823,18 +824,18 @@ function renderMensal(){
       if (cap){
         const pct = Math.min(100, v/cap*100);
         const over = v > cap;
-        const barColor = over ? 'var(--coral)' : (pct>80 ? 'var(--amber)' : 'var(--teal)');
+        const barColor = over ? 'var(--fin-bar-over)' : (pct>80 ? 'var(--fin-bar-warn)' : 'var(--fin-bar-ok)');
         return `
           <div class="catbar-row">
             <div class="catbar-label">${catLabel(c)}</div>
             <div class="catbar-track"><div class="catbar-fill" style="width:${pct}%; background:${barColor}"></div></div>
-            <div class="catbar-val" style="color:${over?'var(--coral)':'var(--ink-dim)'}">${fmtShort(v)} / ${fmtShort(cap)}${over?' ⚠':''}</div>
+            <div class="catbar-val" style="color:${over?'var(--coral)':'var(--ink-dim)'}">${fmtShort(v)} / ${fmtShort(cap)}</div>
           </div>`;
       }
       return `
         <div class="catbar-row">
           <div class="catbar-label">${catLabel(c)}</div>
-          <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal2*100).toFixed(1)}%; background:${catColor(c)}"></div></div>
+          <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal2*100).toFixed(1)}%; background:var(--fin-bar-cat)"></div></div>
           <div class="catbar-val">${fmtShort(v)}</div>
         </div>`;
     }).join('') || '<div class="empty">Sem gastos registrados neste mês.</div>';
@@ -915,10 +916,13 @@ function renderGastosTable(){
   const total = txs.reduce((a,t)=>a+t.value,0);
 
   const lim = state.gastosLim || 60;
+  let diaAnt = '';
   const rows = txs.slice(0,lim).map(t=>{
     const dateMonthIdx = parseInt(t.date.slice(5,7),10)-1;
     const isOldInstallment = t.source==='Cartão de crédito' && MONTH_ALL[dateMonthIdx] !== t.month;
-    return `
+    const cabDia = t.date!==diaAnt ? `<tr class="c-dia"><td colspan="6">${t.date.slice(8,10)}/${t.date.slice(5,7)}/${t.date.slice(0,4)}</td></tr>` : '';
+    diaAnt = t.date;
+    return `${cabDia}
     <tr>
       <td class="c-data">${t.date.slice(8,10)}/${t.date.slice(5,7)}/${t.date.slice(0,4)}</td>
       <td class="desc">${t.desc}${isOldInstallment ? ' <span class="parcela-badge">parcela</span>' : ''}</td>
@@ -1070,7 +1074,7 @@ function renderDiagnostico(){
   document.getElementById('diagCatList').innerHTML = catSorted.map(([c,v],i)=>`
     <div class="catbar-row">
       <div class="catbar-label">${i+1}. ${catLabel(c)}</div>
-      <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal*100).toFixed(1)}%; background:${catColor(c)}"></div></div>
+      <div class="catbar-track"><div class="catbar-fill" style="width:${Math.max(0,v/maxVal*100).toFixed(1)}%; background:var(--fin-bar-cat)"></div></div>
       <div class="catbar-val">${fmtShort(v)}</div>
     </div>
   `).join('');
@@ -1193,7 +1197,7 @@ function appendInsightsSection(el){
             <div class="weekday-cell">
               <div class="bar-outer"><div class="bar-inner" style="height:${maxWd? (wdSum[i]/maxWd*100):0}%"></div></div>
               <div class="wd-label">${lb}</div>
-              <div class="wd-val">${fmtShort(wdSum[i])}</div>
+              <div class="wd-val">${wdSum[i]>=1000?(wdSum[i]/1000).toFixed(1).replace(".",",")+" mil":fmtShort(wdSum[i])}</div>
             </div>
           `).join('')}
         </div>
@@ -1492,8 +1496,8 @@ function renderRotina(){
   function renderTetos(){
     const r = CP_GASTOS.resumo({pluggy: state.pluggyTx, manuais: state.extraTx, base: DASHBOARD_DATA.transactions, overrides: state.categoryOverrides, capsMes: state.budgetCaps, capsSemana: state.budgetCapsSemana, hoje: new Date()});
     const barra = (rot, v, teto, est, pct)=>{
-      const cor = est==='estourou' ? 'var(--coral)' : (est==='atencao' ? 'var(--amber)' : 'var(--teal)');
-      return `<div class="catbar-row"><div class="catbar-label">${rot}</div><div class="catbar-track"><div class="catbar-fill" style="width:${Math.min(100,pct*100)}%; background:${cor}"></div></div><div class="catbar-val" style="color:${est==='estourou'?'var(--coral)':'var(--ink-dim)'}">${fmtShort(v)} / ${fmtShort(teto)}${est==='estourou'?' ⚠':''}</div></div>`;
+      const cor = est==='estourou' ? 'var(--fin-bar-over)' : (est==='atencao' ? 'var(--fin-bar-warn)' : 'var(--fin-bar-ok)');
+      return `<div class="catbar-row"><div class="catbar-label">${rot}</div><div class="catbar-track"><div class="catbar-fill" style="width:${Math.min(100,pct*100)}%; background:${cor}"></div></div><div class="catbar-val" style="color:${est==='estourou'?'var(--coral)':'var(--ink-dim)'}">${fmtShort(v)} / ${fmtShort(teto)}</div></div>`;
     };
     const com = r.linhas.filter(l=>l.tetoSemana||l.tetoMes);
     document.getElementById('capsCard').innerHTML = (com.length ? com.map(l=>
