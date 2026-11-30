@@ -46,7 +46,8 @@ h1,h2,h3{font-family:var(--f-titulo);letter-spacing:var(--titulo-tracking)}
 .resumo small{font:500 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t-muted)}
 .meta{margin:0 0 14px;padding:12px 14px;background:var(--t-realce);border-left:4px solid var(--t-accent);font-size:14px}
 .tl{display:flex;flex-direction:column;gap:12px}
-.ref{display:grid;grid-template-columns:54px 1fr;gap:10px}
+.ref{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px}
+.ref>*{min-width:0}
 .cru{font-style:normal;font-size:12px;color:var(--t-muted)}
 .comp{margin:8px 0 0;font-size:13px;color:var(--t-muted)}
 .comp button{min-height:40px;padding:0 12px;margin-left:6px;border:1px solid var(--t-borda);background:var(--t-surface);color:var(--t-ink);font:600 13px var(--f-texto);border-radius:var(--raio);cursor:pointer}
@@ -74,7 +75,7 @@ h1,h2,h3{font-family:var(--f-titulo);letter-spacing:var(--titulo-tracking)}
 .ops-sel{width:100%;font:inherit;font-size:16px;min-height:46px;padding:6px 10px;border:1px solid var(--t-borda);background:var(--t-bg);color:var(--t-ink);border-radius:var(--raio)}
 .ops button[aria-pressed=true]{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accent-ink)}
 .it{list-style:none;margin:0;padding:0}
-.it li{display:grid;grid-template-columns:116px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--t-line);font-size:15px}
+.it li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:10px;overflow-wrap:anywhere;padding:7px 0;border-top:1px solid var(--t-line);font-size:15px}
 .it li:first-child{border-top:0}
 .it .q{font-weight:700;color:var(--t-ink)}
 .it .op{color:var(--t-muted)}
@@ -94,7 +95,7 @@ h1,h2,h3{font-family:var(--f-titulo);letter-spacing:var(--titulo-tracking)}
 .passos{margin:10px 0 0;padding-left:22px;font-size:15px}
 .passos li{margin:0 0 5px;padding-left:2px}
 .passos li::marker{color:var(--t-accent);font-weight:700}
-@media(max-width:380px){.resumo b{font-size:18px}.ref{grid-template-columns:46px 1fr}}
+@media(max-width:380px){.resumo b{font-size:18px}.ref{grid-template-columns:46px minmax(0,1fr)}}
 
 /* ---- compras ---- */
 .cartao-c{background:var(--t-surface);border:1px solid var(--t-line);padding:14px 16px;margin-bottom:12px}

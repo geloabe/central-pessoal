@@ -90,13 +90,15 @@
 
   function addLogout() {
     if (document.getElementById('app-logout')) return;
+    if (!document.getElementById('app-logout-css')) {
+      var st = document.createElement('style'); st.id = 'app-logout-css';
+      st.textContent = '#app-logout{display:block;margin:32px auto 40px;padding:0 20px;min-height:44px;background:none;border:0;color:#8a84a3;font:500 14px system-ui,-apple-system,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#app-logout:hover{color:#5b46b0}';
+      document.head.appendChild(st);
+    }
     var b = document.createElement('button');
-    b.id = 'app-logout'; b.type = 'button'; b.textContent = 'Sair';
-    var faixa = document.querySelector('.faixa-modulo');
-    b.style.cssText = (faixa ? '' : 'position:fixed;top:8px;right:8px;z-index:9999;') +
-      'font:12px system-ui,sans-serif;padding:4px 10px;border-radius:2px;border:1px solid rgba(128,128,128,.4);background:rgba(255,255,255,.35);color:inherit;cursor:pointer';
+    b.id = 'app-logout'; b.type = 'button'; b.textContent = 'Sair da conta';
     b.addEventListener('click', async function () { await sb.auth.signOut(); location.reload(); });
-    if (faixa) faixa.appendChild(b); else document.body.appendChild(b);
+    document.body.appendChild(b);
   }
 
   var started = false;

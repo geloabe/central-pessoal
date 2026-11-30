@@ -95,8 +95,8 @@ a.mod .go{margin-left:auto;color:var(--mut);font-size:18px}
 
 .parahoje{margin-top:12px}
 .parahoje .rotulo{margin-bottom:6px}
-.parahoje .chips{display:flex;gap:8px;flex-wrap:wrap}
-.parahoje a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--t-borda);background:var(--t-surface);color:var(--t-ink);text-decoration:none;font:600 14px var(--f-texto);border-radius:var(--raio)}
+.parahoje .chips{display:grid;gap:8px}
+.parahoje a{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:1px solid var(--t-borda);background:var(--t-surface);color:var(--t-ink);text-decoration:none;font:600 14px var(--f-texto);border-radius:var(--raio)}
 .parahoje a.ok{border-color:var(--t-ok);color:var(--t-ok)}
 
 @media (max-width:700px){
@@ -445,10 +445,12 @@ function renderGastos(){
   var base='financeiro.html?v=gastos&de='+p.semIni+'&ate='+p.semFim;
   var com=r.linhas.filter(function(l){return l.tetoSemana}), sem=r.linhas.filter(function(l){return !l.tetoSemana&&l.semana}).sort(function(x,y){return y.semana-x.semana});
   function lin(l,v,t,est,pct){var nome=CATN[l.cat]||l.cat;return '<a class="lin '+(est||'')+'" href="'+base+'&cat='+encodeURIComponent(l.cat)+'"><div class="l"><b>'+esc(nome)+'</b><span class="v">'+brl(v)+(t?' de '+brl(t):'')+(est==='estourou'?' ⚠':'')+' ›</span></div>'+(t?barra(pct*100):'')+'</a>'}
-  var corpo=com.map(function(l){return lin(l,l.semana,l.tetoSemana,l.estSemana,l.pctSemana)}).join('');
+  var ativos=com.filter(function(l){return l.semana>0||l.estSemana==='atencao'||l.estSemana==='estourou'}).sort(function(x,y){return (y.pctSemana||0)-(x.pctSemana||0)}).slice(0,3);
+  var corpo=ativos.map(function(l){return lin(l,l.semana,l.tetoSemana,l.estSemana,l.pctSemana)}).join('');
   if(!com.length)corpo='<div class="vazio">Defina tetos semanais por categoria no Financeiro para acompanhar aqui.</div>';
-  corpo+=sem.slice(0,com.length?2:4).map(function(l){return lin(l,l.semana,0,null,0)}).join('');
-  corpo+='<a class="ver" href="'+base+'">Ver todos os lançamentos da semana ›</a>';
+  else if(!ativos.length)corpo='<div class="vazio">Nenhum gasto nas categorias com teto esta semana.</div>';
+  corpo+=(com.length?sem.slice(0,Math.max(0,3-ativos.length)):sem.slice(0,4)).map(function(l){return lin(l,l.semana,0,null,0)}).join('');
+  corpo+='<a class="ver" href="'+base+'">Ver detalhes da semana ›</a>';
   var meta=g.meta&&g.meta.syncedAt?new Date(g.meta.syncedAt):null, ate=meta?Math.max(0,Math.round((agora-meta)/36e5)):null;
   var atualiz=meta?'Nubank atualizado '+(ate<1?'agora há pouco':ate<24?'há '+ate+' h':'em '+meta.toLocaleDateString('pt-BR'))+(ate>=36?' · sincronização parada?':''):'Nubank ainda não sincronizado';
   el.innerHTML='<a class="cab" href="'+base+'"><div><div class="rotulo">Gastos · semana '+f(p.semIni)+'–'+f(p.semFim)+'</div><div class="big">'+brl(r.semana.total)+' <small>na semana</small></div></div></a>'+
