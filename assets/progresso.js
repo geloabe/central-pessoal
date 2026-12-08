@@ -1,7 +1,7 @@
 /* Motor de progresso da Central: transforma os dados de cada painel em evolução, recordes, sequências e marcos.
    Funções puras (sem DOM nem rede): recebem um objeto `d` e devolvem números. Testável no Node.
    d = { sessions:[], habitos:{config,records}, grimorio:{entries:[]}, apps:[], profile:{}, medidas:[], fin:{portfolio:[]}, investEntries:{},
-         mud:{check:{done,extra}, cfg:{}, imoveis:[], cotacoes:[]}, exercicios:{id:nome} } */
+         mud:{vistoria:{done}, cfg:{}}, exercicios:{id:nome} } */
 (function (root) {
   'use strict';
   var DIA = 864e5;
@@ -182,13 +182,14 @@
     return { guardado: total, meta: meta, pct: meta ? Math.min(100, Math.round(total / meta * 100)) : 0 };
   }
 
-  /* ---------- Mudança ---------- */
-  var FASES_N = [5, 5, 8, 7, 5, 5]; // itens do checklist padrão por fase (precisa bater com mudanca.html)
-  function mudanca(d) {
-    var m = d.mud || {}, ch = m.check || {}, done = ch.done || {}, extra = (ch.extra || []).length;
-    var total = FASES_N.reduce(function (a, b) { return a + b; }, 0) + extra, n = Object.keys(done).filter(function (k) { return done[k]; }).length;
-    return { pct: total ? Math.round(n / total * 100) : 0, feitos: n, total: total, imoveis: (m.imoveis || []).length, cotacoes: (m.cotacoes || []).length,
-      escolhido: (m.imoveis || []).some(function (i) { return i.status === 'escolhido'; }), contratada: (m.cotacoes || []).some(function (c) { return c.status === 'contratada'; }) };
+  /* ---------- Vistoria do apê anterior (doc mud_vistoria/main: {done:{id:true}}) ---------- */
+  var VISTORIA = [['v1', 'Pintar o apê'], ['v2', 'Fotografar cada cômodo depois da pintura'], ['v3', 'Conferir tomadas, interruptores e respingos'],
+    ['v4', 'Testar torneiras, descargas e chuveiro'], ['v5', 'Reunir todas as chaves e cópias'], ['v6', 'Quitar água, luz, gás e condomínio e anotar os medidores'],
+    ['v7', 'Enviar para a vistoria'], ['v8', 'Entregar o apê']];
+  function vistoria(d) {
+    var done = ((d.mud || {}).vistoria || {}).done || {};
+    var n = VISTORIA.filter(function (x) { return done[x[0]]; }).length, prox = VISTORIA.filter(function (x) { return !done[x[0]]; })[0];
+    return { total: VISTORIA.length, feitos: n, ativo: n < VISTORIA.length, proximo: prox ? prox[1] : '', proximoId: prox ? prox[0] : '' };
   }
 
   /* ---------- Desafios ---------- */
@@ -312,12 +313,6 @@
     add('f50', 'Metade da entrada do imóvel', p.financeiro.pct >= 50);
     add('f75', '75% da entrada do imóvel', p.financeiro.pct >= 75);
     add('f100', 'Entrada do imóvel completa', p.financeiro.pct >= 100);
-    add('m1', '1º imóvel anotado', p.mudanca.imoveis >= 1);
-    add('m3', '3 orçamentos de mudança', p.mudanca.cotacoes >= 3);
-    add('m50', 'Metade do checklist da mudança', p.mudanca.pct >= 50);
-    add('mesc', 'Imóvel escolhido', p.mudanca.escolhido);
-    add('mcon', 'Empresa de mudança contratada', p.mudanca.contratada);
-    add('m100', 'Checklist da mudança concluído', p.mudanca.pct >= 100);
     add('a1', '1º dia bom na alimentação', p.refeicoes.diasBons >= 1);
     add('a3', '3 dias seguidos na alimentação', p.refeicoes.sequencia >= 3);
     add('a7', '7 dias seguidos na alimentação', p.refeicoes.sequencia >= 7);
@@ -345,7 +340,7 @@
 
   function calcular(d, hoje) {
     hoje = hoje || new Date();
-    var p = { treino: treino(d, hoje), habitos: habitos(d, hoje), grimorio: grimorio(d, hoje), rota: rota(d, hoje), plano: plano(d, hoje), financeiro: financeiro(d), mudanca: mudanca(d), desafios: desafios(d, hoje), refeicoes: refeicoes(d, hoje), agua: agua(d, hoje), foco: foco(d, hoje), captura: captura(d), cert: cert(d, hoje), pdi: pdi(d, hoje), ingles: ingles(d, hoje), plat: plat(d, hoje), esp: esp(d, hoje), ausencia: ausencia(d, hoje) };
+    var p = { treino: treino(d, hoje), habitos: habitos(d, hoje), grimorio: grimorio(d, hoje), rota: rota(d, hoje), plano: plano(d, hoje), financeiro: financeiro(d), vistoria: vistoria(d), desafios: desafios(d, hoje), refeicoes: refeicoes(d, hoje), agua: agua(d, hoje), foco: foco(d, hoje), captura: captura(d), cert: cert(d, hoje), pdi: pdi(d, hoje), ingles: ingles(d, hoje), plat: plat(d, hoje), esp: esp(d, hoje), ausencia: ausencia(d, hoje) };
     p.metas = metas(p, d); p.marcos = marcos(p); p.hoje = coisasHoje(p); return p;
   }
 
@@ -363,7 +358,6 @@
     p.habitos.lista.filter(function (x) { return x.freq === 'week'; }).forEach(function (x) { s.push(m('saude', 'h_' + x.id, x.nome, x.semanaN, x.meta, 'habitos.html', x.semanaN + ' de ' + x.meta + ' esta semana')); });
     o.push(m('vida', 'rota', 'Candidaturas na semana', p.rota.semana, p.rota.meta, 'rota-internacional.html'));
     o.push(m('vida', 'financeiro', 'Entrada do imóvel', p.financeiro.pct, 100, 'financeiro.html', p.financeiro.pct + '%'));
-    o.push(m('vida', 'mudanca', 'Mudança (checklist)', p.mudanca.pct, 100, 'mudanca.html', p.mudanca.pct + '%'));
     if (p.desafios.ativos) o.push(m('vida', 'desafios', 'Desafios em andamento', p.desafios.pct, 100, 'desafios.html', p.desafios.pct + '%'));
     if (p.cert.ativo && !p.cert.aprovada) o.push(m('vida', 'cert', 'Plano da certificação', p.cert.pct, 100, 'certificacao.html', p.cert.pct + '%'));
     if (p.pdi.ativo && !p.pdi.encerrado) o.push(m('vida', 'pdi', 'Estudo do PDI', p.pdi.pct, 100, 'pdi.html', p.pdi.pct + '%'));

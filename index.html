@@ -282,8 +282,8 @@ async function carregar(){
     seguro(db.collection('apps').get().then(docs),[]), seguro(db.doc('profile/main').get().then(function(s){return s.exists?s.data():{}}),{}),
     seguro(db.collection('medidas').get().then(docs),[]),
     seguro(db.doc('fin/base').get().then(function(s){return s.exists?s.data():{}}),{}), seguro(st.get('investEntries'),null),
-    seguro(db.collection('mud_imoveis').get().then(docs),[]), seguro(db.collection('mud_cotacoes').get().then(docs),[]),
-    seguro(db.doc('mud_checklist/main').get().then(function(s){return s.exists?s.data():{}}),{}), seguro(db.doc('mud_config/main').get().then(function(s){return s.exists?s.data():{}}),{}),
+    [],[],
+    seguro(db.doc('mud_vistoria/main').get().then(function(s){return s.exists?s.data():{}}),{}), seguro(db.doc('mud_config/main').get().then(function(s){return s.exists?s.data():{}}),{}),
     seguro(fetch('assets/exercicios.json').then(function(x){return x.json()}),{}),
     seguro(db.collection('avaliacao').get().then(docs),[]),
     seguro(db.collection('desafios').get().then(docs),[]),
@@ -301,7 +301,7 @@ async function carregar(){
     seguro(st.get('extraTx'),null), seguro(st.get('categoryOverrides'),null), seguro(st.get('budgetCaps'),null), seguro(st.get('budgetCapsSemana'),null)
   ]);
   return {sessions:r[0],habitos:{config:json(r[1]),records:CP_INT.mesclar(json(r[2])||{},r[17],r[0])},grimorio:{entries:json(r[3])||[]},apps:r[4],profile:r[5],medidas:r[6],
-    fin:{portfolio:(r[7]||{}).portfolio||[],transactions:(r[7]||{}).transactions||[]},gastosIn:{pluggy:r[26],meta:r[27],extraTx:json(r[28])||[],overrides:json(r[29])||{},capsMes:r[30]?json(r[30]):{restaurante:150,transporte:150},capsSemana:json(r[31])||{}},investEntries:json(r[8])||{},mud:{imoveis:r[9],cotacoes:r[10],check:r[11],cfg:r[12]},exercicios:r[13],avaliacoes:r[14],desafios:r[15],refeicoes:r[16],agua:r[17],foco:r[18],captura:r[19],cert:r[20],pdi:r[21],ingles:r[22],imvAc:r[23],plat:r[24],esp:r[25]};
+    fin:{portfolio:(r[7]||{}).portfolio||[],transactions:(r[7]||{}).transactions||[]},gastosIn:{pluggy:r[26],meta:r[27],extraTx:json(r[28])||[],overrides:json(r[29])||{},capsMes:r[30]?json(r[30]):{restaurante:150,transporte:150},capsSemana:json(r[31])||{}},investEntries:json(r[8])||{},mud:{vistoria:r[11],cfg:r[12]},exercicios:r[13],avaliacoes:r[14],desafios:r[15],refeicoes:r[16],agua:r[17],foco:r[18],captura:r[19],cert:r[20],pdi:r[21],ingles:r[22],imvAc:r[23],plat:r[24],esp:r[25]};
 }
 
 function card(id,href,titulo,corpo){
@@ -336,10 +336,10 @@ function render(p){
     rota:['rota-internacional.html','Rota Internacional',p.rota.semana+' de '+p.rota.meta+' candidaturas',p.rota.semana+'/'+p.rota.meta+' candidaturas'],
     negocios:['negocios.html','Negócios','Prospecção e clientes',''],
     financeiro:['financeiro.html','Financeiro',p.financeiro.pct+'% da entrada',p.financeiro.pct+'% da entrada'],
-    imovel:['imovel.html','Imóvel',im&&im.proxima?'Próxima parcela: '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7)+(im.atrasadas.length?' · '+im.atrasadas.length+' atrasada'+(im.atrasadas.length>1?'s':''):''):'Acompanhar parcelas e juros de obra',im&&im.proxima?'parcela '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7):''],
-    mudanca:['mudanca.html','Mudança',p.mudanca.pct+'% do caminho',p.mudanca.pct+'% da mudança']
+    imovel:['imovel.html','Imóvel',im&&im.proxima?'Próxima parcela: '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7)+(im.atrasadas.length?' · '+im.atrasadas.length+' atrasada'+(im.atrasadas.length>1?'s':''):''):'Acompanhar parcelas e juros de obra',im&&im.proxima?'parcela '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7):'']
+
   };
-  var AREAS=[['corpo','Corpo',['treino','plano']],['rotina','Rotina e mente',['habitos','desafios','grimorio']],['carreira','Carreira e estudos',['cert','pdi','plat','ingles','esp','rota','negocios']],['casa','Casa e dinheiro',['financeiro','imovel','mudanca']]];
+  var AREAS=[['corpo','Corpo',['treino','plano']],['rotina','Rotina e mente',['habitos','desafios','grimorio']],['carreira','Carreira e estudos',['cert','pdi','plat','ingles','esp','rota','negocios']],['casa','Casa e dinheiro',['financeiro','imovel']]];
   var abertas={};try{abertas=JSON.parse(localStorage.getItem('cp-areas')||'{}')}catch(e){}
   $('#areas').innerHTML=AREAS.map(function(a){
     var ht=a[2].map(function(id){return M[id][3]}).filter(Boolean).slice(0,3).join(' · ')||a[2].map(function(id){return M[id][1]}).join(' · ');
@@ -348,7 +348,8 @@ function render(p){
   }).join('');
   P=p; if(window.CP_FOCO)CP_FOCO.render(); renderGastos(); renderAgua(p); renderHabitos(p); renderMetas(p);
   (function(){
-    var l=[];
+    var l=[], vs=p.vistoria;
+    if(vs&&vs.ativo) l.push(['#','🏠','Vistoria ('+vs.feitos+' de '+vs.total+'): '+vs.proximo,'vistoria']);
     if(im&&im.atrasadas.length) l.push(['imovel.html','🏠','Tenda: '+im.atrasadas.length+(im.atrasadas.length>1?' parcelas vencidas':' parcela vencida')]);
     else if(im&&im.proxima&&im.diasProxima<=7) l.push(['imovel.html','🏠','Tenda: parcela '+(im.diasProxima===0?'vence hoje':'em '+im.diasProxima+' dia'+(im.diasProxima===1?'':'s'))]);
     if(ce.ativo&&!ce.aprovada&&!ce.encerrado&&!ce.comecaEm&&ce.tarefasHoje&&ce.feitasHoje<ce.tarefasHoje) l.push(['certificacao.html','🎓','Certificação: '+ce.feitasHoje+' de '+ce.tarefasHoje]);
@@ -361,7 +362,7 @@ function render(p){
     if(ds.ativos&&ds.hoje<ds.ativos) l.push(['desafios.html','🎯','Desafio: falta marcar hoje']);
     var el=$('#parahoje'); if(!el)return;
     if(!l.length){el.innerHTML='<div class="rotulo">Para hoje</div><div class="chips"><a class="ok" href="#"><span class="tx">Tudo em dia hoje</span></a></div>';return}
-    el.innerHTML='<div class="rotulo">Para hoje</div><div class="chips">'+l.slice(0,4).map(function(x){return '<a href="'+x[0]+'" data-aqui="'+(x[0].charAt(0)==='#'?'1':'')+'"><span aria-hidden="true">'+x[1]+'</span><span class="tx">'+esc(x[2])+'</span></a>'}).join('')+'</div>';
+    el.innerHTML='<div class="rotulo">Para hoje</div><div class="chips">'+l.slice(0,4).map(function(x){return '<a href="'+x[0]+'" data-aqui="'+(x[0].charAt(0)==='#'?'1':'')+'"'+(x[3]?' data-vist="1"':'')+'><span aria-hidden="true">'+x[1]+'</span><span class="tx">'+esc(x[2])+'</span></a>'}).join('')+'</div>';
   })();
 
   var feitos=p.marcos.filter(function(m){return m.ok}), faltam=p.marcos.filter(function(m){return !m.ok}).slice(0,4);
@@ -439,7 +440,7 @@ function renderMetas(p){
       return '<a class="meta'+(x.ok?' ok':'')+'" href="'+x.href+'"><div class="l"><span>'+esc(x.nome)+'</span><span>'+(x.ok?'✓ ':'')+esc(x.texto)+'</span></div>'+barra(x.pct)+'</a>'}).join('')+'</div>';
   }
   var aberto=$('#metas details')&&$('#metas details').open;
-  $('#metas').innerHTML='<details class="metas-d"'+(aberto?' open':'')+'><summary><div class="mt"><b>'+ok+' de '+todas.length+'</b> em dia nesta semana</div><span aria-hidden="true">Ver</span></summary>'+grupo('saude','Saúde e fitness',m.saude)+grupo('vida','Carreira, dinheiro e mudança',m.vida)+'</details>';
+  $('#metas').innerHTML='<details class="metas-d"'+(aberto?' open':'')+'><summary><div class="mt"><b>'+ok+' de '+todas.length+'</b> em dia nesta semana</div><span aria-hidden="true">Ver</span></summary>'+grupo('saude','Saúde e fitness',m.saude)+grupo('vida','Carreira e dinheiro',m.vida)+'</details>';
 }
 function renderGastos(){
   var el=$('#gastos'); if(!el||!DADOS||!DADOS.gastosIn||!window.CP_GASTOS)return;
@@ -491,7 +492,14 @@ document.addEventListener('toggle',function(e){
   }catch(x){}
 },true);
 try{if(localStorage.getItem('cp-habs')==='1')$('#habsD').open=true}catch(e){}
-$('#parahoje').addEventListener('click',function(e){var a=e.target.closest('a[data-aqui="1"]');if(!a)return;e.preventDefault();var d=$('#habsD');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})});
+async function marcaVistoria(){
+  var vs=P&&P.vistoria; if(!vs||!vs.ativo)return;
+  if(!confirm('Marcar como feito: '+vs.proximo+'?'))return;
+  var v=DADOS.mud.vistoria=DADOS.mud.vistoria||{}; v.done=Object.assign({},v.done); v.done[vs.proximoId]=true;
+  render(CP_PROG.calcular(DADOS,new Date()));
+  try{var db=await claude.use('db'); await db.doc('mud_vistoria/main').set({done:v.done})}catch(e){console.error('vistoria não salvou',e)}
+}
+$('#parahoje').addEventListener('click',function(e){var vt=e.target.closest('a[data-vist="1"]');if(vt){e.preventDefault();marcaVistoria();return}var a=e.target.closest('a[data-aqui="1"]');if(!a)return;e.preventDefault();var d=$('#habsD');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})});
 carregar().then(function(d){DADOS=d;
   CP_FOCO.init({dados:function(){return DADOS},db:function(){return claude.use('db')},calc:function(){return P},refresh:function(){render(CP_PROG.calcular(DADOS,new Date()))}},$('#foco'));
   render(CP_PROG.calcular(d,new Date()));avaliacao(d)},function(e){
