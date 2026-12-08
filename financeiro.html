@@ -358,7 +358,6 @@
     <button data-view="mensal">Resumo mensal</button>
     <button data-view="gastos">Todos os gastos</button>
     <button data-view="diagnostico">Diagnóstico</button>
-    <button data-view="metas">Metas</button>
     <button data-view="rotina">Rotina</button>
   </nav>
 
@@ -375,7 +374,6 @@
   <div class="view" id="view-diagnostico"></div>
 
   <!-- ================= METAS ================= -->
-  <div class="view" id="view-metas"></div>
 
   <!-- ================= ROTINA (hábitos + atualizar) ================= -->
   <div class="view" id="view-rotina"></div>
@@ -430,7 +428,6 @@ let state = {
   extraTx: [], // manually added transactions (weekly updates)
   pluggyTx: [], // lançamentos do Nubank sincronizados via Pluggy (a partir de 01/11/2026), já convertidos
   categoryOverrides: {}, // {txId: newCategory} — manual corrections, discreet & persistent
-  goalMonthly: null, // meta: aporte mensal escolhido pelo usuário
   budgetCaps: {}, // {categoria: teto mensal}
   budgetCapsSemana: {}, // {categoria: teto semanal (segunda a domingo)}
   filterCat: '',
@@ -1269,168 +1266,6 @@ const HABITS = [
   {id:'h7', title:'Assinaturas: revisão trimestral', text:'A cada 3 meses, olhar Netflix/Spotify/Amazon Prime e outras assinaturas e perguntar se ainda usa todas.'},
 ];
 
-// ================= VIEW: METAS =================
-const GOAL_RATE_MONTHLY = 0.008; // ~10% a.a. — estimativa conservadora p/ Tesouro Selic/CDB
-const PROPERTY_VALUE = 300000;
-const GOAL_ENTRADA = 60000; // 20% — padrão pra boas condições de financiamento
-const GOAL_ENTRADA_COM_CUSTOS = 75000; // + ITBI, escritura, registro (~5%)
-
-function monthsToGoal(target, currentAmount, monthlyContribution, rate){
-  if (monthlyContribution <= 0) return null;
-  const numerator = target*rate + monthlyContribution;
-  const denominator = currentAmount*rate + monthlyContribution;
-  const x = numerator/denominator;
-  if (x <= 1) return 0;
-  return Math.log(x) / Math.log(1+rate);
-}
-function fmtYearsMonths(months){
-  if (months === null) return '—';
-  if (months <= 0) return 'já alcançou 🎉';
-  const total = Math.round(months);
-  const y = Math.floor(total/12);
-  const m = total%12;
-  if (y === 0) return `${m} ${m===1?'mês':'meses'}`;
-  if (m === 0) return `${y} ${y===1?'ano':'anos'}`;
-  return `${y} ${y===1?'ano':'anos'} e ${m} ${m===1?'mês':'meses'}`;
-}
-
-function renderMetas(){
-  const el = document.getElementById('view-metas');
-  const portfolioTotal = (DASHBOARD_DATA.portfolio||[]).reduce((a,p)=>a+p.valor,0);
-  const progressPct = Math.min(100, portfolioTotal/GOAL_ENTRADA*100);
-
-  const tot = totalsAcrossMonths();
-  const historicalPace = Math.max(0, Math.round(tot.saved/MONTHS.length));
-  const insightsSave = computePotentialSavings(); // do Diagnóstico: potencial de folga mensal
-  const withInsights = historicalPace + insightsSave;
-
-  // cortes concretos decididos pelo usuário (agosto/2026)
-  const catTot8m = categoryTotalsAcrossMonths();
-  const deliveryCut = Math.max(0, Math.round((catTot8m['restaurante']||0)/MONTHS.length - 150));
-  const transporteCut = Math.max(0, Math.round((catTot8m['transporte']||0)/MONTHS.length - 150));
-  const appSwitchCut = Math.round(42.90 - 84.90/3);
-  const netflixCut = 21; // já cancelado
-  const committedCutsTotal = deliveryCut + transporteCut + appSwitchCut + netflixCut;
-  const withCommittedCuts = historicalPace + committedCutsTotal;
-
-  const savedMonthly = state.goalMonthly !== null ? state.goalMonthly : Math.max(historicalPace, 300);
-
-  el.innerHTML = `
-    <section class="block">
-      <div class="goal-hero">
-        <div class="goal-label">Meta: entrada para um imóvel de ${fmtShort(PROPERTY_VALUE)}</div>
-        <div class="goal-amount">${fmtShort(GOAL_ENTRADA)}</div>
-        <div class="goal-label">20% do valor — o padrão pra conseguir melhores condições de financiamento</div>
-        <div class="progress-outer"><div class="progress-inner" style="width:${progressPct}%"></div></div>
-        <div class="progress-labels">
-          <span>${fmtShort(portfolioTotal)} guardado hoje</span>
-          <span>${progressPct.toFixed(1)}% do caminho</span>
-        </div>
-      </div>
-      <p class="lead">Além da entrada, reserve mais ~${fmtShort(GOAL_ENTRADA_COM_CUSTOS-GOAL_ENTRADA)} pra ITBI, escritura e registro (cerca de 5% do valor do imóvel) — dá pra ir juntando isso depois de bater os R$60 mil, sem travar a meta principal.</p>
-    </section>
-
-    <section class="block">
-      <h2>Quanto tempo, no seu ritmo</h2>
-      <p class="lead">Ajuste quanto consegue investir por mês e veja o prazo estimado recalcular na hora. Considera rendimento composto de ~10% ao ano (Tesouro Selic/CDB) — é estimativa, não garantia.</p>
-      <div class="calc-card">
-        <div class="calc-row">
-          <input type="range" class="calc-slider" id="goalSlider" min="100" max="3000" step="50" value="${savedMonthly}">
-          <input type="number" class="calc-input-big" id="goalInput" value="${savedMonthly}" step="50">
-        </div>
-        <div class="calc-result">
-          <div class="rbox">
-            <div class="n" id="goalMonthsOut">—</div>
-            <div class="l">tempo estimado</div>
-          </div>
-          <div class="rbox">
-            <div class="n" id="goalDateOut">—</div>
-            <div class="l">data aproximada</div>
-          </div>
-          <div class="rbox">
-            <div class="n" id="goalTotalContribOut">—</div>
-            <div class="l">total investido no período</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2>O efeito dos cortes que você decidiu agora</h2>
-      <p class="lead">Delivery com teto de R$150, transporte com teto de R$150, assinatura trocada pro plano trimestral e Netflix cancelado — dá pra comparar com o ritmo histórico.</p>
-      <div class="scenario-compare" style="grid-template-columns: repeat(3, 1fr);">
-        <div class="scenario-card">
-          <h4>Ritmo atual (histórico)</h4>
-          <div class="big">${fmtShort(historicalPace)}<span style="font-size:14px; color:var(--ink-faint)">/mês</span></div>
-          <p>Média real guardada nos últimos ${MONTHS.length} meses. Nesse ritmo, a entrada sai em <b style="color:var(--ink)">${fmtYearsMonths(monthsToGoal(GOAL_ENTRADA, portfolioTotal, historicalPace, GOAL_RATE_MONTHLY))}</b>.</p>
-        </div>
-        <div class="scenario-card">
-          <h4>Com a folga do Diagnóstico</h4>
-          <div class="big">${fmtShort(withInsights)}<span style="font-size:14px; color:var(--ink-dim)">/mês</span></div>
-          <p>Estimativa geral do Diagnóstico. Nesse ritmo, a entrada sai em <b style="color:var(--ink)">${fmtYearsMonths(monthsToGoal(GOAL_ENTRADA, portfolioTotal, withInsights, GOAL_RATE_MONTHLY))}</b>.</p>
-        </div>
-        <div class="scenario-card highlight">
-          <h4>Com os cortes de hoje</h4>
-          <div class="big teal">${fmtShort(withCommittedCuts)}<span style="font-size:14px; color:var(--ink-dim)">/mês</span></div>
-          <p>Teto delivery R$150 (-${fmtShort(deliveryCut)}), teto transporte R$150 (-${fmtShort(transporteCut)}), assinatura trimestral (-${fmtShort(appSwitchCut)}) e Netflix cancelado (-${fmtShort(netflixCut)}). Entrada em <b style="color:var(--teal)">${fmtYearsMonths(monthsToGoal(GOAL_ENTRADA, portfolioTotal, withCommittedCuts, GOAL_RATE_MONTHLY))}</b>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <details class="disclose">
-        <summary><span>Onde colocar esse dinheiro</span><span class="hint">renda fixa × renda variável pra esse prazo</span><span class="chev">▸</span></summary>
-        <div class="disclose-body">
-          <p class="lead" style="margin-bottom:14px;">Informação geral, não é recomendação personalizada — não sou consultor financeiro licenciado. Mas o princípio pra esse tipo de meta é claro: <b style="color:var(--ink)">dinheiro com prazo definido de poucos anos não deveria estar em renda variável</b> (ações, FIIs). Se o preço cair bem na hora de sacar pra entrada, você não tem tempo de esperar recuperar — diferente de aposentadoria, onde 20-30 anos absorvem essas quedas.</p>
-          <div class="diag-item good" style="margin-bottom:10px;">
-            <h4>✓ Onde você já está bem: Tesouro Selic</h4>
-            <p>Acompanha a Selic, não oscila de preço, liquidez diária. Continue colocando os novos aportes aqui — é simples e você já tem a conta pronta.</p>
-          </div>
-          <div class="diag-item good" style="margin-bottom:10px;">
-            <h4>✓ Alternativa: CDB 100%+ do CDI, liquidez diária</h4>
-            <p>Mesma lógica e segurança do Tesouro Selic (FGC cobre até R$250 mil por CPF/instituição), mas alguns bancos digitais (Nubank, Inter, C6) pagam um pouco acima do CDI. Vale comparar a taxa antes de concentrar.</p>
-          </div>
-          <div class="diag-item good" style="margin-bottom:10px;">
-            <h4>✓ Se puder travar 90+ dias: LCI/LCA</h4>
-            <p>Rendem mais porque são isentas de Imposto de Renda (Tesouro Selic e CDB pagam IR regressivo, 22,5% a 15% conforme o prazo). Boa opção pra uma fatia que você sabe que não vai precisar tocar tão cedo.</p>
-          </div>
-          <div class="diag-item warn">
-            <h4>⚠ Não recomendado pra esse objetivo específico: ações, FIIs, multimercados agressivos</h4>
-            <p>Mesmo rendendo mais na média histórica, a variação de curto prazo pode atrapalhar bem na hora de sacar. Seus R$388 atuais em FIIs/HAPV3 são pouco o suficiente pra não valer a pena mexer — só não vale aumentar essa posição pensando na entrada.</p>
-          </div>
-          <p class="lead" style="margin-top:14px; margin-bottom:0;">O maior fator não é onde investir — é a <b style="color:var(--ink)">consistência</b>. Automatizar uma transferência pro Tesouro Selic assim que a renda cai (ver hábito na aba Rotina) tira a decisão da sua frente todo mês.</p>
-        </div>
-      </details>
-    </section>
-  `;
-
-  function recalc(){
-    const c = parseFloat(document.getElementById('goalInput').value) || 0;
-    document.getElementById('goalSlider').value = Math.min(3000, c);
-    const months = monthsToGoal(GOAL_ENTRADA, portfolioTotal, c, GOAL_RATE_MONTHLY);
-    document.getElementById('goalMonthsOut').textContent = fmtYearsMonths(months);
-    if (months !== null){
-      const d = new Date();
-      d.setMonth(d.getMonth() + Math.ceil(months));
-      document.getElementById('goalDateOut').textContent = d.toLocaleDateString('pt-BR', {month:'short', year:'numeric'});
-      document.getElementById('goalTotalContribOut').textContent = fmtShort(c * Math.ceil(months));
-    } else {
-      document.getElementById('goalDateOut').textContent = '—';
-      document.getElementById('goalTotalContribOut').textContent = '—';
-    }
-  }
-  document.getElementById('goalSlider').addEventListener('input', (e)=>{
-    document.getElementById('goalInput').value = e.target.value;
-    recalc();
-  });
-  document.getElementById('goalInput').addEventListener('input', recalc);
-  document.getElementById('goalInput').addEventListener('change', async (e)=>{
-    state.goalMonthly = parseFloat(e.target.value) || 0;
-    await Store.set('goalMonthly', state.goalMonthly);
-  });
-  recalc();
-}
-
 function renderRotina(){
   const el = document.getElementById('view-rotina');
   const cats = Object.keys(DASHBOARD_DATA.categoryLabels);
@@ -1614,7 +1449,7 @@ function renderRotina(){
 // ---------------- Router ----------------
 const RENDERERS = {
   geral: renderGeral, mensal: renderMensal, gastos: renderGastos,
-  diagnostico: renderDiagnostico, metas: renderMetas, rotina: renderRotina
+  diagnostico: renderDiagnostico, rotina: renderRotina
 };
 function showView(view){
   state.view = view;
@@ -1646,7 +1481,6 @@ async function init(){
   state.investEntries = await Store.get('investEntries', DASHBOARD_DATA.investDefaults || {});
   state.extraTx = await Store.get('extraTx', []);
   state.categoryOverrides = await Store.get('categoryOverrides', {});
-  state.goalMonthly = await Store.get('goalMonthly', null);
   state.budgetCaps = await Store.get('budgetCaps', {restaurante: 150, transporte: 150});
   state.budgetCapsSemana = await Store.get('budgetCapsSemana', {});
   document.getElementById('lastUpdated').textContent = 'dados de: ' + new Date().toLocaleDateString('pt-BR');

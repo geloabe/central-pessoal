@@ -308,11 +308,6 @@
     add('r1', '1ª candidatura', p.rota.total >= 1);
     add('r10', 'Meta semanal de candidaturas batida', p.rota.semana >= p.rota.meta);
     add('r2', '2 semanas seguidas na meta de candidaturas', p.rota.semanasMeta >= 2);
-    add('f10', '10% da entrada do imóvel', p.financeiro.pct >= 10);
-    add('f25', '25% da entrada do imóvel', p.financeiro.pct >= 25);
-    add('f50', 'Metade da entrada do imóvel', p.financeiro.pct >= 50);
-    add('f75', '75% da entrada do imóvel', p.financeiro.pct >= 75);
-    add('f100', 'Entrada do imóvel completa', p.financeiro.pct >= 100);
     add('a1', '1º dia bom na alimentação', p.refeicoes.diasBons >= 1);
     add('a3', '3 dias seguidos na alimentação', p.refeicoes.sequencia >= 3);
     add('a7', '7 dias seguidos na alimentação', p.refeicoes.sequencia >= 7);
@@ -357,7 +352,6 @@
     if (p.habitos.ativo) s.push(m('saude', 'habitos', 'Dias bons de hábitos', p.habitos.diasBons, META_DIAS, 'habitos.html', null));
     p.habitos.lista.filter(function (x) { return x.freq === 'week'; }).forEach(function (x) { s.push(m('saude', 'h_' + x.id, x.nome, x.semanaN, x.meta, 'habitos.html', x.semanaN + ' de ' + x.meta + ' esta semana')); });
     o.push(m('vida', 'rota', 'Candidaturas na semana', p.rota.semana, p.rota.meta, 'rota-internacional.html'));
-    o.push(m('vida', 'financeiro', 'Entrada do imóvel', p.financeiro.pct, 100, 'financeiro.html', p.financeiro.pct + '%'));
     if (p.desafios.ativos) o.push(m('vida', 'desafios', 'Desafios em andamento', p.desafios.pct, 100, 'desafios.html', p.desafios.pct + '%'));
     if (p.cert.ativo && !p.cert.aprovada) o.push(m('vida', 'cert', 'Plano da certificação', p.cert.pct, 100, 'certificacao.html', p.cert.pct + '%'));
     if (p.pdi.ativo && !p.pdi.encerrado) o.push(m('vida', 'pdi', 'Estudo do PDI', p.pdi.pct, 100, 'pdi.html', p.pdi.pct + '%'));

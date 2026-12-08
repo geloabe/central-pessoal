@@ -335,7 +335,7 @@ function render(p){
     ingles:['ingles.html','Inglês',ig.cursoSemana+' de '+ig.cursoMeta+' aulas do curso na semana'+(ig.cursoHoje?' · hoje '+ig.cursoHojeN+' ✓':''),ig.cursoSemana+'/'+ig.cursoMeta+' aulas'],
     rota:['rota-internacional.html','Rota Internacional',p.rota.semana+' de '+p.rota.meta+' candidaturas',p.rota.semana+'/'+p.rota.meta+' candidaturas'],
     negocios:['negocios.html','Negócios','Prospecção e clientes',''],
-    financeiro:['financeiro.html','Financeiro',p.financeiro.pct+'% da entrada',p.financeiro.pct+'% da entrada'],
+    financeiro:['financeiro.html','Financeiro',brl(p.financeiro.guardado)+' guardado',brl(p.financeiro.guardado)+' guardado'],
     imovel:['imovel.html','Imóvel',im&&im.proxima?'Próxima parcela: '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7)+(im.atrasadas.length?' · '+im.atrasadas.length+' atrasada'+(im.atrasadas.length>1?'s':''):''):'Acompanhar parcelas e juros de obra',im&&im.proxima?'parcela '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7):'']
 
   };
