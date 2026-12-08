@@ -55,6 +55,8 @@ const readers = {
   },
   // Negócios: { colecao: { id: documento } }
   'negocios-base.json': (j) => { for (const [col, m] of Object.entries(j)) for (const [id, d] of Object.entries(m)) addDoc(col, id, d); },
+  // Preparação de entrevistas (Rota > Preparação > Conversa com RH): { id: roteiro }
+  'entrevistas.json': (j) => { for (const [id, d] of Object.entries(j)) addDoc('prep', id, d); },
   // formato do "npm run backup"
   backup: (j) => { (j.kv || []).forEach((r) => addKv(r.key, r.value)); (j.docs || []).forEach((r) => addDoc(r.collection, r.id, r.data)); },
 };

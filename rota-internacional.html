@@ -583,6 +583,11 @@ table.heat tfoot td{font-family:var(--f-mono);font-weight:600;border-bottom:0}
     </div>
   </section>
 
+  <!-- CONVERSA COM RH: o conteúdo vem do banco (coleção prep), nunca fica no HTML, porque o repositório é público -->
+  <section class="panel" id="p-rh" hidden>
+    <div id="rh-body"><div class="empty">Carregando…</div></div>
+  </section>
+
   <!-- ENTREVISTAS -->
   <section class="panel" id="p-entrevistas" hidden>
     <div class="head"><div><div class="eyebrow">Preparação</div><h2>Entrevistas</h2></div>
@@ -649,7 +654,7 @@ const GROUPS={painel:[['painel','Painel']],
   vagas:[['vagas','Sugeridas'],['bot','Bot e consultoria'],['vaga','Analisar uma vaga'],['guia','Buscar manualmente']],
   candidaturas:[['candidaturas','Candidaturas']],
   curriculo:[['curriculo','Currículo e ATS'],['requisitos','Requisitos']],
-  plano:[['plano','Plano de estudos'],['ingles','Inglês'],['entrevistas','Entrevistas']]};
+  plano:[['plano','Plano de estudos'],['rh','Conversa com RH'],['ingles','Inglês'],['entrevistas','Entrevistas']]};
 const groupOf=id=>Object.keys(GROUPS).find(g=>GROUPS[g].some(x=>x[0]===id))||'painel';
 function show(tab){const g=groupOf(tab);
   $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===g));
@@ -733,15 +738,17 @@ function renderDash(){renderBoard();const st=stats(),g=+(S.profile.weeklyGoal||1
   ].map(([v,k])=>`<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
   {const esp=S.jobs.filter(jobEsperando).length,ent=st.c.andamento,stale=S.apps.filter(a=>a.status==='realizada'&&daysSince(a.appliedAt)>=10&&!a.followed).length,nov=S.jobs.filter(j=>jobFilterOf(j)==='nova').length;
     const pl=(n,u,p)=>n+' '+(n===1?u:p);
-    let t,btn,fn;
-    if(esp){t=esp===1?'Uma vaga espera por você.':esp+' vagas esperam por você.';btn='Ver vagas esperando';fn=()=>{jobFilter='fila';renderJobs();show('vagas');window.scrollTo({top:0})}}
+    let t,btn,fn,ppSub='';const pp=prepPend();
+    if(pp){const q=prepQs(pp),n=q.filter(x=>((PREPP[pp.id]||{}).treinadas||{})[x.id]).length;
+      t=`Prepare a conversa com a ${pp.empresa}.`;ppSub=`${n} de ${q.length} respostas treinadas.`;btn='Abrir preparação';fn=()=>{prepSel=pp.id;show('rh');renderPrep();window.scrollTo({top:0})}}
+    else if(esp){t=esp===1?'Uma vaga espera por você.':esp+' vagas esperam por você.';btn='Ver vagas esperando';fn=()=>{jobFilter='fila';renderJobs();show('vagas');window.scrollTo({top:0})}}
     else if(stale){t=stale===1?'Uma candidatura pede um follow-up.':stale+' candidaturas pedem um follow-up.';btn='Ver candidaturas';fn=()=>{appFilter='realizada';renderApps();show('candidaturas');window.scrollTo({top:0})}}
     else if(nov){t=nov===1?'Uma vaga nova para olhar.':nov+' vagas novas para olhar.';btn='Ver vagas novas';fn=()=>{jobFilter='nova';renderJobs();show('vagas');window.scrollTo({top:0})}}
     else{t='Nada urgente agora. Siga no seu ritmo.';btn='Buscar vagas';fn=()=>{show('guia');window.scrollTo({top:0})}}
-    const more=[];if(ent)more.push(pl(ent,'processo em andamento','processos em andamento'));
+    const more=[];if(pp&&esp)more.push(pl(esp,'vaga esperando','vagas esperando'));if(pp&&stale&&!esp)more.push(pl(stale,'candidatura para acompanhar','candidaturas para acompanhar'));if(ent)more.push(pl(ent,'processo em andamento','processos em andamento'));
     if(esp&&stale)more.push(pl(stale,'candidatura para acompanhar','candidaturas para acompanhar'));
     if(nov&&(esp||stale))more.push(pl(nov,'vaga nova','vagas novas'));
-    $('#now-t').textContent=t;$('#now-s').textContent=more.length?'Também: '+more.join(' e ')+'.':'';
+    $('#now-t').textContent=t;$('#now-s').textContent=[ppSub,more.length?'Também: '+more.join(' e ')+'.':''].join(' ').trim();
     const bt=$('#now-go');bt.textContent=btn;bt.hidden=false;bt.onclick=fn}
   $('#dash-sub').textContent=st.tot?`Última candidatura há ${Math.min(...S.apps.map(a=>daysSince(a.appliedAt)))} dia(s).`:'Comece registrando suas candidaturas na aba Candidaturas.';
   // weekly chart
@@ -1340,8 +1347,61 @@ function renderBot(){const el=$('#bot-body');if(!el)return;
   $$('[data-goto-vagas]').forEach(b=>b.onclick=()=>{jobFilter='fila';renderJobs();show('vagas')});
 }
 
+/* ---------- conversa com RH: roteiro em prep/<id>, progresso em prepProgress/<id> ---------- */
+let PREP=[],PREPP={},prepSel=null;const rhOpen=new Set(['antes']);
+const TAGC={'Fato':'ok','Hipótese':'warn'};
+const tagList=a=>`<ul class="plain rh-tags">${(a||[]).map(x=>`<li><span class="chip ${TAGC[x.tag]||''}">${esc(x.tag)}</span> ${esc(x.txt)}</li>`).join('')}</ul>`;
+const prepQs=p=>(p.grupos||[]).flatMap(g=>g.perguntas||[]);
+const prepPend=()=>PREP.find(p=>!(PREPP[p.id]||{}).feita)||null;
+function prepCur(){return PREP.find(p=>p.id===prepSel)||prepPend()||PREP[0]||null}
+function prepSave(id,patch){PREPP[id]={...(PREPP[id]||{}),...patch};if(db)db.doc('prepProgress/'+id).set(PREPP[id]).catch(e=>toast(dbMsg(e)))}
+function rhFold(k,title,inner,extra){return `<details class="card fold" data-k="${k}"${rhOpen.has(k)?' open':''}><summary><h3>${title}</h3>${extra||''}</summary>${inner}</details>`}
+function renderPrep(){const box=$('#rh-body');if(!box)return;
+  const ae=document.activeElement;if(ae&&box.contains(ae)&&ae.tagName==='TEXTAREA')return;
+  const p=prepCur();
+  if(!p){box.innerHTML=db?'<div class="empty"><b>Nenhuma conversa preparada.</b> Quando surgir uma entrevista, peça ao Claude para montar o roteiro: ele aparece aqui.</div>':'<div class="empty">Entre na Central para ver a preparação.</div>';return}
+  const pr=PREPP[p.id]||{},tr=pr.treinadas||{},an=pr.antes||{},qs=prepQs(p),nT=qs.filter(q=>tr[q.id]).length,d=p.depois||{};
+  const sel=PREP.length>1?`<label>Conversa<select id="rh-sel">${PREP.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.empresa)} · ${esc(x.titulo)}</option>`).join('')}</select></label>`:'';
+  const qHtml=x=>{const id=esc(x.id);return `<details class="rh-q${tr[x.id]?' ok':''}" data-k="q-${id}"${rhOpen.has('q-'+x.id)?' open':''}><summary><span class="rh-qt"><b lang="en">${esc(x.q)}</b><span class="small muted">${esc(x.pt)}</span></span>${tr[x.id]?'<span class="chip ok">treinada</span>':''}</summary>
+    <div class="stack">
+      <p class="small muted"><b>O que ela quer saber:</b> ${esc(x.quer)}</p>
+      ${x.completar?'<p><span class="chip warn">Complete com os seus detalhes</span></p>':''}
+      <blockquote class="rh-en" lang="en">${esc(x.en)}</blockquote>
+      <details class="rh-pt" data-k="pt-${id}"${rhOpen.has('pt-'+x.id)?' open':''}><summary>Em português</summary><p>${esc(x.ptR)}</p></details>
+      ${x.dica?`<p class="rh-tip small">${esc(x.dica)}</p>`:''}
+      <label class="row tick"><input type="checkbox" data-rh-tr="${id}"${tr[x.id]?' checked':''}> Treinei em voz alta</label>
+    </div></details>`};
+  const link=f=>/^https:\/\//.test(f.u||'')?`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t)}</a>`:esc(f.t);
+  const antes=p.antes||[],nA=antes.filter((_,i)=>an[i]).length;
+  box.innerHTML=`<div class="head"><div><div class="eyebrow">${esc(p.empresa)} · ${esc(p.com)}</div><h2>${esc(p.titulo)}</h2></div><p class="muted small">${esc(p.intro)}</p></div>
+  ${sel}
+  <div class="card stack"><div class="row" style="justify-content:space-between"><b>${nT} de ${qs.length} respostas treinadas</b>
+    <button class="btn${pr.feita?'':' ghost'}" id="rh-feita">${pr.feita?'Conversa feita ✓ · reabrir':'Marcar conversa como feita'}</button></div>
+    <div class="bar"><i style="width:${qs.length?Math.round(nT/qs.length*100):0}%"></i></div></div>
+  ${rhFold('antes','Antes da conversa',`<div class="stack">${antes.map((t,i)=>`<label class="row tick"><input type="checkbox" data-rh-an="${i}"${an[i]?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</div>`,`<span class="small muted mono">${nA}/${antes.length}</span>`)}
+  ${rhFold('empresa','A empresa em 1 minuto',tagList(p.empresaInfo))}
+  ${p.stack?rhFold('stack','Stack que eles usam',tagList(p.stack.itens)+(p.stack.ponte?`<p class="rh-tip small">${esc(p.stack.ponte)}</p>`:'')):''}
+  ${(p.grupos||[]).map(g=>`<div class="stack rh-grupo"><div class="eyebrow">${esc(g.nome)}</div>${(g.perguntas||[]).map(qHtml).join('')}</div>`).join('')}
+  ${rhFold('minhas','Suas perguntas para ela',`<ol class="rh-ol">${(p.minhas||[]).map(m=>`<li><span lang="en">${esc(m.en)}</span><br><span class="small muted">${esc(m.pt)}</span></li>`).join('')}</ol>`)}
+  ${rhFold('salario','Salário',tagList(p.salario)+`<label>Seus números (faixa em dólar e em reais)<textarea id="rh-num" rows="3" placeholder="Ex.: US$ … a … por mês · R$ … a …">${esc(pr.numeros||'')}</textarea></label>`)}
+  ${rhFold('socorro','Frases de socorro',`<ul class="plain">${(p.socorro||[]).map(s=>`<li><b>${esc(s.en)}</b><br><span class="small muted">${esc(s.pt)}</span></li>`).join('')}</ul>`)}
+  ${rhFold('depois','Depois da conversa',`<ul class="plain">${(d.passos||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    <label>Anotações da conversa<textarea id="rh-notas" rows="5" placeholder="O que ela respondeu sobre vaga, contrato, salário e próximos passos">${esc(pr.notas||'')}</textarea></label>
+    <div class="grid2">${['emailEn','emailPt'].filter(k=>d[k]).map(k=>`<div class="stack"><b>${k==='emailEn'?'Agradecimento em inglês':'Agradecimento em português'}</b><pre class="rh-mail">${esc(d[k])}</pre><div class="row"><button class="btn" data-rh-copy="${k}">Copiar</button></div></div>`).join('')}</div>`)}
+  ${(p.fontes||[]).length?`<p class="small muted">Fontes: ${p.fontes.map(link).join(' · ')}</p>`:''}`;
+  $$('#rh-body details[data-k]').forEach(el=>el.addEventListener('toggle',()=>{el.open?rhOpen.add(el.dataset.k):rhOpen.delete(el.dataset.k)}));
+  const s=$('#rh-sel');if(s)s.onchange=()=>{prepSel=s.value;renderPrep()};
+  $$('[data-rh-tr]').forEach(c=>c.onchange=()=>{prepSave(p.id,{treinadas:{...tr,[c.dataset.rhTr]:c.checked}});renderPrep();renderDash()});
+  $$('[data-rh-an]').forEach(c=>c.onchange=()=>{prepSave(p.id,{antes:{...an,[c.dataset.rhAn]:c.checked}});renderPrep()});
+  $('#rh-feita').onclick=()=>{prepSave(p.id,{feita:!pr.feita});renderPrep();renderDash()};
+  $$('[data-rh-copy]').forEach(b=>b.onclick=()=>copy(d[b.dataset.rhCopy],b));
+  [['#rh-num','numeros'],['#rh-notas','notas']].forEach(([q,k])=>{const t=$(q);let tm;
+    t.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>prepSave(p.id,{[k]:t.value}),800)};
+    t.onblur=()=>{clearTimeout(tm);if(t.value!==((PREPP[p.id]||{})[k]||''))prepSave(p.id,{[k]:t.value})}});
+}
+
 /* ---------- boot ---------- */
-function renderAll(){renderBoard();renderLocalAts();renderDash();renderApps();renderPlan();renderJobs();renderChecks();renderStories();renderAts();renderReq();renderEnglish();renderBot()}
+function renderAll(){renderBoard();renderLocalAts();renderDash();renderApps();renderPlan();renderJobs();renderChecks();renderStories();renderAts();renderReq();renderEnglish();renderBot();renderPrep()}
 renderAll();setInterval(renderBoard,60*60*1000);
 (async()=>{
   const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -1367,6 +1427,8 @@ renderAll();setInterval(renderBoard,60*60*1000);
   db.doc('bot/feitas').onSnapshot(s=>{BOTF=s.exists?{itens:{...(s.data().itens||{})}}:{itens:{}};renderBot();renderJobs()},err);
   db.doc('bot/aprovarEnvio').onSnapshot(s=>{BOTV=s.exists?{itens:{...(s.data().itens||{})}}:{itens:{}};renderJobs()},err);
   db.doc('bot/aprovadas').onSnapshot(s=>{BOTA=s.exists?{respostas:{...(s.data().respostas||{})}}:{respostas:{}};renderBot();renderJobs()},err);
+  db.collection('prep').onSnapshot(s=>{PREP=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordem||99)-(b.ordem||99));renderPrep();renderDash()},err);
+  db.collection('prepProgress').onSnapshot(s=>{PREPP={};s.docs.forEach(d=>{PREPP[d.id]=d.data()});renderPrep();renderDash()},err);
 })();
 })();
 </script>
