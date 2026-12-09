@@ -101,6 +101,7 @@ nav#tabs2{margin-top:-6px}
 <link rel="stylesheet" href="assets/rd.css">
 <link rel="stylesheet" href="assets/rd-negocios.css">
 <script src="assets/rascunho.js" defer></script>
+<script src="assets/nutri-funil.js"></script>
 </head>
 <body class="t">
 <main>
@@ -110,6 +111,7 @@ nav#tabs2{margin-top:-6px}
     <button role="tab" data-t="painel" aria-selected="true">Hoje</button>
     <button role="tab" data-t="empresas" aria-selected="false">Empresas</button>
     <button role="tab" data-t="pipeline" aria-selected="false">Funil</button>
+    <button role="tab" data-t="nutri" aria-selected="false">Nutri Pro</button>
     <button role="tab" data-t="mais" aria-selected="false" aria-expanded="false">Mais ▾</button>
   </nav>
   <nav id="tabs2" style="display:none" role="tablist">
@@ -122,6 +124,7 @@ nav#tabs2{margin-top:-6px}
   </nav>
   <section id="painel" class="on"></section>
   <section id="pipeline"></section>
+  <section id="nutri"></section>
   <section id="empresas"></section>
   <section id="oport"></section>
   <section id="abordagem"></section>
@@ -136,7 +139,7 @@ nav#tabs2{margin-top:-6px}
 (function(){
 'use strict';
 var db=null;
-var S={emp:[],con:[],opo:[],ati:[],tar:[],srv:[],cfg:null,sel:null,fil:{q:'',cidade:'',seg:'',etapa:'',prio:'',conf:'',serv:''},ord:'score',carregou:{}};
+var S={emp:[],con:[],opo:[],ati:[],tar:[],srv:[],nut:[],cfg:null,sel:null,fil:{q:'',cidade:'',seg:'',etapa:'',prio:'',conf:'',serv:''},ord:'score',carregou:{}};
 var $=function(s,r){return (r||document).querySelector(s)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(v){var s=String(v==null?'':v).trim();if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');var n=parseFloat(s);return isNaN(n)?0:n}
@@ -810,6 +813,90 @@ function csv(tipo){
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='negocios-'+tipo+'-'+hoje()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 }
 
+/* ---------- Nutri Pro: funil das nutricionistas (regras em assets/nutri-funil.js) ---------- */
+var NU=window.CP_NUTRI;
+function nut(id){return S.nut.filter(function(x){return x.id===id})[0]}
+function saveNut(n){var c=Object.assign({},n);delete c.id;return save('neg_nutri',n.id,c)}
+function nutEtNome(id){var e=NU.ETAPAS.filter(function(x){return x[0]===id})[0];return e?e[1]:'Mapeada'}
+function rNutri(){
+  var el=$('#nutri');if(!el)return;
+  var h=hoje(),ps=NU.passos(S.nut,h),x=ps.length?ps[(S.nutIdx||0)%ps.length]:null,env=NU.enviadasHoje(S.nut,h);
+  var o='<div class="row" style="margin-bottom:12px"><button class="btn" data-nnovo="1">Nova nutricionista</button><button class="btn sec" data-ncolar="1">Colar lista</button><span class="sp"></span><span class="mini">Mensagens hoje: '+env+' de '+NU.LIMITE_DIA+'</span></div>';
+  o+='<div class="cartao"><h3>Próximo passo</h3>';
+  if(!S.nut.length)o+='<div class="vazio">Funil vazio. Cole a lista do Doctoralia (arquivo nutri-pro/mercado/leads.csv) em "Colar lista" ou cadastre uma nutricionista.</div>';
+  else if(!x)o+='<div class="vazio">'+(env>=NU.LIMITE_DIA?'Já foram '+NU.LIMITE_DIA+' mensagens hoje. Amanhã tem mais.':'Nada pendente hoje.')+'</div>';
+  else{var n=x.n,lk=NU.link(n);
+    o+='<div class="item"><div style="flex:1"><b><a href="#" data-nid="'+esc(n.id)+'">'+esc(n.nome)+'</a></b> <span class="mini">'+[n.bairro,nutEtNome(n.etapa||'mapeada')].filter(Boolean).map(esc).join(' · ')+'</span><div style="margin-top:4px">'+esc(x.t)+'</div>'+(n.obs?'<div class="mini">'+esc(n.obs)+'</div>':'')+'</div></div>';
+    if(x.msg)o+='<label class="full" style="display:block;margin-top:8px"><span class="mini">Mensagem (revise antes de mandar)</span><textarea id="nutMsg" style="width:100%;min-height:110px;font:inherit;padding:10px">'+esc(NU.mensagem(n))+'</textarea></label>';
+    o+='<div class="row" style="margin-top:8px">'+(x.msg?'<button class="btn sec" data-ncopiar="1">Copiar mensagem</button>'+(lk?'<a class="btn sec" target="_blank" rel="noopener" href="'+esc(lk)+'">Abrir conversa</a>':''):'')+
+      '<button class="btn" data-nfeito="'+esc(n.id)+'" data-nac="'+esc(x.ac)+'">Feito</button>'+(ps.length>1?'<button class="btn sec" data-noutra="1">Outra ('+(ps.length-1)+')</button>':'')+'</div>';
+  }
+  o+='<div class="mini" style="margin-top:10px">Envio sempre à mão, no máximo '+NU.LIMITE_DIA+' por dia. Se ela disser não, abra a ficha e marque o motivo "Pediu para parar": ela sai do funil de vez. Preço não vai na mensagem, só na conversa.</div></div>';
+  o+='<div class="kan">'+NU.ETAPAS.map(function(et){
+    var l=S.nut.filter(function(n){return (n.etapa||'mapeada')===et[0]}).sort(function(a,b){return String(a.nome).localeCompare(String(b.nome))});
+    var cab=et[2]?l.length+' / '+et[2]:String(l.length);
+    var mot='';if(et[0]==='perdida'&&l.length){var m={};l.forEach(function(n){var k=n.motivo||'(sem motivo)';m[k]=(m[k]||0)+1});mot='<div class="mini" style="margin-top:6px"><b>Motivos:</b> '+Object.keys(m).map(function(k){return esc(k)+' ('+m[k]+')'}).join(', ')+'</div>'}
+    return '<div class="col"><h4><span>'+esc(et[1])+'</span><span>'+cab+'</span></h4>'+(l.slice(0,30).map(function(n){return '<div class="cd"><b data-nid="'+esc(n.id)+'" style="cursor:pointer">'+esc(n.nome)+'</b><div class="mini">'+esc(n.bairro||'')+(n.motivo&&et[0]==='perdida'?' · '+esc(n.motivo):'')+'</div>'+
+      '<select data-nmover="'+esc(n.id)+'" aria-label="Mover etapa de '+esc(n.nome)+'">'+NU.ETAPAS.map(function(y){return '<option value="'+y[0]+'"'+(y[0]===(n.etapa||'mapeada')?' selected':'')+'>'+esc(y[1])+'</option>'}).join('')+'</select></div>'}).join('')||'<div class="mini">vazio</div>')+(l.length>30?'<div class="mini">+ '+(l.length-30)+'</div>':'')+mot+'</div>'}).join('')+'</div>';
+  o+='<div class="mini" style="margin-top:8px">Os números ao lado das etapas são as metas de aprendizado do plano (nutri-pro/mercado/MERCADO.md), não previsão de venda.</div>';
+  el.innerHTML=o;
+}
+function abreNutri(n){
+  atual={tipo:'nutri',id:n?n.id:uid(),antes:n?JSON.parse(JSON.stringify(n)):null};var v=n||{etapa:'mapeada'};
+  var etO={};NU.ETAPAS.forEach(function(e){etO[e[0]]=e[1]});var moO={};NU.MOTIVOS.forEach(function(k){moO[k]=k});
+  var inp=function(k,t,tp){return '<label>'+esc(t)+'<input name="'+k+'" type="'+(tp||'text')+'" value="'+esc(v[k]||'')+'"></label>'};
+  frm.innerHTML='<h3 class="full">'+(n?esc(n.nome):'Nova nutricionista')+'</h3>'+inp('nome','Nome')+inp('bairro','Bairro')+inp('instagram','Instagram (@ ou link)')+inp('whatsapp','WhatsApp comercial')+
+    inp('site','Site (https://…)')+inp('fonte','Onde achou')+
+    '<label>Etapa<select name="etapa">'+opts(etO,v.etapa||'mapeada')+'</select></label><label>Motivo (se parou)<select name="motivo">'+opts(moO,v.motivo||'','(nenhum)')+'</select></label>'+
+    inp('proxAcao','Próxima ação combinada')+inp('proxData','Quando','date')+
+    '<label class="full">Observações<textarea name="obs">'+esc(v.obs||'')+'</textarea></label>'+
+    (n&&n.hist&&n.hist.length?'<details class="full"><summary>Histórico</summary><div class="mini">'+n.hist.slice().reverse().map(function(x){return dBR(x.data)+': '+esc(x.msg)}).join('<br>')+'</div></details>':'')+
+    '<div class="row full" style="margin-top:6px"><button class="btn" value="ok">Salvar</button><button class="btn sec" type="button" id="cancela">Cancelar</button><span class="sp"></span>'+(n?'<button class="btn sec" type="button" id="apaga" style="color:var(--t-bad);border-color:var(--t-bad)">Apagar</button>':'')+'</div>';
+  dlg.showModal();$('#cancela').onclick=function(){dlg.close()};
+  if(n)$('#apaga').onclick=function(){if(confirm('Apagar '+n.nome+' do funil?')){del('neg_nutri',n.id);dlg.close()}};
+}
+function abreColar(){
+  atual={tipo:'nutricolar'};
+  frm.innerHTML='<h3 class="full">Colar lista de nutricionistas</h3><div class="full mini">Cole o conteúdo do leads.csv (nome,bairro,site,instagram,whatsapp,fonte,observacao) ou colunas copiadas do Excel. Quem já está no funil com o mesmo nome é ignorada.</div>'+
+    '<label class="full"><textarea name="lista" style="min-height:200px"></textarea></label><div class="row full"><button class="btn" value="ok">Adicionar</button><button class="btn sec" type="button" id="cancela">Cancelar</button></div>';
+  dlg.showModal();$('#cancela').onclick=function(){dlg.close()};
+}
+frm.addEventListener('submit',function(ev){
+  if(!atual||(atual.tipo!=='nutri'&&atual.tipo!=='nutricolar'))return;
+  ev.preventDefault();ev.stopImmediatePropagation();var f=frm.elements,h=hoje();
+  if(atual.tipo==='nutricolar'){
+    var r=NU.novas(S.nut,NU.lerLista(f.lista.value));
+    r.novas.forEach(function(o){var d=Object.assign({etapa:'mapeada',criadoEm:h,hist:[{data:h,msg:'Entrou pela lista colada'}]},o);save('neg_nutri',uid(),d)});
+    alert(r.novas.length+' adicionada(s)'+(r.repetidas?', '+r.repetidas+' já estava(m) no funil':'')+'.');dlg.close();return;
+  }
+  var d=Object.assign({},atual.antes||{criadoEm:h});d.id=atual.id;
+  ['nome','bairro','instagram','whatsapp','site','fonte','etapa','motivo','proxAcao','proxData','obs'].forEach(function(k){d[k]=(f[k].value||'').trim()});
+  if(!d.nome){alert('Informe o nome.');return}
+  if(d.site&&!/^https?:\/\//i.test(d.site)){alert('O site precisa começar com http:// ou https://');return}
+  if(!atual.antes){var dup=S.nut.filter(function(x){return NU.norm(x.nome)===NU.norm(d.nome)})[0];if(dup&&!confirm(dup.nome+' já está no funil. Salvar mesmo assim?'))return}
+  if(d.motivo==='Pediu para parar'){d.parar=true;d.etapa='perdida'}else if(d.parar&&d.motivo!=='Pediu para parar')d.parar=false;
+  if(d.motivo&&d.etapa!=='perdida')d.etapa='perdida';
+  if(d.etapa==='contato'&&!d.contatoEm)d.contatoEm=h;
+  var antes=atual.antes;if(!antes||(antes.etapa||'mapeada')!==d.etapa)d.hist=(d.hist||[]).concat({data:h,msg:antes?nutEtNome(antes.etapa||'mapeada')+' → '+nutEtNome(d.etapa):'Cadastrada'}).slice(-30);
+  saveNut(d);dlg.close();
+},true);
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('#nutri [data-nid],#nutri button');if(!t)return;var d=t.dataset;
+  if(d.nid){ev.preventDefault();abreNutri(nut(d.nid))}
+  else if(d.nnovo)abreNutri(null);
+  else if(d.ncolar)abreColar();
+  else if(d.noutra){S.nutIdx=(S.nutIdx||0)+1;rNutri()}
+  else if(d.ncopiar){var m=$('#nutMsg');m.select();try{navigator.clipboard.writeText(m.value)}catch(x){document.execCommand('copy')}t.textContent='Copiada'}
+  else if(d.nfeito){var n=nut(d.nfeito);if(!n)return;if(d.nac==='combinado'){var nn=NU.feito(n,'combinado',hoje());saveNut(nn);abreNutri(nn);frm.elements.proxAcao.focus();return /* pede a próxima ação */}saveNut(NU.feito(n,d.nac,hoje()));S.nutIdx=0}
+});
+document.addEventListener('change',function(ev){
+  var el=ev.target;if(!el.dataset||!el.dataset.nmover)return;var n=nut(el.dataset.nmover);if(!n||(n.etapa||'mapeada')===el.value)return;
+  var h=hoje(),d=Object.assign({},n,{etapa:el.value});
+  if(d.etapa==='contato'&&!d.contatoEm)d.contatoEm=h;
+  if(d.etapa==='perdida'){el.value=n.etapa||'mapeada';abreNutri(n);frm.elements.etapa.value='perdida';frm.elements.motivo.focus();return} // pede o motivo da perda
+  d.hist=(d.hist||[]).concat({data:h,msg:nutEtNome(n.etapa||'mapeada')+' → '+nutEtNome(d.etapa)}).slice(-30);saveNut(d);
+});
+
 /* ---------- eventos ---------- */
 function irEmpresas(){document.querySelector('[data-t=empresas]').click()}
 document.addEventListener('click',function(ev){
@@ -863,11 +950,11 @@ $('#tabs').addEventListener('click',navClick);$('#tabs2').addEventListener('clic
 
 /* ---------- dados ---------- */
 function lista(snap){return snap.docs.map(function(d){var o=d.data();o.id=d.id;return o})}
-function renderAll(){$('#tit').textContent=cfg().nome;rPainel();rPipeline();rEmpresas();rOport();rAbordagem();rAgenda();rServicos();rCapac();rConfig()}
+function renderAll(){$('#tit').textContent=cfg().nome;rPainel();rPipeline();rNutri();rEmpresas();rOport();rAbordagem();rAgenda();rServicos();rCapac();rConfig()}
 var tmr=null;function agenda(){clearTimeout(tmr);tmr=setTimeout(function(){var a=document.activeElement;if(a&&a.closest&&a.closest('#config form')&&a.tagName!=='BUTTON'){return}renderAll()},60)}
 claude.use('db').then(function(d){
   db=d;
-  var m={neg_empresas:'emp',neg_contatos:'con',neg_oportunidades:'opo',neg_atividades:'ati',neg_tarefas:'tar',neg_servicos:'srv'};
+  var m={neg_nutri:'nut',neg_empresas:'emp',neg_contatos:'con',neg_oportunidades:'opo',neg_atividades:'ati',neg_tarefas:'tar',neg_servicos:'srv'};
   Object.keys(m).forEach(function(col){db.collection(col).onSnapshot(function(s){S[m[col]]=lista(s);agenda()})});
   db.doc('neg_config/main').onSnapshot(function(s){S.cfg=s.exists?s.data():null;agenda()});
 },function(){});
