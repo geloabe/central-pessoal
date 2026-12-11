@@ -62,10 +62,15 @@ input[type=date]{font:inherit;font-size:16px;padding:8px;min-height:44px;border:
       <tr><th>Pausa</th><td>Pode pausar, mas o relógio continua e você não volta às questões vistas antes da pausa.</td></tr>
       <tr><th>Idioma</th><td>Tem português (Brasil), mas as traduções saem cerca de 8 semanas depois de cada mudança na versão em inglês, e a última foi em 19/10/2026. Os termos do Fabric aparecem em inglês no portal e na documentação.</td></tr>
       <tr><th>Conteúdo</th><td>A maioria das questões é sobre recursos já lançados (GA). Recursos em preview podem cair se forem muito usados.</td></tr>
-      <tr><th>Se não passar</th><td>Dá para refazer 24 horas depois da primeira tentativa.</td></tr>
+      <tr><th>Se não passar</th><td>A 2ª tentativa pode ser 24 horas depois; da 3ª em diante, 14 dias entre cada uma (máximo de 5 em 12 meses). Cada tentativa é paga, a não ser que você compre o <a href="https://learn.microsoft.com/en-us/credentials/certifications/deals">Exam Replay</a> no lugar da prova avulsa: prova + 1 nova tentativa, válidos por 12 meses.</td></tr>
     </table>
     <div id="secoes"></div>
-    <p class="mini">Fontes: <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700">guia de estudo</a>, <a href="https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/">página da certificação</a> e <a href="https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience">duração e experiência da prova</a> (lidos em 10/12/2026).</p>
+    <p class="mini">Fontes: <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700">guia de estudo</a>, <a href="https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/">página da certificação</a>, <a href="https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience">duração e experiência da prova</a> e <a href="https://learn.microsoft.com/en-us/credentials/support/retake-policy">política de nova tentativa</a> (lidos em 10/12/2026).</p>
+  </details>
+  <details class="cartao" id="cobertura">
+    <summary><b>Cobertura do guia oficial</b></summary>
+    <p class="mini">Os 54 itens que o guia de 19/10/2026 lista, cada um com o dia do plano que o cobre. ✓ quando você já fez a tarefa.</p>
+    <div id="lista-cobertura"></div>
   </details>
   <details class="cartao" id="consulta">
     <summary><b>Mapa de consulta no Learn</b></summary>
@@ -113,6 +118,10 @@ function render(){
     return '<details class="cartao dia" data-i="'+i+'"'+(op?' open':'')+'><summary><b>'+semana(d.data)+' '+dm(d.data)+' · '+esc(d.nome)+'</b>'+(d.data===k?'<span class="hj">HOJE</span>':'')+'<span class="sp"></span><span class="mini">'+esc(d.meta)+' · '+ok+'/'+n+'</span></summary>'+
       ts.map(function(t){return '<div class="tar'+(f[t.id]?' ok':'')+'"><input type="checkbox" id="t-'+t.id+'" data-t="'+t.id+'"'+(f[t.id]?' checked':'')+'><label for="t-'+t.id+'"><span class="tt">'+link(t)+'</span> <span class="tag">'+t.min+' min</span>'+(t.opc?' <span class="tag">opcional</span>':'')+'<div class="mini">'+olhar(t.olhar)+'</div></label></div>'}).join('')+'</details>';
   }).join('');
+  $('#lista-cobertura').innerHTML=K.COBERTURA.map(function(g){return '<h3 style="font-size:16px;margin:14px 0 4px">'+esc(g[0])+'</h3><table>'+g[1].map(function(it){
+    var ts=it[1].map(function(id){return K.TAREFAS.filter(function(t){return t.id===id})[0]}), ok=ts.some(function(t){return f[t.id]});
+    var ds=ts.map(function(t){return semana(t.data)+' '+dm(t.data)}).filter(function(x,i,a){return a.indexOf(x)===i}).join(', ');
+    return '<tr><td>'+(ok?'✓ ':'')+esc(it[0])+'</td><td class="mini" style="white-space:nowrap">'+ds+'</td></tr>'}).join('')+'</table>'}).join('');
   if(document.activeElement!==$('#notas'))$('#notas').value=C.notas||'';
 }
 

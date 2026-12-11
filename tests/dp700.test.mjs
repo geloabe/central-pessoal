@@ -12,6 +12,17 @@ test('7 dias de 10 a 16/12, ids únicos e links oficiais', () => {
   P.TAREFAS.filter((t) => t.link).forEach((t) => assert.match(t.link, /^https?:\/\/(learn\.microsoft\.com|aka\.ms)\//, t.id));
 });
 
+test('cobertura: os 54 itens do guia oficial têm ao menos uma tarefa obrigatória', () => {
+  const porId = Object.fromEntries(P.TAREFAS.map((t) => [t.id, t]));
+  const itens = P.COBERTURA.flatMap((g) => g[1]);
+  assert.equal(P.COBERTURA.length, 10);
+  assert.equal(itens.length, 54);
+  itens.forEach(([nome, ids]) => {
+    ids.forEach((id) => assert.ok(porId[id], nome + ': tarefa ' + id + ' não existe'));
+    assert.ok(ids.some((id) => !porId[id].opc), nome + ': só tem tarefa opcional');
+  });
+});
+
 test('estado: próximo passo ignora opcionais, conta hoje e faltam dias para a prova', () => {
   const hoje = new Date(2026, 11, 11);
   let e = P.estado({}, hoje);
@@ -26,7 +37,7 @@ test('estado: próximo passo ignora opcionais, conta hoje e faltam dias para a p
   assert.equal(e.atrasada, false);
   assert.equal(e.hoje, 1);
   assert.equal(e.feitasHoje, 1);
-  assert.equal(e.tarefasHoje, 5);
+  assert.equal(e.tarefasHoje, 6);
   assert.equal(e.faltamProva, 4);
   const todas = {};
   P.TAREFAS.filter((t) => !t.opc).forEach((t) => { todas[t.id] = '2026-12-16'; });
