@@ -79,3 +79,6 @@ html[data-modo="escuro"][data-pg="plat"]:not(#a):not(#b){--m:#F0A27A;--t-accent:
 html[data-pg="esp"]:not(#a):not(#b),.m-esp{--m:#C0392B;--t-accent:#C0392B}
 @media not all{html[data-pg="esp"]:not([data-modo="claro"]):not(#a):not(#b),.m-esp{--m:#F08A7E;--t-accent:#F08A7E}}
 html[data-modo="escuro"][data-pg="esp"]:not(#a):not(#b){--m:#F08A7E;--t-accent:#F08A7E}
+html[data-pg="dp700"]:not(#a):not(#b),.m-dp700{--m:#0F6CBD;--t-accent:#0F6CBD}
+@media not all{html[data-pg="dp700"]:not([data-modo="claro"]):not(#a):not(#b),.m-dp700{--m:#7DB7F0;--t-accent:#7DB7F0}}
+html[data-modo="escuro"][data-pg="dp700"]:not(#a):not(#b){--m:#7DB7F0;--t-accent:#7DB7F0}

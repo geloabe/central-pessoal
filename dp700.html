@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.documentElement.dataset.pg="dp700"</script>
+<link rel="stylesheet" href="assets/tema.css">
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<title>DP-700 relâmpago</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:860px;margin:0 auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}
+h1{font-size:28px}
+.sub{color:var(--t-muted);margin:4px 0 16px}
+.mini{font-size:13px;color:var(--t-muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.barra{height:8px;background:var(--t-line);overflow:hidden;margin:8px 0}
+.barra i{display:block;height:100%;background:var(--t-ok)}
+.rotulo{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t-muted)}
+.prox h2{font-size:20px;margin:6px 0}
+.prox a{color:var(--m)}
+.fazer{min-height:52px;font-size:17px;margin-top:10px}
+details.dia{margin-top:12px}
+details.dia summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px}
+details.dia summary::-webkit-details-marker{display:none}
+details.dia summary b{font-size:17px}
+.hj{font:600 11px var(--f-mono);padding:2px 8px;background:var(--m);color:var(--t-accent-ink)}
+.tar{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--t-line)}
+.tar input{width:24px;height:24px;margin-top:2px;flex:none;accent-color:var(--t-ok)}
+.tar label{flex:1;min-width:0}
+.tar.ok .tt{text-decoration:line-through;color:var(--t-muted)}
+.tar a{color:var(--m);overflow-wrap:anywhere}
+.tag{font:500 11px var(--f-mono);padding:2px 6px;border:1px solid var(--t-line);color:var(--t-muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--t-line);vertical-align:top}
+ul.c{margin:8px 0 0;padding-left:18px}ul.c li{margin:6px 0}
+ul.c a{color:var(--m)}
+textarea{width:100%;min-height:160px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--t-borda);background:var(--t-bg);color:var(--t-ink);border-radius:var(--raio)}
+input[type=date]{font:inherit;font-size:16px;padding:8px;min-height:44px;border:1px solid var(--t-borda);background:var(--t-bg);color:var(--t-ink);border-radius:var(--raio)}
+</style>
+<link rel="stylesheet" href="assets/modulos.css">
+<link rel="stylesheet" href="assets/extras.css">
+<link rel="stylesheet" href="assets/mobile.css">
+<link rel="stylesheet" href="assets/rd.css">
+<link rel="stylesheet" href="assets/rd-estudos.css">
+<script src="assets/rascunho.js" defer></script>
+</head>
+<body class="t">
+<main>
+  <h1>DP-700 relâmpago</h1>
+  <p class="sub">Fabric Data Engineer Associate em 6 dias, só com material oficial da Microsoft. Um passo de cada vez: o próximo está logo abaixo.</p>
+  <div id="topo"></div>
+  <div id="dias"></div>
+  <details class="cartao" id="prova">
+    <summary><b>Como é a prova</b></summary>
+    <table>
+      <tr><th>Duração</th><td>100 minutos. Nota mínima: 700.</td></tr>
+      <tr><th>Consulta</th><td>O Microsoft Learn fica aberto durante a prova (tudo em learn.microsoft.com, menos Q&amp;A, simulados e o seu perfil). O relógio não para: use só quando travar.</td></tr>
+      <tr><th>Pausa</th><td>Pode pausar, mas o relógio continua e você não volta às questões vistas antes da pausa.</td></tr>
+      <tr><th>Idioma</th><td>Tem português (Brasil), mas as traduções saem cerca de 8 semanas depois de cada mudança na versão em inglês, e a última foi em 19/10/2026. Os termos do Fabric aparecem em inglês no portal e na documentação.</td></tr>
+      <tr><th>Conteúdo</th><td>A maioria das questões é sobre recursos já lançados (GA). Recursos em preview podem cair se forem muito usados.</td></tr>
+      <tr><th>Se não passar</th><td>Dá para refazer 24 horas depois da primeira tentativa.</td></tr>
+    </table>
+    <div id="secoes"></div>
+    <p class="mini">Fontes: <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700">guia de estudo</a>, <a href="https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/">página da certificação</a> e <a href="https://learn.microsoft.com/en-us/credentials/support/exam-duration-exam-experience">duração e experiência da prova</a> (lidos em 10/12/2026).</p>
+  </details>
+  <details class="cartao" id="consulta">
+    <summary><b>Mapa de consulta no Learn</b></summary>
+    <p class="mini">Páginas oficiais para abrir durante a prova quando uma questão travar. Abra cada uma pelo menos uma vez antes, para saber onde fica cada coisa.</p>
+    <ul class="c" id="lista-consulta"></ul>
+  </details>
+  <details class="cartao" open>
+    <summary><b>Caderno de erros</b></summary>
+    <p class="mini">Uma linha por erro: o tema e o que a resposta certa ensina. Salva sozinho.</p>
+    <textarea id="notas" aria-label="Caderno de erros"></textarea>
+  </details>
+</main>
+
+<script src="assets/dp700.js"></script>
+<script>
+(function(){
+'use strict';
+var K=window.CP_DP700, ref=null, C={}, escrita=Promise.resolve(), ultimoSalvar=0;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dm(s){return s.slice(8)+'/'+s.slice(5,7)}
+function semana(s){return K.parse(s).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}
+function link(t){return t.link?'<a href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.titulo)+'</a>':esc(t.titulo)}
+function olhar(s){return esc(s).replace(/(https:\/\/[^\s]+)/g,'<a href="$1" target="_blank" rel="noopener">link</a>')}
+
+function salvar(patch){
+  Object.keys(patch).forEach(function(k){C[k]=patch[k]});
+  ultimoSalvar=Date.now(); render();
+  if(!ref)return;
+  escrita=escrita.then(function(){return ref.update(patch)}).catch(function(e){console.error('falha ao salvar',e)}).then(function(){ultimoSalvar=Date.now()});
+}
+
+function render(){
+  var hoje=new Date(), k=K.iso(hoje), e=K.estado(C,hoje), f=C.feitas||{}, p=e.prox;
+  var fp=e.faltamProva, quando=fp>1?'Prova em '+fp+' dias':fp===1?'Prova amanhã':fp===0?'Prova hoje. Você estudou para isso.':'Data da prova já passou';
+  $('#topo').innerHTML='<div class="cartao prox"><div class="row"><span class="rotulo">Próximo passo</span><span class="sp"></span><span class="mini">'+e.feitas+' de '+e.total+' feitos</span></div>'+
+    (p?'<h2>'+link(p)+'</h2><div class="mini">'+p.min+' min · '+semana(p.data)+' '+dm(p.data)+(e.atrasada?' · ficou de antes, sem problema: é só seguir daqui':'')+'</div><p style="margin:8px 0 0">'+olhar(p.olhar)+'</p>'+
+      '<button class="btn fazer" data-feito="'+p.id+'">Feito</button>':'<h2>Tudo feito. Agora é descansar e fazer a prova.</h2>')+
+    '<div class="barra" role="progressbar" aria-label="Progresso do plano" aria-valuenow="'+e.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+e.pct+'%"></i></div>'+
+    '<div class="row"><b>'+quando+'</b><span class="sp"></span><label class="mini row">Data da prova <input type="date" id="data-prova" value="'+esc(e.prova)+'"></label></div></div>';
+  var aberto={};document.querySelectorAll('details.dia').forEach(function(d){aberto[d.dataset.i]=d.open});
+  $('#dias').innerHTML=K.DIAS.map(function(d,i){
+    var ts=K.TAREFAS.filter(function(t){return t.dia===i}), ok=ts.filter(function(t){return !t.opc&&f[t.id]}).length, n=ts.filter(function(t){return !t.opc}).length;
+    var op=i in aberto?aberto[i]:d.data===k;
+    return '<details class="cartao dia" data-i="'+i+'"'+(op?' open':'')+'><summary><b>'+semana(d.data)+' '+dm(d.data)+' · '+esc(d.nome)+'</b>'+(d.data===k?'<span class="hj">HOJE</span>':'')+'<span class="sp"></span><span class="mini">'+esc(d.meta)+' · '+ok+'/'+n+'</span></summary>'+
+      ts.map(function(t){return '<div class="tar'+(f[t.id]?' ok':'')+'"><input type="checkbox" id="t-'+t.id+'" data-t="'+t.id+'"'+(f[t.id]?' checked':'')+'><label for="t-'+t.id+'"><span class="tt">'+link(t)+'</span> <span class="tag">'+t.min+' min</span>'+(t.opc?' <span class="tag">opcional</span>':'')+'<div class="mini">'+olhar(t.olhar)+'</div></label></div>'}).join('')+'</details>';
+  }).join('');
+  if(document.activeElement!==$('#notas'))$('#notas').value=C.notas||'';
+}
+
+$('#secoes').innerHTML='<table><tr><th>Bloco do guia</th><th>Peso</th><th>O que cobre</th></tr>'+K.SECOES.map(function(s){return '<tr><td>'+esc(s[0])+'</td><td>'+s[1]+'</td><td>'+esc(s[2])+'</td></tr>'}).join('')+'</table>';
+$('#lista-consulta').innerHTML=K.CONSULTA.map(function(c){return '<li><a href="'+esc(c[1])+'" target="_blank" rel="noopener">'+esc(c[0])+'</a></li>'}).join('');
+
+function marca(id,on){var f=Object.assign({},C.feitas||{});if(on)f[id]=K.iso(new Date());else delete f[id];salvar({feitas:f})}
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.dataset.t)marca(t.dataset.t,t.checked);
+  else if(t.id==='data-prova'&&/^\d{4}-\d{2}-\d{2}$/.test(t.value))salvar({prova:t.value});
+});
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-feito]');if(b)marca(b.dataset.feito,true)});
+var tm=null;
+$('#notas').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){salvar({notas:v})},800)});
+
+render();
+claude.use('db').then(function(db){
+  ref=db.doc('dp700/main');
+  ref.onSnapshot(function(s){if(Date.now()-ultimoSalvar<2500)return;C=s.exists?(s.data()||{}):{};render()});
+});
+})();
+</script>
+<script src="assets/modulo.js"></script>
+</body>
+</html>

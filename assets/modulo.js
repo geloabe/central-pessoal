@@ -1,6 +1,6 @@
 /* Faixa de topo + ícones dos módulos. Cada página define <html data-pg="..."> e carrega este arquivo. */
 (function(){
-  var NOMES={treino:'Treino',plano:'Plano alimentar',habitos:'Hábitos',grimorio:'Grimório',rota:'Rota Internacional',financeiro:'Financeiro',imovel:'Imóvel',negocios:'Negócios',desafios:'Desafios',cert:'Certificação',pdi:'PDI Snowfox',ingles:'Inglês',plat:'Plataformas de dados',esp:'Espanhol'};
+  var NOMES={treino:'Treino',plano:'Plano alimentar',habitos:'Hábitos',grimorio:'Grimório',rota:'Rota Internacional',financeiro:'Financeiro',imovel:'Imóvel',negocios:'Negócios',desafios:'Desafios',cert:'Certificação',pdi:'PDI Snowfox',ingles:'Inglês',plat:'Plataformas de dados',esp:'Espanhol',dp700:'DP-700'};
   var ICONES={
     treino:'<rect class="i1" x="5" y="13" width="6" height="22"/><rect class="i2" x="13" y="18" width="5" height="12"/><rect class="i0" x="18" y="22" width="12" height="4"/><rect class="i2" x="30" y="18" width="5" height="12"/><rect class="i1" x="37" y="13" width="6" height="22"/>',
     plano:'<circle class="i1" cx="24" cy="24" r="19"/><circle class="i0" cx="24" cy="24" r="12" opacity=".2"/><path class="i2" d="M24 11C34 14 35 25 24 37 13 25 14 14 24 11Z"/>',
@@ -17,6 +17,7 @@
     plat:'<path class="i1" d="M8 12V36C8 39.3 15.2 42 24 42S40 39.3 40 36V12Z"/><ellipse class="i2" cx="24" cy="12" rx="16" ry="6"/><path class="s1" d="M8 24C8 27.3 15.2 30 24 30S40 27.3 40 24"/>',
     financeiro:'<rect class="i1" x="6" y="32" width="36" height="9"/><rect class="i2" x="10" y="21" width="32" height="9"/><rect class="i0" x="14" y="10" width="28" height="9"/>'
   };
+  ICONES.dp700=ICONES.cert;
   window.CP_ICONE=function(id,size){return '<svg class="ic" viewBox="0 0 48 48" width="'+(size||30)+'" height="'+(size||30)+'" aria-hidden="true">'+ICONES[id]+'</svg>'};
   window.CP_NOMES=NOMES;
   var pg=document.documentElement.dataset.pg; if(!pg||!ICONES[pg]) return;
