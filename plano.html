@@ -313,7 +313,34 @@ details.calc summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
       <table><thead><tr><th>Data</th><th>Peso</th><th>%G</th><th>Cint.</th><th>Peito</th><th>Braço</th><th>Coxa</th><th></th></tr></thead>
       <tbody id="rows"><tr><td colspan="8">Carregando…</td></tr></tbody></table>
     </div>
-    <p class="note">Registro fotográfico (frente, lado, costas) a cada 4 semanas — guarde as fotos no seu aparelho; este painel não envia imagens.</p>
+    <div class="card" id="fotosGuia">
+      <h3>Como tirar as fotos <span class="tag">a cada 4 semanas</span></h3>
+      <p class="note" style="margin-top:0">Três fotos, sempre do mesmo jeito. O que vale é comparar uma rodada com a outra, então repetir tudo é mais importante do que a foto sair bonita.</p>
+      <p><b>Quando</b></p>
+      <ul style="padding-left:20px;margin:4px 0 12px">
+        <li>Mesmo dia da semana, de manhã, em jejum e depois de ir ao banheiro, antes de treinar.</li>
+        <li>Sem “bombar” o músculo e sem contrair a barriga: corpo relaxado, respirando normal.</li>
+      </ul>
+      <p><b>Roupa e lugar</b></p>
+      <ul style="padding-left:20px;margin:4px 0 12px">
+        <li>Short curto e justo (e top esportivo, se quiser). Sem camiseta, sem roupa larga, sem acessórios; cabelo preso.</li>
+        <li>Parede lisa e clara, luz de frente (janela ou luz do teto ligada). Nada de luz vindo de trás.</li>
+        <li>Celular na vertical, na altura do umbigo, a 2 ou 3 metros. Corpo inteiro, da cabeça aos pés. Sem zoom, sem modo retrato, sem filtro.</li>
+        <li>Marque o chão com fita para ficar no mesmo lugar toda vez, e apoie o celular num móvel ou use o timer de 10 s.</li>
+      </ul>
+      <p><b>As três posições</b></p>
+      <ol style="padding-left:20px;margin:4px 0 12px">
+        <li><b>Frente:</b> pés na largura dos ombros, braços soltos um pouco afastados do corpo, palmas viradas para a frente, olhar em frente.</li>
+        <li><b>Lado:</b> sempre o mesmo lado (por exemplo, o esquerdo para a câmera), braços cruzados na frente do peito ou levantados para não cobrir a barriga, postura natural.</li>
+        <li><b>Costas:</b> mesma pose da frente, de costas para a câmera.</li>
+      </ol>
+      <p><b>Para eu analisar</b></p>
+      <ul style="padding-left:20px;margin:4px 0 0">
+        <li>Salve em <code>Documentos\pessoal\fotos-corpo</code> com a data no nome: <code>2026-12-11-frente.jpg</code>, <code>…-lado.jpg</code>, <code>…-costas.jpg</code>. No iPhone, se vierem em .heic, mude em Ajustes › Câmera › Formatos › Mais compatível.</li>
+        <li>No Claude Code, peça: “analise as fotos de AAAA-MM-DD”, com sexo, idade e altura.</li>
+        <li>A estimativa de % de gordura por foto erra uns 4 a 6 pontos: olhe a tendência entre as rodadas, não um número isolado. As fotos ficam só no seu computador.</li>
+      </ul>
+    </div>
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
