@@ -5,8 +5,8 @@
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function n(x) { return Math.round(x).toLocaleString('pt-BR'); }
-  var ICO = { forca: '💪', vitalidade: '❤️', magia: '🔮', riqueza: '💰', disciplina: '🛡️', sabedoria: '📖', ambicao: '🚀' };
-  var QICO = { treino: '🏋️', habitos: '🪥', comida: '🍽️', agua: '💧', estudo: '📚', foco: '🎯', magia: '🔮' };
+  var ICO = { forca: '💪', vitalidade: '❤️', magia: '🔮', riqueza: '💰', disciplina: '🛡️', sabedoria: '📖', idiomas: '🌎', ambicao: '🚀' };
+  var QICO = { treino: '🏋️', habitos: '🪥', comida: '🍽️', agua: '💧', estudo: '📚', foco: '🎯', magia: '🔮', idioma: '🗣️' };
   var LIGA_ICO = ['🥉', '🥈', '🥇', '💠', '💎'];
   var RW = [], HIST = {}, db = null, J = null, carregou = false;
   function brl(v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }

@@ -22,7 +22,7 @@
   // Quanto vale cada coisa. Mais difícil vale mais, para não compensar "farmar" o fácil.
   var XP = { treino: 50, pr: 30, medida: 20, diaBomComida: 20, proteina: 10, agua: 10, habito: 10, desafioDia: 10, desafioFim: 100, foco: 15, aula: 40, aulaIngles: 30, grimorio: 15, candidatura: 20, marco: 50, parcela: 50 };
   var ATR = [['forca', 'Força', 'Treinos, recordes, medições e alongamento'], ['vitalidade', 'Saúde', 'Dentes, skincare, ômega 3, água e comida'], ['magia', 'Poder mágico', 'Estudos e registros do Grimório'],
-    ['riqueza', 'Riqueza', 'Dinheiro guardado e parcelas pagas'], ['sabedoria', 'Sabedoria', 'Aulas e idiomas'], ['disciplina', 'Disciplina', 'Outros hábitos, desafios e foco do dia'], ['ambicao', 'Ambição', 'Candidaturas']];
+    ['riqueza', 'Riqueza', 'Dinheiro guardado e parcelas pagas'], ['sabedoria', 'Sabedoria', 'Certificação, PDI e plataformas de dados'], ['idiomas', 'Idiomas', 'Inglês e espanhol'], ['disciplina', 'Disciplina', 'Outros hábitos, desafios e foco do dia'], ['ambicao', 'Ambição', 'Candidaturas']];
   // Hábito vai para o atributo pelo id/nome
   function atrHabito(h) {
     var t = (h.id + ' ' + (h.name || '')).toLowerCase();
@@ -34,13 +34,13 @@
   // Classe = atributo mais forte (nomes de dois gêneros)
   var CLASSE = { forca: ['BERSERKER', 'Sua força vem do corpo em movimento.'], vitalidade: ['DRUIDA', 'Você cuida da base: comida, água, energia.'], disciplina: ['ASCETA', 'Constância é o seu poder.'],
     magia: ['ARCANISTA', 'Seu poder vem dos estudos de magia.'], riqueza: ['MAGNATA', 'Você constrói patrimônio.'],
-    sabedoria: ['ANALISTA', 'Você evolui estudando.'], ambicao: ['ESTRATEGISTA', 'Você joga o jogo da carreira.'] };
+    sabedoria: ['ANALISTA', 'Você evolui estudando.'], idiomas: ['POLIGLOTA', 'Você abre portas falando outras línguas.'], ambicao: ['ESTRATEGISTA', 'Você joga o jogo da carreira.'] };
 
   var FORA = ['academia', 'agua', 'livro']; // mesmos que o motor de progresso ignora
 
   // Cada registro vira um evento {k: data, a: atributo, xp}. Sem data (aulas, desafios concluídos) entram só no total.
   function eventos(d, p) {
-    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, ev = [], sem = { forca: 0, vitalidade: 0, magia: 0, riqueza: 0, disciplina: 0, sabedoria: 0, ambicao: 0 };
+    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, ev = [], sem = { forca: 0, vitalidade: 0, magia: 0, riqueza: 0, disciplina: 0, sabedoria: 0, idiomas: 0, ambicao: 0 };
     function add(k, a, xp) { k = String(k || '').slice(0, 10); if (ok(k)) ev.push({ k: k, a: a, xp: xp }); else sem[a] += xp; }
     (d.sessions || []).forEach(function (s) { add(s.dateISO, 'forca', XP.treino); });
     (p.treino.prs || []).forEach(function (r) { add(r.data, 'forca', XP.pr); });
@@ -57,18 +57,20 @@
     sem.riqueza += Math.round((p.financeiro.guardado || 0) / 10); // 1 ponto a cada R$ 10 guardados
     (d.apps || []).forEach(function (a) { if (a.appliedAt) add(a.appliedAt, 'ambicao', XP.candidatura); });
     sem.disciplina += (p.desafios.concluidos || 0) * XP.desafioFim;
-    sem.sabedoria += ((p.cert.feitas || 0) + (p.pdi.feitas || 0) + (p.plat.completas || 0) + (p.esp.completas || 0)) * XP.aula + ((p.ingles.aulasTotal || 0) + (p.ingles.cursoTotal || 0)) * XP.aulaIngles;
+    sem.sabedoria += ((p.cert.feitas || 0) + (p.pdi.feitas || 0) + (p.plat.completas || 0)) * XP.aula;
+    sem.idiomas += (p.esp.completas || 0) * XP.aula + ((p.ingles.aulasTotal || 0) + (p.ingles.cursoTotal || 0)) * XP.aulaIngles;
     return { ev: ev, sem: sem };
   }
 
   function missoes(p) {
     var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, BOM = P ? P.BOM_MIN : 4, hb = p.habitos;
-    var estudo = p.cert.hoje + p.pdi.hoje + p.plat.hoje + p.esp.hoje + (p.ingles.cursoHoje ? 1 : 0);
+    var estudo = p.cert.hoje + p.pdi.hoje + p.plat.hoje, idioma = p.esp.hoje + (p.ingles.cursoHoje ? 1 : 0);
     var l = [
       { id: 'treino', nome: 'Treinar', xp: XP.treino, feito: p.treino.hoje > 0, href: 'treino.html', attr: 'forca', prog: p.treino.semana + ' na semana', freq: 'Diária', dif: 'Difícil', seq: p.treino.semana },
       { id: 'comida', nome: 'Comer bem: ' + BOM + ' refeições', xp: XP.diaBomComida, feito: p.refeicoes.hoje >= BOM, href: 'plano.html', attr: 'vitalidade', prog: p.refeicoes.hoje + ' / ' + BOM, freq: 'Diária', dif: 'Médio', seq: p.refeicoes.sequencia },
       { id: 'agua', nome: 'Beber ' + (AG / 1000).toString().replace('.', ',') + ' L de água', xp: XP.agua, feito: p.agua.hoje >= AG, href: 'index.html#agua', attr: 'vitalidade', prog: (Math.round(p.agua.hoje / 100) / 10).toString().replace('.', ',') + ' / ' + (AG / 1000).toString().replace('.', ',') + ' L', freq: 'Diária', dif: 'Fácil', seq: p.agua.sequencia },
-      { id: 'estudo', nome: 'Estudar uma aula', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: estudo + ' / 1', freq: 'Diária', dif: 'Difícil', seq: 0 }
+      { id: 'estudo', nome: 'Estudar carreira', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: 'Certificação, PDI ou plataformas', freq: 'Diária', dif: 'Difícil', seq: 0 },
+      { id: 'idioma', nome: 'Praticar idiomas', xp: XP.aulaIngles, feito: idioma > 0, href: 'ingles.html', attr: 'idiomas', prog: 'Inglês ou espanhol', freq: 'Diária', dif: 'Médio', seq: 0 }
     ];
     l.push({ id: 'magia', nome: 'Estudar magia', xp: XP.grimorio, feito: !!p.grimorio.hoje, href: 'grimorio.html', attr: 'magia', prog: 'Grimório', freq: 'Diária', dif: 'Médio', seq: p.grimorio.sequencia });
     if (hb.ativo && hb.totalHoje) l.splice(1, 0, { id: 'habitos', nome: 'Dentes e skincare', xp: XP.habito * hb.totalHoje, feito: hb.feitosHoje >= hb.totalHoje, href: 'habitos.html', attr: 'vitalidade', prog: hb.feitosHoje + ' / ' + hb.totalHoje, freq: 'Diária', dif: 'Fácil', seq: hb.sequencia });

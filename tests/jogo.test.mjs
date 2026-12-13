@@ -57,3 +57,15 @@ test('Grimório vira Poder mágico; dinheiro guardado e parcelas pagas viram Riq
   assert.equal(j.atributos.find((a) => a.id === 'riqueza').xp, J.XP.parcela + 100);
   assert.equal(j.guardado, 1000);
 });
+
+test('idiomas ficam separados dos estudos de carreira', () => {
+  const d = {};
+  const p = P.calcular(d, hoje);
+  p.esp = { ...p.esp, completas: 2, hoje: 1 };
+  p.cert = { ...p.cert, feitas: 1 };
+  const j = J.calcular(d, p, hoje);
+  assert.equal(j.atributos.find((a) => a.id === 'idiomas').xp, 2 * J.XP.aula);
+  assert.equal(j.atributos.find((a) => a.id === 'sabedoria').xp, J.XP.aula);
+  assert.equal(j.missoes.find((m) => m.id === 'idioma').feito, true);
+  assert.equal(j.missoes.find((m) => m.id === 'estudo').feito, false);
+});

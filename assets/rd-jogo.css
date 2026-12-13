@@ -76,6 +76,7 @@ a.quest:hover{border-color:var(--t-accent)}
 .spark i{flex:1;background:var(--t-accent);opacity:.85;border-radius:1px}
 .spark i.z{background:#2A1E16;opacity:1}
 .st-riqueza b{color:var(--t-accent2)}.st-magia b{color:#C49BFF}.st-vitalidade b{color:#FF7E8A}
+.q-idiomas{--art:radial-gradient(70% 120% at 85% 50%,#136A6E,#082224)}
 .q-magia{--art:radial-gradient(70% 120% at 85% 50%,#5A2A8A,#1A0D2A)}
 .q-riqueza{--art:radial-gradient(70% 120% at 85% 50%,#8A6512,#2A1E07)}
 .st+.st{border-top:1px solid var(--t-line)}
