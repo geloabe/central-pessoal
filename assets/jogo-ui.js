@@ -34,7 +34,7 @@
     if (!(window.CP_DADOS && CP_DADOS.falhas)) { localStorage.setItem('cp-jogo-xp', j.xp); localStorage.setItem('cp-jogo-nv', nv.nivel); } // carga parcial daria ganho falso
     el.innerHTML =
       '<div class="chips-hud"><span title="Dias seguidos">🔥 ' + j.sequencia + '</span><span title="Conquistas">🏆 ' + j.marcosOk + '</span><span title="XP total">⚡ ' + n(j.xp) + '</span><span class="sp"></span><span class="rk">RANK ' + j.rank.letra + '</span></div>' +
-      '<div class="hero"><div class="av"><img src="assets/jogo/avatar.svg" alt="Seu avatar"></div>' +
+      '<div class="hero"><div class="av"><img src="assets/jogo/avatar.jpg" alt="Seu avatar"></div>' +
       '<div class="hx"><div class="dia">DIA ' + j.diasAtivos + '</div><div class="cls">' + esc(j.classe.nome) + '</div><div class="mini">' + esc(j.classe.frase) + '</div></div></div>' +
       '<div class="lvl"><div class="box"><b>' + nv.nivel + '</b><span>NÍVEL</span></div><div class="lx"><div class="tot">' + n(j.xp) + ' <small>XP</small></div>' + seg(nv.pct, 24) + '<div class="mini">' + n(nv.falta) + ' XP para o nível ' + (nv.nivel + 1) + ' · hoje +' + n(j.xpHoje) + ' XP</div></div></div>' + ganho;
   }
