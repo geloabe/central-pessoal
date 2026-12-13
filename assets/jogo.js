@@ -20,18 +20,27 @@
   function rank(n) { var r = RANKS[0]; RANKS.forEach(function (x) { if (n >= x[0]) r = x; }); return { letra: r[1], titulo: r[2], prox: (RANKS[RANKS.indexOf(r) + 1] || [null])[0] }; }
 
   // Quanto vale cada coisa. Mais difícil vale mais, para não compensar "farmar" o fácil.
-  var XP = { treino: 50, pr: 30, medida: 20, diaBomComida: 20, proteina: 10, agua: 10, habito: 10, desafioDia: 10, desafioFim: 100, foco: 15, aula: 40, aulaIngles: 30, grimorio: 15, candidatura: 20, marco: 50 };
-  var ATR = [['forca', 'Força', 'Treinos, recordes e medições'], ['vitalidade', 'Vitalidade', 'Alimentação e água'], ['disciplina', 'Disciplina', 'Hábitos, desafios e foco do dia'],
-    ['sabedoria', 'Sabedoria', 'Aulas, idiomas e Grimório'], ['ambicao', 'Ambição', 'Candidaturas']];
+  var XP = { treino: 50, pr: 30, medida: 20, diaBomComida: 20, proteina: 10, agua: 10, habito: 10, desafioDia: 10, desafioFim: 100, foco: 15, aula: 40, aulaIngles: 30, grimorio: 15, candidatura: 20, marco: 50, parcela: 50 };
+  var ATR = [['forca', 'Força', 'Treinos, recordes, medições e alongamento'], ['vitalidade', 'Saúde', 'Dentes, skincare, ômega 3, água e comida'], ['magia', 'Poder mágico', 'Estudos e registros do Grimório'],
+    ['riqueza', 'Riqueza', 'Dinheiro guardado e parcelas pagas'], ['sabedoria', 'Sabedoria', 'Aulas e idiomas'], ['disciplina', 'Disciplina', 'Outros hábitos, desafios e foco do dia'], ['ambicao', 'Ambição', 'Candidaturas']];
+  // Hábito vai para o atributo pelo id/nome
+  function atrHabito(h) {
+    var t = (h.id + ' ' + (h.name || '')).toLowerCase();
+    if (/yoga|along|pausa_ativa|exerc|caminh|flex|corrid/.test(t)) return 'forca';
+    if (/magia|ritual|tarot|reza|ora[cç]|vela|umbanda|hoodoo|banho de/.test(t)) return 'magia';
+    if (/bucal|dente|escov|skin|pele|omega|ômega|vitamina|sono|dormir|respir|medit|cravo|agua|água/.test(t)) return 'vitalidade';
+    return 'disciplina';
+  }
   // Classe = atributo mais forte (nomes de dois gêneros)
   var CLASSE = { forca: ['BERSERKER', 'Sua força vem do corpo em movimento.'], vitalidade: ['DRUIDA', 'Você cuida da base: comida, água, energia.'], disciplina: ['ASCETA', 'Constância é o seu poder.'],
-    sabedoria: ['ARCANISTA', 'Você evolui estudando.'], ambicao: ['ESTRATEGISTA', 'Você joga o jogo da carreira.'] };
+    magia: ['ARCANISTA', 'Seu poder vem dos estudos de magia.'], riqueza: ['MAGNATA', 'Você constrói patrimônio.'],
+    sabedoria: ['ANALISTA', 'Você evolui estudando.'], ambicao: ['ESTRATEGISTA', 'Você joga o jogo da carreira.'] };
 
   var FORA = ['academia', 'agua', 'livro']; // mesmos que o motor de progresso ignora
 
   // Cada registro vira um evento {k: data, a: atributo, xp}. Sem data (aulas, desafios concluídos) entram só no total.
   function eventos(d, p) {
-    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, ev = [], sem = { forca: 0, vitalidade: 0, disciplina: 0, sabedoria: 0, ambicao: 0 };
+    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, ev = [], sem = { forca: 0, vitalidade: 0, magia: 0, riqueza: 0, disciplina: 0, sabedoria: 0, ambicao: 0 };
     function add(k, a, xp) { k = String(k || '').slice(0, 10); if (ok(k)) ev.push({ k: k, a: a, xp: xp }); else sem[a] += xp; }
     (d.sessions || []).forEach(function (s) { add(s.dateISO, 'forca', XP.treino); });
     (p.treino.prs || []).forEach(function (r) { add(r.data, 'forca', XP.pr); });
@@ -40,11 +49,12 @@
     (d.agua || []).forEach(function (r) { if (r && num(r.ml) >= AG) add(r.date, 'vitalidade', XP.agua); });
     var cfg = (d.habitos && d.habitos.config) || {}, rec = (d.habitos && d.habitos.records) || {};
     var hs = (cfg.habits || []).filter(function (h) { return FORA.indexOf(h.id) < 0; });
-    Object.keys(rec).forEach(function (k) { var r = rec[k] || {}; hs.forEach(function (h) { var v = r[h.id]; if (h.kind === 'boolean' ? !!v : num(v) >= h.target) add(k, 'disciplina', XP.habito); }); });
+    Object.keys(rec).forEach(function (k) { var r = rec[k] || {}; hs.forEach(function (h) { var v = r[h.id]; if (h.kind === 'boolean' ? !!v : num(v) >= h.target) add(k, atrHabito(h), XP.habito); }); });
     (d.desafios || []).forEach(function (x) { Object.keys(x.feitos || {}).forEach(function (k) { if (x.feitos[k]) add(k, 'disciplina', XP.desafioDia); }); });
     (d.foco || []).forEach(function (x) { if (x && x.feito && x.texto) add(x.date, 'disciplina', XP.foco); });
-    var gd = {}; ((d.grimorio && d.grimorio.entries) || []).forEach(function (e) { if (e.date) gd[String(e.date).slice(0, 10)] = 1; });
-    Object.keys(gd).forEach(function (k) { add(k, 'sabedoria', XP.grimorio); });
+    ((d.grimorio && d.grimorio.entries) || []).forEach(function (e) { add(e.date, 'magia', XP.grimorio); }); // cada registro de estudo/prática conta
+    var pg = (d.imvAc && d.imvAc.pagas) || {}; Object.keys(pg).forEach(function (id) { add(pg[id] && pg[id].d, 'riqueza', XP.parcela); });
+    sem.riqueza += Math.round((p.financeiro.guardado || 0) / 10); // 1 ponto a cada R$ 10 guardados
     (d.apps || []).forEach(function (a) { if (a.appliedAt) add(a.appliedAt, 'ambicao', XP.candidatura); });
     sem.disciplina += (p.desafios.concluidos || 0) * XP.desafioFim;
     sem.sabedoria += ((p.cert.feitas || 0) + (p.pdi.feitas || 0) + (p.plat.completas || 0) + (p.esp.completas || 0)) * XP.aula + ((p.ingles.aulasTotal || 0) + (p.ingles.cursoTotal || 0)) * XP.aulaIngles;
@@ -60,7 +70,8 @@
       { id: 'agua', nome: 'Beber ' + (AG / 1000).toString().replace('.', ',') + ' L de água', xp: XP.agua, feito: p.agua.hoje >= AG, href: 'index.html#agua', attr: 'vitalidade', prog: (Math.round(p.agua.hoje / 100) / 10).toString().replace('.', ',') + ' / ' + (AG / 1000).toString().replace('.', ',') + ' L', freq: 'Diária', dif: 'Fácil', seq: p.agua.sequencia },
       { id: 'estudo', nome: 'Estudar uma aula', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: estudo + ' / 1', freq: 'Diária', dif: 'Difícil', seq: 0 }
     ];
-    if (hb.ativo && hb.totalHoje) l.splice(1, 0, { id: 'habitos', nome: 'Hábitos do dia', xp: XP.habito * hb.totalHoje, feito: hb.feitosHoje >= hb.totalHoje, href: 'habitos.html', attr: 'disciplina', prog: hb.feitosHoje + ' / ' + hb.totalHoje, freq: 'Diária', dif: 'Fácil', seq: hb.sequencia });
+    l.push({ id: 'magia', nome: 'Estudar magia', xp: XP.grimorio, feito: !!p.grimorio.hoje, href: 'grimorio.html', attr: 'magia', prog: 'Grimório', freq: 'Diária', dif: 'Médio', seq: p.grimorio.sequencia });
+    if (hb.ativo && hb.totalHoje) l.splice(1, 0, { id: 'habitos', nome: 'Dentes e skincare', xp: XP.habito * hb.totalHoje, feito: hb.feitosHoje >= hb.totalHoje, href: 'habitos.html', attr: 'vitalidade', prog: hb.feitosHoje + ' / ' + hb.totalHoje, freq: 'Diária', dif: 'Fácil', seq: hb.sequencia });
     if (p.foco.hoje) l.push({ id: 'foco', nome: p.foco.hoje.texto, xp: XP.foco, feito: p.foco.feito, href: 'index.html#foco', attr: 'disciplina', prog: 'Foco do dia', freq: 'Hoje', dif: 'Médio', seq: 0 });
     return l;
   }
@@ -93,7 +104,8 @@
     var at = ATR.map(function (a) {
       var xp = E.sem[a[0]] + ev.filter(function (e) { return e.a === a[0]; }).reduce(function (s, e) { return s + e.xp; }, 0);
       var semana = ev.filter(function (e) { return e.a === a[0] && (hoje - new Date(e.k + 'T12:00:00')) / 864e5 < 7; }).reduce(function (s, e) { return s + e.xp; }, 0);
-      return { id: a[0], nome: a[1], de: a[2], xp: xp, semana: semana, nv: nivel(xp, 0.5) };
+      var serie = []; for (var w = 7; w >= 0; w--) { serie.push(ev.filter(function (e) { var dd = (hoje - new Date(e.k + 'T12:00:00')) / 864e5; return e.a === a[0] && dd >= w * 7 && dd < (w + 1) * 7; }).reduce(function (s, e) { return s + e.xp; }, 0)); }
+      return { id: a[0], nome: a[1], de: a[2], xp: xp, semana: semana, serie: serie, nv: nivel(xp, 0.5) };
     });
     var marcosOk = p.marcos.filter(function (m) { return m.ok; }).length;
     var xp = at.reduce(function (a, x) { return a + x.xp; }, 0) + marcosOk * XP.marco;
@@ -104,7 +116,7 @@
       xpHoje: ev.filter(function (e) { return e.k === hk; }).reduce(function (a, e) { return a + e.xp; }, 0),
       classe: top && top.xp > 0 ? { id: top.id, nome: CLASSE[top.id][0], frase: CLASSE[top.id][1] } : { id: '', nome: 'INICIANTE', frase: 'Faça a primeira missão para descobrir sua classe.' },
       diasAtivos: Object.keys(dias).length, sequencia: sq.seq, melhorSeq: sq.melhor,
-      temporada: temporada(ev, hoje), chefe: chefe(p, hoje), marcos: p.marcos, marcosOk: marcosOk, XP: XP };
+      temporada: temporada(ev, hoje), chefe: chefe(p, hoje), guardado: p.financeiro.guardado || 0, marcos: p.marcos, marcosOk: marcosOk, XP: XP };
   }
 
   var api = { calcular: calcular, nivel: nivel, rank: rank, base: base, XP: XP, LIGAS: LIGAS };

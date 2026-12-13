@@ -70,11 +70,18 @@ a.quest:hover{border-color:var(--t-accent)}
 
 /* atributos (números grandes) */
 #rating .stats{border:1px solid var(--t-line);border-radius:16px;background:var(--t-surface);overflow:hidden}
-.st{display:grid;grid-template-columns:32px 1fr auto auto;align-items:center;gap:10px;padding:12px 14px}
+.st{display:grid;grid-template-columns:30px 1fr 56px auto;align-items:center;gap:10px;padding:12px 14px}
+.st .vx{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:26px}
+.spark i{flex:1;background:var(--t-accent);opacity:.85;border-radius:1px}
+.spark i.z{background:#2A1E16;opacity:1}
+.st-riqueza b{color:var(--t-accent2)}.st-magia b{color:#C49BFF}.st-vitalidade b{color:#FF7E8A}
+.q-magia{--art:radial-gradient(70% 120% at 85% 50%,#5A2A8A,#1A0D2A)}
+.q-riqueza{--art:radial-gradient(70% 120% at 85% 50%,#8A6512,#2A1E07)}
 .st+.st{border-top:1px solid var(--t-line)}
 .st .si{font-size:20px}
 .st .sn{font:700 13px var(--f-mono);letter-spacing:.12em}
-.st .sn small{display:block;font-size:11px;color:var(--t-muted);letter-spacing:.06em;margin-top:2px}
+.st .sn{min-width:0}.st .sn small{display:block;font:500 11.5px/1.3 var(--f-texto);color:var(--t-muted);letter-spacing:0;margin-top:3px}
 .st .up{font:700 12px var(--f-mono);color:var(--t-ok)}
 .st b{font:900 34px/1 var(--f-titulo);font-stretch:125%;min-width:3ch;text-align:right}
 

@@ -5,10 +5,17 @@
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function n(x) { return Math.round(x).toLocaleString('pt-BR'); }
-  var ICO = { forca: '💪', vitalidade: '🥗', disciplina: '🛡️', sabedoria: '📖', ambicao: '🚀' };
-  var QICO = { treino: '🏋️', habitos: '✅', comida: '🍽️', agua: '💧', estudo: '📚', foco: '🎯' };
+  var ICO = { forca: '💪', vitalidade: '❤️', magia: '🔮', riqueza: '💰', disciplina: '🛡️', sabedoria: '📖', ambicao: '🚀' };
+  var QICO = { treino: '🏋️', habitos: '🪥', comida: '🍽️', agua: '💧', estudo: '📚', foco: '🎯', magia: '🔮' };
   var LIGA_ICO = ['🥉', '🥈', '🥇', '💠', '💎'];
-  var RW = [], db = null, J = null;
+  var RW = [], HIST = {}, db = null, J = null, carregou = false;
+  function brl(v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+  function spark(l) { var mx = Math.max.apply(null, l.concat([1])); return '<span class="spark" aria-hidden="true">' + l.map(function (v) { return '<i style="height:' + Math.max(8, Math.round(v / mx * 100)) + '%"' + (v ? '' : ' class="z"') + '></i>'; }).join('') + '</span>'; }
+  function dinheiro() { // variação do dinheiro guardado desde a foto mais antiga dos últimos 30 dias
+    var ks = Object.keys(HIST).sort(), lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), base = ks.filter(function (k) { return k >= lim; })[0];
+    if (!J || !base || base === ks[ks.length - 1] && HIST[base] === J.guardado) return '';
+    var dv = J.guardado - HIST[base]; return dv ? (dv > 0 ? ' · ▲ ' : ' · ▼ ') + brl(Math.abs(dv)) + ' desde ' + base.slice(8) + '/' + base.slice(5, 7) : '';
+  }
 
   function seg(pct, total) { // barra segmentada (estilo HUD)
     var on = Math.round(Math.max(0, Math.min(100, pct)) / 100 * total), h = '';
@@ -55,10 +62,11 @@
 
   function rating(j) {
     var el = $('#rating'); if (!el) return;
-    el.innerHTML = '<div class="cab-sec"><h2>Seus atributos</h2><span class="mini">nos últimos 7 dias</span></div><div class="stats">' +
+    el.innerHTML = '<div class="cab-sec"><h2>Seus atributos</h2><span class="mini">▲ = últimos 7 dias · barras = 8 semanas</span></div><div class="stats">' +
       j.atributos.map(function (a) {
-        return '<div class="st st-' + a.id + '"><span class="si" aria-hidden="true">' + ICO[a.id] + '</span><span class="sn">' + a.nome.toUpperCase() + '<small>nv ' + a.nv.nivel + '</small></span>' +
-          (a.semana ? '<span class="up">▲ ' + n(a.semana) + '</span>' : '<span></span>') + '<b>' + n(a.xp) + '</b></div>';
+        var sub = a.id === 'riqueza' ? brl(j.guardado) + ' guardado' + dinheiro() : 'nv ' + a.nv.nivel + ' · ' + a.de;
+        return '<div class="st st-' + a.id + '"><span class="si" aria-hidden="true">' + ICO[a.id] + '</span><span class="sn">' + a.nome.toUpperCase() + '<small>' + esc(sub) + '</small></span>' +
+          spark(a.serie) + '<span class="vx">' + (a.semana ? '<span class="up">▲ ' + n(a.semana) + '</span>' : '') + '<b>' + n(a.xp) + '</b></span></div>';
       }).join('') + '</div>';
   }
 
@@ -92,7 +100,13 @@
       }).join('') : '<div class="mini">Nenhuma ainda. Escolha um prêmio e o nível para liberar.</div>') +
       '<form class="add" id="addRw"><input name="t" placeholder="Ex.: jantar fora, tênis novo" required maxlength="80" aria-label="Recompensa"><input name="n" type="number" min="2" max="99" placeholder="Nível" required aria-label="Nível"><button>Adicionar</button></form>';
   }
-  async function salvaRw() { try { await db.doc('jogo/main').set({ recompensas: RW }); } catch (e) { alert('Não consegui salvar a recompensa. Tente de novo.'); } }
+  async function salvaRw() { try { await db.doc('jogo/main').set({ recompensas: RW, hist: HIST }); } catch (e) { alert('Não consegui salvar. Tente de novo.'); } }
+  function fotoDinheiro() { // guarda o valor do dia quando muda, para mostrar a variação depois
+    if (!carregou || !db || !J || !(J.guardado > 0)) return;
+    var ks = Object.keys(HIST).sort(), ult = ks.length ? HIST[ks[ks.length - 1]] : null, hj = new Date().toISOString().slice(0, 10);
+    if (ult === J.guardado) return;
+    HIST[hj] = J.guardado; salvaRw();
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#recompensas button[data-res],#recompensas button[data-del]'); if (!b || !db) return;
     if (b.dataset.res) RW.forEach(function (x) { if (x.id === b.dataset.res) { x.resgatada = true; x.em = new Date().toISOString().slice(0, 10); } });
@@ -108,9 +122,9 @@
 
   window.CP_JOGO_UI = {
     carregarRecompensas: async function () {
-      try { db = await claude.use('db'); var s = await db.doc('jogo/main').get(); RW = (s.exists && s.data().recompensas) || []; } catch (e) { }
-      recompensas();
+      try { db = await claude.use('db'); var s = await db.doc('jogo/main').get(); RW = (s.exists && s.data().recompensas) || []; HIST = (s.exists && s.data().hist) || {}; carregou = true; } catch (e) { }
+      recompensas(); if (J) { rating(J); fotoDinheiro(); }
     },
-    render: function (j) { J = j; hud(j); missoes(j); chefe(j); rating(j); temporada(j); conquistas(j); recompensas(); }
+    render: function (j) { J = j; hud(j); missoes(j); chefe(j); rating(j); temporada(j); conquistas(j); recompensas(); fotoDinheiro(); }
   };
 })();

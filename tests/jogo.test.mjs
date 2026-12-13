@@ -37,11 +37,23 @@ test('XP soma treinos, hábitos e marcos, e missão do dia marca feito', () => {
     habitos: { config: { habits: [{ id: 'omega3', name: 'Ômega 3', kind: 'boolean', freq: 'day', target: 1 }] }, records: { '2026-12-12': { omega3: true }, '2026-12-13': { omega3: true } } }
   };
   const p = P.calcular(d, hoje), j = J.calcular(d, p, hoje);
-  const forca = j.atributos.find((a) => a.id === 'forca'), disc = j.atributos.find((a) => a.id === 'disciplina');
+  const forca = j.atributos.find((a) => a.id === 'forca'), disc = j.atributos.find((a) => a.id === 'vitalidade'); // ômega 3 conta como Saúde
   assert.equal(forca.xp, 2 * J.XP.treino);
   assert.equal(disc.xp, 2 * J.XP.habito);
   const marcos = p.marcos.filter((m) => m.ok).length;
   assert.equal(j.xp, 2 * J.XP.treino + 2 * J.XP.habito + marcos * J.XP.marco);
   assert.equal(j.missoes.find((m) => m.id === 'treino').feito, true);
   assert.equal(j.missoes.find((m) => m.id === 'habitos').feito, true);
+});
+
+test('Grimório vira Poder mágico; dinheiro guardado e parcelas pagas viram Riqueza', () => {
+  const d = {
+    grimorio: { entries: [{ date: '2026-12-12', text: 'a' }, { date: '2026-12-12', text: 'b' }] },
+    imvAc: { pagas: { 'pre-1': { d: '2026-12-10', v: 350 } } },
+    investEntries: { reserva: 1000 }
+  };
+  const p = P.calcular(d, hoje), j = J.calcular(d, p, hoje);
+  assert.equal(j.atributos.find((a) => a.id === 'magia').xp, 2 * J.XP.grimorio);
+  assert.equal(j.atributos.find((a) => a.id === 'riqueza').xp, J.XP.parcela + 100);
+  assert.equal(j.guardado, 1000);
 });
