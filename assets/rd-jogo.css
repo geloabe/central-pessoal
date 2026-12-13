@@ -1,0 +1,118 @@
+/* Telas do jogo na home (assets/jogo-ui.js). Carregado por último. */
+body.home .cab-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 0 10px}
+body.home .cab-sec h2,body.home h2.sec{font:850 22px/1.1 var(--f-titulo);font-stretch:125%;text-transform:uppercase;letter-spacing:.01em;color:var(--t-ink);margin:0}
+body.home h2.sec{margin-top:10px}
+body.home .mini{color:var(--t-muted)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;height:12px;margin:8px 0 6px}
+.seg i{background:#2A1E16;border-radius:2px}
+.seg i.on{background:var(--t-accent);box-shadow:0 0 8px rgba(255,106,26,.45)}
+
+/* HUD */
+#hud{display:block;padding:14px;border:1px solid var(--t-line);border-radius:18px;background:radial-gradient(120% 90% at 100% 0%,rgba(255,106,26,.22),transparent 60%),linear-gradient(180deg,#1A120C,#110C09)}
+.chips-hud{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chips-hud span{font:700 13px var(--f-mono);padding:6px 10px;border:1px solid var(--t-borda);border-radius:999px;background:#120D0A;color:var(--t-ink)}
+.chips-hud span:first-child{border-color:var(--t-accent);color:var(--t-accent)}
+.chips-hud .sp{flex:1;border:0;background:none;padding:0}
+.chips-hud .rk{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accent-ink)}
+.hero{display:flex;gap:14px;align-items:center;margin-top:14px}
+.hero .av{flex:none;width:96px;height:96px;border-radius:50%;padding:3px;background:conic-gradient(var(--t-accent),var(--t-accent2),var(--t-accent))}
+.hero .av img{width:100%;height:100%;border-radius:50%;display:block;background:#1A0F09}
+@media (prefers-reduced-motion:no-preference){.hero .av{animation:aura 3s ease-in-out infinite}@keyframes aura{50%{box-shadow:0 0 22px 2px rgba(255,106,26,.5)}}}
+.hero .dia{font:900 34px/1 var(--f-titulo);font-stretch:125%;letter-spacing:-.01em}
+.hero .cls{font:700 13px var(--f-mono);letter-spacing:.14em;color:var(--t-accent);margin:6px 0 2px}
+.lvl{display:flex;gap:12px;align-items:stretch;margin-top:14px}
+.lvl .box{flex:none;width:84px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--t-accent);color:var(--t-accent-ink);border-radius:12px 12px 12px 2px}
+.lvl .box b{font:900 38px/1 var(--f-titulo);font-stretch:125%}
+.lvl .box span{font:700 11px var(--f-mono);letter-spacing:.12em}
+.lvl .lx{flex:1;min-width:0}
+.lvl .tot{font:900 26px/1 var(--f-titulo);font-stretch:125%;text-align:right}
+.lvl .tot small{font:600 12px var(--f-mono);color:var(--t-muted)}
+.ganho{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(79,209,139,.12);border:1px solid var(--t-ok);font:700 14px var(--f-mono);color:var(--t-ok)}
+.ganho.up{background:rgba(255,106,26,.15);border-color:var(--t-accent);color:var(--t-accent)}
+@media (prefers-reduced-motion:no-preference){.ganho{animation:pula .6s ease-out}@keyframes pula{0%{transform:scale(.9);opacity:0}70%{transform:scale(1.03)}100%{transform:none;opacity:1}}}
+
+/* frase do dia (antiga saudação) mais discreta */
+body.home .destaque{padding:12px 16px!important;background:transparent!important;border:1px dashed var(--t-borda)!important;box-shadow:none!important}
+body.home .destaque h2{font:800 18px/1.25 var(--f-titulo)!important;font-stretch:110%!important;text-transform:none}
+body.home .destaque .pontos{display:none}
+
+/* missões: cartas com arte por atributo */
+#missoes{display:grid;gap:10px}
+a.quest{position:relative;display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border-radius:16px;overflow:hidden;color:var(--t-ink);text-decoration:none;border:1px solid var(--t-line);
+  background:linear-gradient(100deg,rgba(12,9,7,.96) 35%,rgba(12,9,7,.55)),var(--art)}
+a.quest .qi{position:absolute;right:96px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:58px;opacity:.28;pointer-events:none}
+a.quest .qt{flex:1;min-width:0;position:relative}
+a.quest b{display:block;font:850 18px/1.15 var(--f-titulo);font-stretch:112%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.quest .meta{display:block;font:600 12px var(--f-mono);color:var(--t-muted);margin-top:4px}
+a.quest .xp{position:relative;font:800 14px var(--f-mono);color:var(--t-accent2)}
+a.quest .ck{position:relative;flex:none;width:32px;height:32px;border-radius:8px;border:2px solid #5A4636;display:grid;place-items:center;font:900 18px var(--f-texto);color:var(--t-accent-ink);background:rgba(0,0,0,.35)}
+a.quest .fire{position:absolute;left:14px;top:8px;font:700 11px var(--f-mono);color:var(--t-accent)}
+a.quest .fire~.qt{padding-top:10px}
+a.quest.ok .ck{background:var(--t-accent);border-color:var(--t-accent)}
+a.quest.ok b{opacity:.6;text-decoration:line-through}
+a.quest:hover{border-color:var(--t-accent)}
+.q-forca{--art:radial-gradient(70% 120% at 85% 50%,#7A2E12,#2A120A)}
+.q-vitalidade{--art:radial-gradient(70% 120% at 85% 50%,#1F6A43,#0D2418)}
+.q-disciplina{--art:radial-gradient(70% 120% at 85% 50%,#5B3A9A,#1C1230)}
+.q-sabedoria{--art:radial-gradient(70% 120% at 85% 50%,#1F4F8F,#0C1A2E)}
+.q-ambicao{--art:radial-gradient(70% 120% at 85% 50%,#8A6512,#2A1E07)}
+
+/* chefe */
+#chefe{display:block;padding:14px;border-radius:16px;border:1px solid #5A1E1E;background:radial-gradient(90% 120% at 100% 0%,rgba(255,60,60,.18),transparent 60%),#140C0B}
+#chefe.morto{border-color:var(--t-ok);background:radial-gradient(90% 120% at 100% 0%,rgba(79,209,139,.16),transparent 60%),#0D1410}
+.boss .bt{display:flex;gap:12px;align-items:center}
+.boss .bi{font-size:40px}
+.boss h3{font:850 20px/1.15 var(--f-titulo);font-stretch:115%;margin:2px 0 0}
+.boss .hp{position:relative;height:20px;border-radius:6px;background:#2A1414;overflow:hidden;margin:12px 0 8px;border:1px solid #5A1E1E}
+.boss .hp i{display:block;height:100%;background:linear-gradient(90deg,#FF3B3B,#FF7A3D)}
+.boss .hp span{position:absolute;inset:0;display:grid;place-items:center;font:800 11px var(--f-mono);letter-spacing:.1em}
+#metas .metas-d>summary{margin-top:8px}
+
+/* atributos (números grandes) */
+#rating .stats{border:1px solid var(--t-line);border-radius:16px;background:var(--t-surface);overflow:hidden}
+.st{display:grid;grid-template-columns:32px 1fr auto auto;align-items:center;gap:10px;padding:12px 14px}
+.st+.st{border-top:1px solid var(--t-line)}
+.st .si{font-size:20px}
+.st .sn{font:700 13px var(--f-mono);letter-spacing:.12em}
+.st .sn small{display:block;font-size:11px;color:var(--t-muted);letter-spacing:.06em;margin-top:2px}
+.st .up{font:700 12px var(--f-mono);color:var(--t-ok)}
+.st b{font:900 34px/1 var(--f-titulo);font-stretch:125%;min-width:3ch;text-align:right}
+
+/* temporada */
+#temporada{display:block;padding:14px;border-radius:16px;border:1px solid #6B4E12;background:radial-gradient(90% 120% at 0% 0%,rgba(255,181,71,.16),transparent 60%),var(--t-surface)}
+.liga{display:flex;gap:12px;align-items:center}
+.liga .li{font-size:44px}
+.liga b{display:block;font:900 26px/1.1 var(--f-titulo);font-stretch:125%;color:var(--t-accent2)}
+.lp{margin-top:10px}
+.lp .seg i.on{background:var(--t-accent2);box-shadow:0 0 8px rgba(255,181,71,.4)}
+#temporada .cap{font:700 11px var(--f-mono);letter-spacing:.12em;color:var(--t-muted);margin:12px 0 6px}
+.bars{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:64px}
+.bars i{background:var(--t-accent2);border-radius:2px 2px 0 0}
+.bars i.z{background:#2A1E16}
+
+/* conquistas */
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.ach .a{aspect-ratio:1;border-radius:12px;border:1px solid var(--t-line);background:#120D0A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center}
+.ach .a span{font:900 26px var(--f-titulo);color:#4A3A2E}
+.ach .a.on{border-color:var(--t-accent2);background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.25),#17110D)}
+.ach .a.on span{font-size:24px}
+.ach .a small{font-size:10px;line-height:1.15;color:var(--t-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* recompensas */
+#recompensas{display:grid;gap:8px}
+#recompensas .rw{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--t-line);background:var(--t-surface)}
+#recompensas .rw.bloq{opacity:.55}
+#recompensas .rw.lib{border-color:var(--t-accent)}
+#recompensas .rw.ok{border-color:var(--t-ok)}
+#recompensas .rt{flex:1;min-width:0}
+#recompensas .rt b{display:block}
+#recompensas .rt small{font:700 11px var(--f-mono);letter-spacing:.08em;color:var(--t-muted)}
+#recompensas button,#recompensas .add button{font:700 14px var(--f-texto);min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--t-borda);background:transparent;color:var(--t-ink);cursor:pointer}
+#recompensas button.res,#recompensas .add button{background:var(--t-accent);border-color:var(--t-accent);color:var(--t-accent-ink)}
+#recompensas .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#recompensas .add input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--t-borda);border-radius:10px;background:#120D0A;color:var(--t-ink)}
+#recompensas .add input[name=t]{flex:1;min-width:170px}#recompensas .add input[name=n]{width:88px}
+
+/* mapa (áreas) com cara de zonas */
+body.home .area>summary{background:linear-gradient(100deg,#17110D,#1E140E)!important;border-color:var(--t-line)!important}
+body.home .area>summary .nm{font:850 17px var(--f-titulo)!important;font-stretch:120%!important;text-transform:uppercase}

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap');
 /* Repaginada (rd): camada final de design da Central, carregada depois de tema, modulos, extras e mobile.
    Base comum a todas as páginas: cantos suaves, sombras leves, cabeçalho de módulo calmo, foco visível.
    Regras de cada módulo ficam em rd-<modulo>.css. Sempre fundo claro, lavanda como cor de ação. */
@@ -24,3 +25,20 @@ html[data-pg] body{background:radial-gradient(1000px 380px at 50% -160px,var(--t
 .faixa-modulo a{opacity:1;font-weight:600;min-height:36px;display:inline-flex;align-items:center}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ================= TEMA JOGO =================
+   A Central inteira como jogo: preto quente + laranja, títulos largos e pesados, rótulos em mono.
+   Vence as paletas de tema.css (o app.js marca data-modo="escuro" em toda página). */
+html:not(#jogo){--t-bg:#0C0907;--t-surface:#17110D;--t-ink:#F7EFE6;--t-muted:#B3A193;--t-line:#2C221B;--t-accent:#FF6A1A;--t-accent-ink:#140B05;
+  --t-accent2:#FFB547;--t-realce:#24160D;--t-pastel:#3D2412;--t-ok:#4FD18B;--t-bad:#FF5C5C;--t-c3:#6FA8FF;--t-borda:#3B2E25;color-scheme:dark;
+  --f-titulo:"Archivo","Hanken Grotesk",system-ui,sans-serif;--titulo-tracking:-.01em;--raio:12px;--rd-r:16px;--rd-r-sm:10px;
+  --rd-sombra:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -20px rgba(0,0,0,.9);--rd-sombra-alta:0 1px 0 rgba(255,255,255,.05) inset,0 18px 36px -18px rgba(255,106,26,.35)}
+html[data-pg] body,body.home{background:radial-gradient(900px 420px at 50% -180px,rgba(255,106,26,.16),transparent 70%),var(--t-bg)!important;background-repeat:no-repeat!important;color:var(--t-ink)}
+h1,h2,.faixa-modulo b{font-family:var(--f-titulo);font-stretch:125%;font-weight:850}
+h3{font-family:var(--f-titulo);font-stretch:110%;font-weight:750}
+.faixa-modulo{background:linear-gradient(180deg,#1C130D,#0C0907)!important;box-shadow:0 1px 0 var(--t-line)}
+.faixa-modulo b{text-transform:uppercase;letter-spacing:.02em}
+::selection{background:rgba(255,106,26,.35)}
+html{background:var(--t-bg)}
+/* uma cor de ação só, como num jogo: laranja (os blocos da home mantêm as cores de cada área) */
+html[data-pg]:not(#a):not(#b):not(#c):not(#d){--t-accent:#FF6A1A;--m:#FF6A1A;--t-accent-ink:#140B05}

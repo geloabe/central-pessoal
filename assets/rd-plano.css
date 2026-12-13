@@ -1,6 +1,6 @@
 /* Repaginada do Plano alimentar. Ligado depois de rd.css; tudo sob html[data-pg="plano"].
    Lavanda = ação; verde = progresso (feito); --m (verde do módulo) só como toque de identidade. */
-html[data-pg="plano"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:#fff}
+html[data-pg="plano"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:var(--t-surface)}
 html[data-pg="plano"]{
   --p-ok-soft:color-mix(in srgb,var(--t-ok) 12%,var(--t-bg));
   --p-ok-line:color-mix(in srgb,var(--t-ok) 32%,var(--t-bg));

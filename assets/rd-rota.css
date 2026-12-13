@@ -1,6 +1,6 @@
 /* Repaginada da Rota Internacional (rd-rota): carregado depois de rd.css.
    Lavanda é a cor de ação; azul do módulo (--m) só como toque de identidade. */
-html[data-pg="rota"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:#fff;--m:#4870C3;
+html[data-pg="rota"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:var(--t-surface);--m:#4870C3;
   --warn:var(--t-muted);--warn-soft:var(--t-realce)}
 html[data-pg="rota"]{--r:var(--rd-r-sm)}
 html[data-pg="rota"] body{font-size:16px;line-height:1.55;background:transparent;padding-inline:16px}

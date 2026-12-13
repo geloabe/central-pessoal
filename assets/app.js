@@ -11,6 +11,7 @@
  */
 (function () {
   'use strict';
+  document.documentElement.dataset.modo = 'escuro'; // tema jogo: a Central inteira é escura (paleta em rd.css)
 
   var cfg = window.APP_CONFIG || {};
   var SUPABASE_JS = 'assets/vendor/supabase-2.45.4.js'; // hospedado junto do site (versão fixa)

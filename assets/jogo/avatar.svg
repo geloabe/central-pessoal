@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#4A230C"/><stop offset=".55" stop-color="#1B0F08"/><stop offset="1" stop-color="#090605"/>
+    </radialGradient>
+    <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2C29E"/><stop offset="1" stop-color="#E2A97F"/></linearGradient>
+    <linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2433"/><stop offset="1" stop-color="#0E0C12"/></linearGradient>
+    <linearGradient id="cam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9D3E4"/></linearGradient>
+    <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0B04"/><stop offset=".5" stop-color="#6B3410"/><stop offset="1" stop-color="#E07B22"/></linearGradient>
+    <clipPath id="c"><circle cx="160" cy="160" r="160"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="320" height="320" fill="url(#bg)"/>
+    <g fill="#FF7A1A"><circle cx="28" cy="110" r="3" opacity=".7"/><circle cx="56" cy="80" r="2" opacity=".5"/><circle cx="282" cy="96" r="3" opacity=".7"/><circle cx="300" cy="150" r="2" opacity=".5"/><circle cx="36" cy="170" r="2.4" opacity=".6"/><circle cx="290" cy="196" r="2.4" opacity=".6"/></g>
+    <g fill="#FF9A3D" opacity=".28"><rect x="6" y="220" width="26" height="100"/><rect x="38" y="250" width="14" height="70"/><rect x="286" y="206" width="30" height="114"/><rect x="270" y="250" width="12" height="70"/></g>
+    <g fill="#FFD08A" opacity=".5"><rect x="12" y="232" width="4" height="4"/><rect x="22" y="246" width="4" height="4"/><rect x="294" y="222" width="4" height="4"/><rect x="304" y="240" width="4" height="4"/></g>
+
+    <!-- pescoço -->
+    <path d="M138 214 L136 256 Q160 270 184 256 L182 214 Z" fill="#D49670"/>
+    <path d="M138 222 Q160 244 182 222 L182 212 L138 212 Z" fill="#B87652"/>
+
+    <!-- camisa -->
+    <path d="M30 320 Q44 264 102 248 L136 240 L160 296 L184 240 L218 248 Q276 264 290 320 Z" fill="url(#cam)"/>
+    <path d="M136 240 L116 254 L148 306 L160 296 Z" fill="#F4F0FA"/>
+    <path d="M184 240 L204 254 L172 306 L160 296 Z" fill="#E4DDEE"/>
+    <path d="M136 240 L160 296 L184 240 Q160 262 136 240 Z" fill="#D49670"/>
+    <path d="M150 262 Q160 270 170 262" stroke="#B87652" stroke-width="2" fill="none" opacity=".7"/>
+    <path d="M66 296 Q86 272 98 254 M254 296 Q234 272 222 254" stroke="#C4BBD4" stroke-width="2" fill="none"/>
+    <path d="M140 246 Q160 290 180 246" stroke="#E2E6EE" stroke-width="3.2" fill="none" stroke-dasharray="3.5 2"/>
+    <path d="M140 246 Q160 290 180 246" stroke="#7D8594" stroke-width="1" fill="none" opacity=".7"/>
+
+    <!-- orelhas -->
+    <path d="M108 146 Q94 142 96 162 Q98 180 112 182 Z" fill="#E6AE86"/>
+    <path d="M212 146 Q226 142 224 162 Q222 180 208 182 Z" fill="#DCA27A"/>
+    <circle cx="104" cy="180" r="3.6" fill="#0D0D0D"/><circle cx="103" cy="179" r="1.1" fill="#777"/>
+
+    <!-- rosto em V (anime) -->
+    <path d="M108 120 Q106 168 120 192 Q140 222 160 230 Q180 222 200 192 Q214 168 212 120 Q208 92 160 88 Q112 92 108 120 Z" fill="url(#pele)"/>
+    <!-- sombra cel do cabelo e lateral -->
+    <path d="M108 120 Q120 128 136 122 Q150 132 168 124 Q186 132 212 120 L212 134 Q186 140 168 134 Q150 142 134 134 Q120 138 108 132 Z" fill="#D1926A" opacity=".55"/>
+    <path d="M200 140 Q212 150 210 168 Q204 190 190 206 Q176 222 166 228 Q194 200 198 168 Z" fill="#C88460" opacity=".5"/>
+    <!-- blush -->
+    <ellipse cx="126" cy="176" rx="10" ry="4" fill="#F08A7A" opacity=".25"/><ellipse cx="194" cy="176" rx="10" ry="4" fill="#F08A7A" opacity=".25"/>
+
+    <!-- barba rala -->
+    <path d="M124 196 Q140 222 160 228 Q180 222 196 196 Q190 214 176 222 Q160 228 144 222 Q130 214 124 196 Z" fill="#2E2226" opacity=".45"/>
+    <path d="M146 190 Q154 186 160 188 Q166 186 174 190" stroke="#2A1F22" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M155 214 Q160 218 165 214" stroke="#2A1F22" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>
+
+    <!-- nariz e boca (traço fino) -->
+    <path d="M163 160 L166 174 L160 176" stroke="#B06C48" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M146 196 Q160 207 174 196 Q170 203 160 204 Q150 203 146 196 Z" fill="#FFFFFF" stroke="#6A2A26" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- olhos anime: grandes, angulados -->
+    <g>
+      <path d="M118 146 Q130 132 152 140 L150 150 Q140 160 128 158 Q120 154 118 146 Z" fill="#FFFFFF"/>
+      <ellipse cx="137" cy="148" rx="9" ry="11.5" fill="url(#iris)"/>
+      <ellipse cx="137" cy="149" rx="4" ry="6" fill="#0D0603"/>
+      <path d="M131 140 L135 140 L133 146 Z" fill="#FFFFFF"/><circle cx="141" cy="154" r="1.6" fill="#FFE2C4"/>
+      <path d="M114 146 Q128 128 154 138 L156 142 Q132 132 116 150 Z" fill="#100C10"/>
+      <path d="M152 140 L158 136" stroke="#100C10" stroke-width="3" stroke-linecap="round"/>
+      <path d="M124 158 Q136 162 148 154" stroke="#7A4A36" stroke-width="1.4" fill="none" opacity=".7"/>
+
+      <path d="M202 146 Q190 132 168 140 L170 150 Q180 160 192 158 Q200 154 202 146 Z" fill="#FFFFFF"/>
+      <ellipse cx="183" cy="148" rx="9" ry="11.5" fill="url(#iris)"/>
+      <ellipse cx="183" cy="149" rx="4" ry="6" fill="#0D0603"/>
+      <path d="M177 140 L181 140 L179 146 Z" fill="#FFFFFF"/><circle cx="187" cy="154" r="1.6" fill="#FFE2C4"/>
+      <path d="M206 146 Q192 128 166 138 L164 142 Q188 132 204 150 Z" fill="#100C10"/>
+      <path d="M168 140 L162 136" stroke="#100C10" stroke-width="3" stroke-linecap="round"/>
+      <path d="M196 158 Q184 162 172 154" stroke="#7A4A36" stroke-width="1.4" fill="none" opacity=".7"/>
+    </g>
+    <!-- sobrancelhas retas, decididas -->
+    <path d="M116 128 L152 124" stroke="#15111A" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M168 124 L204 128" stroke="#15111A" stroke-width="5.5" stroke-linecap="round"/>
+
+    <!-- óculos sem aro -->
+    <g fill="#CFE6FF" fill-opacity=".12" stroke="#EEF3FA" stroke-width="1.5" stroke-opacity=".9">
+      <path d="M112 134 H156 V158 Q156 164 150 164 H118 Q112 164 112 158 Z"/>
+      <path d="M164 134 H208 V158 Q208 164 202 164 H170 Q164 164 164 158 Z"/>
+    </g>
+    <path d="M156 140 Q160 136 164 140" stroke="#EEF3FA" stroke-width="1.8" fill="none"/>
+    <path d="M112 138 L104 140 M208 138 L216 140" stroke="#EEF3FA" stroke-width="1.6"/>
+    <path d="M118 140 L126 138 M170 140 L178 138" stroke="#FFFFFF" stroke-width="2" opacity=".85" stroke-linecap="round"/>
+
+    <!-- cabelo: degradê nas laterais, topo com mechas pontudas caindo na testa -->
+    <path d="M106 150 Q100 120 108 100 L116 128 Q110 134 108 150 Z" fill="#2B2433" opacity=".6"/>
+    <path d="M214 150 Q220 120 212 100 L204 128 Q210 134 212 150 Z" fill="#2B2433" opacity=".6"/>
+    <path d="M102 120 Q94 66 146 52 Q196 42 220 74 Q232 96 218 126
+             L208 104 L200 118 L190 98 L176 116 L170 96 L156 114 L150 94 L134 112 L132 96 L118 116 L114 100 Z" fill="url(#cab)"/>
+    <path d="M126 64 Q156 50 194 58" stroke="#5E4F6E" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>
+    <path d="M150 58 Q176 54 204 66" stroke="#FF8A3D" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M140 74 L134 96 M170 70 L168 92 M196 76 L198 96" stroke="#3E3448" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+
+    <!-- luz de borda laranja -->
+    <path d="M212 124 Q214 168 200 192 Q188 212 172 226" stroke="#FF7A1A" stroke-width="2.4" fill="none" opacity=".75"/>
+    <path d="M218 74 Q232 96 218 126" stroke="#FF7A1A" stroke-width="2" fill="none" opacity=".6"/>
+    <path d="M218 248 Q276 264 290 320" stroke="#FF7A1A" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+</svg>

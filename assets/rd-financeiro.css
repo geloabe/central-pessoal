@@ -1,7 +1,7 @@
 /* Repaginada do Financeiro (rd-financeiro): carregado depois de rd.css.
    Lavanda é a cor de ação; teal do módulo (--m) só como toque. Verde = dentro do teto, âmbar suave = perto, rosado suave = acima (sem alarme). */
 html[data-pg="financeiro"]:not(#a):not(#b):not(#c){
-  --t-accent:#7440DB;--t-accent-ink:#fff;--m:#227D86;
+  --t-accent:#7440DB;--t-accent-ink:var(--t-surface);--m:#227D86;
   --coral:#B8486D;            /* texto de valor acima do teto / saldo negativo: rosado firme, legível */
   --fin-bar-ok:#6CC59B;--fin-bar-warn:#F2C57C;--fin-bar-over:#EC9FB7;
   --fin-trilho:var(--t-realce);--fin-bar-cat:var(--t-pastel);

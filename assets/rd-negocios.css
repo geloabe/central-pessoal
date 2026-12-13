@@ -1,5 +1,5 @@
 /* Repaginada de Negócios (rd-negocios): carregado depois de rd.css. Lavanda = ação; --m só como toque. */
-html[data-pg="negocios"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:#fff}
+html[data-pg="negocios"]:not(#a):not(#b):not(#c){--t-accent:#7440DB;--t-accent-ink:var(--t-surface)}
 html[data-pg="negocios"]{
   --n-lav:color-mix(in srgb,var(--t-accent) 8%,var(--t-bg));
   --n-lav-line:color-mix(in srgb,var(--t-accent) 30%,var(--t-bg));
