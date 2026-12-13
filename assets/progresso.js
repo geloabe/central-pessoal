@@ -183,9 +183,9 @@
   }
 
   /* ---------- Vistoria do apê anterior (doc mud_vistoria/main: {done:{id:true}}) ---------- */
-  var VISTORIA = [['v1', 'Pintar o apê'], ['v2', 'Fotografar cada cômodo depois da pintura'], ['v3', 'Conferir tomadas, interruptores e respingos'],
+  var VISTORIA = [['v1', 'Pintar o apê'], ['v3', 'Conferir tomadas, interruptores e respingos'],
     ['v4', 'Testar torneiras, descargas e chuveiro'], ['v5', 'Reunir todas as chaves e cópias'], ['v6', 'Quitar água, luz, gás e condomínio e anotar os medidores'],
-    ['v7', 'Enviar para a vistoria'], ['v8', 'Entregar o apê']];
+    ['v7', 'Vistoria com a imobiliária (14/12)'], ['v8', 'Entregar o apê']];
   function vistoria(d) {
     var done = ((d.mud || {}).vistoria || {}).done || {};
     var n = VISTORIA.filter(function (x) { return done[x[0]]; }).length, prox = VISTORIA.filter(function (x) { return !done[x[0]]; })[0];
