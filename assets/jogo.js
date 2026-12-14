@@ -22,7 +22,7 @@
   // Quanto vale cada coisa. Mais difícil vale mais, para não compensar "farmar" o fácil.
   var XP = { treino: 50, pr: 30, medida: 20, diaBomComida: 20, proteina: 10, agua: 10, habito: 10, desafioDia: 10, desafioFim: 100, foco: 15, aula: 40, aulaIngles: 30, grimorio: 15, candidatura: 20, marco: 50, parcela: 50 };
   var ATR = [['forca', 'Força', 'Treinos, recordes, medições e alongamento'], ['vitalidade', 'Saúde', 'Dentes, skincare, ômega 3, água e comida'], ['magia', 'Poder mágico', 'Estudos e registros do Grimório'],
-    ['riqueza', 'Riqueza', 'Dinheiro guardado e parcelas pagas'], ['sabedoria', 'Sabedoria', 'Certificação, PDI e plataformas de dados'], ['idiomas', 'Idiomas', 'Inglês e espanhol'], ['disciplina', 'Disciplina', 'Outros hábitos, desafios e foco do dia'], ['ambicao', 'Ambição', 'Candidaturas']];
+    ['riqueza', 'Riqueza', 'Dinheiro guardado e parcelas pagas'], ['sabedoria', 'Sabedoria', 'Certificação e plataformas de dados'], ['idiomas', 'Idiomas', 'Inglês e espanhol'], ['disciplina', 'Disciplina', 'Outros hábitos, desafios e foco do dia'], ['ambicao', 'Ambição', 'Candidaturas']];
   // Hábito vai para o atributo pelo id/nome
   function atrHabito(h) {
     var t = (h.id + ' ' + (h.name || '')).toLowerCase();
@@ -69,7 +69,7 @@
       { id: 'treino', nome: 'Treinar', xp: XP.treino, feito: p.treino.hoje > 0, href: 'treino.html', attr: 'forca', prog: p.treino.semana + ' na semana', freq: 'Diária', dif: 'Difícil', seq: p.treino.semana },
       { id: 'comida', nome: 'Comer bem: ' + BOM + ' refeições', xp: XP.diaBomComida, feito: p.refeicoes.hoje >= BOM, href: 'plano.html', attr: 'vitalidade', prog: p.refeicoes.hoje + ' / ' + BOM, freq: 'Diária', dif: 'Médio', seq: p.refeicoes.sequencia },
       { id: 'agua', nome: 'Beber ' + (AG / 1000).toString().replace('.', ',') + ' L de água', xp: XP.agua, feito: p.agua.hoje >= AG, href: 'index.html#agua', attr: 'vitalidade', prog: (Math.round(p.agua.hoje / 100) / 10).toString().replace('.', ',') + ' / ' + (AG / 1000).toString().replace('.', ',') + ' L', freq: 'Diária', dif: 'Fácil', seq: p.agua.sequencia },
-      { id: 'estudo', nome: 'Estudar carreira', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: 'Certificação, PDI ou plataformas', freq: 'Diária', dif: 'Difícil', seq: 0 },
+      { id: 'estudo', nome: 'Estudar carreira', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: 'Certificação ou plataformas', freq: 'Diária', dif: 'Difícil', seq: 0 },
       { id: 'idioma', nome: 'Praticar idiomas', xp: XP.aulaIngles, feito: idioma > 0, href: 'ingles.html', attr: 'idiomas', prog: 'Inglês ou espanhol', freq: 'Diária', dif: 'Médio', seq: 0 }
     ];
     l.push({ id: 'magia', nome: 'Estudar magia', xp: XP.grimorio, feito: !!p.grimorio.hoje, href: 'grimorio.html', attr: 'magia', prog: 'Grimório', freq: 'Diária', dif: 'Médio', seq: p.grimorio.sequencia });
