@@ -658,11 +658,11 @@ var IDEIAS=[
   var exDlg=document.getElementById('exDlg'),exFrm=document.getElementById('exFrm'),exTipo='livre';
   function abreExtra(tipo){
     exTipo=tipo;var d=docDia(diaSel),livres=chavesDia(diaSel).filter(function(r){return !d.feitas[r.key]});
-    var pr=PRESETS[tipo];
+    var pr=PRESETS[tipo],dig=tipo==='livre',ini=dig?['','']:pr[0]; /* refeição livre abre em "digitar": você informa as calorias */
     exFrm.innerHTML='<h3 class="full">'+(tipo==='livre'?'Refeição livre':'Bebida alcoólica')+'</h3>'+
-      '<label class="full">Escolha um modelo<select name="preset">'+pr.map(function(x,i){return '<option value="'+i+'">'+E(x[0])+' · ~'+x[1]+' kcal</option>'}).join('')+'<option value="-1">Outro (digitar)</option></select></label>'+
-      '<label class="full">Nome<input name="nome" maxlength="60" autocomplete="off" value="'+E(pr[0][0])+'"></label>'+
-      '<label>Calorias (kcal)<input name="kcal" type="number" inputmode="numeric" min="0" max="5000" value="'+pr[0][1]+'"></label>'+
+      '<label class="full">'+(dig?'Modelo (opcional)':'Escolha um modelo')+'<select name="preset">'+(dig?'<option value="-1">Digitar nome e calorias</option>':'')+pr.map(function(x,i){return '<option value="'+i+'">'+E(x[0])+' · ~'+x[1]+' kcal</option>'}).join('')+(dig?'':'<option value="-1">Outro (digitar)</option>')+'</select></label>'+
+      '<label class="full">Nome<input name="nome" maxlength="60" autocomplete="off" required placeholder="Ex.: jantar no restaurante" value="'+E(ini[0])+'"></label>'+
+      '<label>Calorias (kcal)<input name="kcal" type="number" inputmode="numeric" min="0" max="5000" required placeholder="kcal" value="'+ini[1]+'"></label>'+
       (tipo==='alcool'?'<label>Quantidade<input name="qtd" type="number" inputmode="numeric" min="1" max="20" value="1"></label>':
         '<label>Vale como<select name="slot"><option value="">Um extra (além das refeições)</option>'+livres.map(function(r){return '<option value="'+r.key+'">'+E(r.n)+'</option>'}).join('')+'</select></label>')+
       '<p class="mini full">Valores estimados. Ajuste as calorias se souber. Registrar é o que conta: sem culpa e sem “compensar”.</p>'+
