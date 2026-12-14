@@ -72,7 +72,6 @@
       { id: 'estudo', nome: 'Estudar carreira', xp: XP.aula, feito: estudo > 0, href: 'index.html#areas', attr: 'sabedoria', prog: 'Certificação ou plataformas', freq: 'Diária', dif: 'Difícil', seq: 0 },
       { id: 'idioma', nome: 'Praticar idiomas', xp: XP.aulaIngles, feito: idioma > 0, href: 'ingles.html', attr: 'idiomas', prog: 'Inglês ou espanhol', freq: 'Diária', dif: 'Médio', seq: 0 }
     ];
-    l.push({ id: 'magia', nome: 'Estudar magia', xp: XP.grimorio, feito: !!p.grimorio.hoje, href: 'grimorio.html', attr: 'magia', prog: 'Grimório', freq: 'Diária', dif: 'Médio', seq: p.grimorio.sequencia });
     if (hb.ativo && hb.totalHoje) l.splice(1, 0, { id: 'habitos', nome: 'Dentes e skincare', xp: XP.habito * hb.totalHoje, feito: hb.feitosHoje >= hb.totalHoje, href: 'habitos.html', attr: 'vitalidade', prog: hb.feitosHoje + ' / ' + hb.totalHoje, freq: 'Diária', dif: 'Fácil', seq: hb.sequencia });
     if (p.foco.hoje) l.push({ id: 'foco', nome: p.foco.hoje.texto, xp: XP.foco, feito: p.foco.feito, href: 'index.html#foco', attr: 'disciplina', prog: 'Foco do dia', freq: 'Hoje', dif: 'Médio', seq: 0 });
     return l;

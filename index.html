@@ -323,7 +323,7 @@ function render(p){
     imovel:['imovel.html','Imóvel',im&&im.proxima?'Próxima parcela: '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7)+(im.atrasadas.length?' · '+im.atrasadas.length+' atrasada'+(im.atrasadas.length>1?'s':''):''):'Acompanhar parcelas e juros de obra',im&&im.proxima?'parcela '+im.proxima.data.slice(8)+'/'+im.proxima.data.slice(5,7):'']
 
   };
-  var AREAS=[['corpo','Corpo',['treino','plano']],['rotina','Rotina e mente',['habitos','desafios','grimorio']],['carreira','Carreira e estudos',['dp700','cert','plat','ingles','esp','rota','negocios']],['casa','Casa e dinheiro',['financeiro','imovel']]];
+  var AREAS=[['corpo','Corpo',['treino','plano']],['rotina','Rotina e mente',['habitos','desafios','grimorio']],['carreira','Carreira e estudos',['dp700','cert','ingles','rota']],['casa','Casa e dinheiro',['financeiro','imovel']]];
   var abertas={};try{abertas=JSON.parse(localStorage.getItem('cp-areas')||'{}')}catch(e){}
   $('#areas').innerHTML=AREAS.map(function(a){
     var ht=a[2].map(function(id){return M[id][3]}).filter(Boolean).slice(0,3).join(' · ')||a[2].map(function(id){return M[id][1]}).join(' · ');
