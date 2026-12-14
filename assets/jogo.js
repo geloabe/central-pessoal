@@ -40,7 +40,7 @@
 
   // Cada registro vira um evento {k: data, a: atributo, xp}. Sem data (aulas, desafios concluídos) entram só no total.
   function eventos(d, p) {
-    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, ev = [], sem = { forca: 0, vitalidade: 0, magia: 0, riqueza: 0, disciplina: 0, sabedoria: 0, idiomas: 0, ambicao: 0 };
+    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 3000, ev = [], sem = { forca: 0, vitalidade: 0, magia: 0, riqueza: 0, disciplina: 0, sabedoria: 0, idiomas: 0, ambicao: 0 };
     function add(k, a, xp) { k = String(k || '').slice(0, 10); if (ok(k)) ev.push({ k: k, a: a, xp: xp }); else sem[a] += xp; }
     (d.sessions || []).forEach(function (s) { add(s.dateISO, 'forca', XP.treino); });
     (p.treino.prs || []).forEach(function (r) { add(r.data, 'forca', XP.pr); });
@@ -63,7 +63,7 @@
   }
 
   function missoes(p) {
-    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 2400, BOM = P ? P.BOM_MIN : 4, hb = p.habitos;
+    var P = root.CP_PROG, AG = P ? P.AGUA_BOM : 3000, BOM = P ? P.BOM_MIN : 4, hb = p.habitos;
     var estudo = p.cert.hoje + p.pdi.hoje + p.plat.hoje, idioma = p.esp.hoje + (p.ingles.cursoHoje ? 1 : 0);
     var l = [
       { id: 'treino', nome: 'Treinar', xp: XP.treino, feito: p.treino.hoje > 0, href: 'treino.html', attr: 'forca', prog: p.treino.semana + ' na semana', freq: 'Diária', dif: 'Difícil', seq: p.treino.semana },

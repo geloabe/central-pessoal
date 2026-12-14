@@ -620,91 +620,105 @@ const WORKOUTS = {
     label: "Treino A em casa — Peito, Tríceps & Ombro",
     sections: [
       { title: "Bloco principal", cls: "main", exercises: [
-        {id:"HA16", name:"Flexão inclinada (mãos no sofá ou na bancada)", target:"4×8–20"},
-        {id:"HA1", name:"Flexão no chão (joelhos no chão se precisar)", target:"3×5–15"},
-        {id:"HA4", name:"Mergulho entre duas cadeiras (tronco inclinado à frente)", target:"3×6–15"},
-        {id:"HA3", name:"Flexão diamante (mãos juntas no sofá até conseguir no chão)", target:"3×6–15"},
+        {id:"HA16", name:"Flexão inclinada (mãos no sofá ou na bancada; meta 4×15 → baixar o apoio)", target:"4×9–11"},
+        {id:"HA4", name:"Mergulho entre duas cadeiras (tronco inclinado à frente, até ~90°)", target:"3×8–10"},
+        {id:"HA3", name:"Flexão diamante inclinada (mãos juntas no sofá)", target:"3×8–15"},
         {id:"HA9", name:"Elevação lateral unilateral com garrafa (outra mão na parede)", target:"3×15–25/braço"},
-        {id:"HA10", name:"Crucifixo invertido unilateral com garrafa (mão livre no sofá)", target:"3×15–25/braço"},
-        {id:"HA11", name:"Tríceps francês com mochila (acima da cabeça)", target:"3×10–20"},
+        {id:"HA10", name:"Crucifixo invertido unilateral com garrafa (mão livre no sofá)", target:"2×15–25/braço"},
+        {id:"HA11", name:"Tríceps francês unilateral com garrafa ou galão (acima da cabeça; nunca até a falha)", target:"3×10–15/braço"},
       ]},
       { title: "Core / Abdômen", cls: "core", exercises: [
         {id:"HK9", name:"Abdominal inverso com torção (joelhos para um ombro, alternando)", target:"2×8–15/lado"},
         {id:"HK7", name:"Abdominal curto (mochila no peito quando ficar fácil)", target:"2×12–25"},
-        {id:"HK2", name:"Rotação de tronco sentado (russian twist), com a mochila nas mãos quando ficar fácil", target:"2×12–20/lado"},
-        {id:"HK6", name:"Prancha lateral com elevação de quadril (de joelhos até conseguir com os pés)", target:"2×6–15/lado"},
       ]},
     ]
   },
   HB: {
-    label: "Treino B em casa — Quadríceps + peito, bíceps e antebraço",
+    label: "Treino B em casa — Quadríceps + bíceps e antebraço (prioridade leve)",
     sections: [
-      { title: "Prioridade · Peito, bíceps e antebraço", cls: "bonus", exercises: [
-        {id:"HA17", name:"Negativa da flexão (desce em 5 s, sobe de joelhos)", target:"3×3–8"},
-        {id:"HC11", name:"Rosca concentrada com mochila (sentado, cotovelo na coxa)", target:"3×10–20/braço"},
-        {id:"HC12", name:"Rolo de punho com cabo de vassoura (subir e descer = 1)", target:"3×2–4"},
+      { title: "Prioridade leve · Bíceps e antebraço", cls: "bonus", exercises: [
+        {id:"HC11", name:"Rosca concentrada com mochila (sentado, cotovelo na coxa)", target:"3×10–15/braço"},
+        {id:"HC12", name:"Rolo de punho com cabo de vassoura (subir e descer = 1)", target:"2×2–4"},
       ]},
       { title: "Bloco principal", cls: "main", exercises: [
-        {id:"HB8", name:"Levantar unilateral de cadeira ou sofá com mochila no peito (tronco ereto)", target:"4×8–20/perna"},
-        {id:"HB1", name:"Agachamento com mochila abraçada no peito", target:"3×15–30"},
-        {id:"HB7", name:"Afundo parado com mochila (pés fixos, só desce e sobe)", target:"3×10–20/perna"},
-        {id:"HB6", name:"Panturrilha em pé com mochila (num degrau, pausa embaixo)", target:"4×12–25"},
-      ]},
-      { title: "Core curto · Oblíquos", cls: "core", exercises: [
-        {id:"HK10", name:"Abdominal bicicleta (devagar)", target:"2×10–20/lado"},
-        {id:"HK2", name:"Rotação de tronco sentado (russian twist), com a mochila nas mãos quando ficar fácil", target:"2×12–20/lado"},
-        {id:"HK6", name:"Prancha lateral com elevação de quadril (de joelhos até conseguir com os pés)", target:"2×6–15/lado"},
+        {id:"HB8", name:"Levantar unilateral de cadeira ou sofá com mochila no peito (tronco ereto)", target:"3×8–15/perna"},
+        {id:"HB1", name:"Agachamento com mochila abraçada no peito", target:"3×15–25"},
+        {id:"HB7", name:"Afundo parado com mochila (pés fixos, só desce e sobe)", target:"2×10–15/perna"},
+        {id:"HB6", name:"Panturrilha em pé com mochila (num degrau, pausa embaixo)", target:"3×12–25"},
       ]},
     ]
   },
   HC: {
-    label: "Treino C em casa — Bíceps, Antebraço & Costas",
+    label: "Treino C em casa — Costas, Bíceps & Antebraço",
     sections: [
       { title: "Bloco principal", cls: "main", exercises: [
-        {id:"HC7", name:"Rosca unilateral com mochila", target:"4×10–20/braço"},
-        {id:"HC10", name:"Rosca martelo com mochila (palma virada para dentro)", target:"3×10–20/braço"},
-        {id:"HC8", name:"Remada unilateral com mochila (mão e joelho no sofá)", target:"4×10–20/braço"},
-        {id:"HC6", name:"Remada curvada com mochila (cotovelos abertos, puxa para o peito)", target:"3×12–25"},
-        {id:"HC14", name:"Remada de bruços na beira do sofá com mochila (peito apoiado)", target:"3×10–20"},
-        {id:"HA9", name:"Elevação lateral unilateral com garrafa (outra mão na parede)", target:"3×15–25/braço"},
-        {id:"HC12", name:"Rolo de punho com cabo de vassoura (subir e descer = 1)", target:"3×2–4"},
+        {id:"HC8", name:"Remada unilateral com mochila (mão e joelho no sofá)", target:"4×10–15/braço"},
+        {id:"HC6", name:"Remada curvada com mochila (cotovelos abertos, puxa para o peito)", target:"3×12–20"},
+        {id:"HC14", name:"Remada de bruços na beira do sofá com mochila (peito apoiado)", target:"2×10–20"},
+        {id:"HC7", name:"Rosca unilateral com mochila", target:"3×10–15/braço"},
+        {id:"HC10", name:"Rosca martelo com mochila (palma virada para dentro)", target:"3×10–15/braço"},
+        {id:"HC13", name:"Rosca inversa com mochila (palma virada para baixo)", target:"2×10–15/braço"},
       ]},
       { title: "Core / Abdômen", cls: "core", exercises: [
-        {id:"HK9", name:"Abdominal inverso com torção (joelhos para um ombro, alternando)", target:"3×8–15/lado"},
-        {id:"HK7", name:"Abdominal curto (mochila no peito quando ficar fácil)", target:"3×12–25"},
+        {id:"HK9", name:"Elevação de pernas / inverso com torção", target:"2×8–15"},
+        {id:"HK6", name:"Prancha lateral com elevação de quadril", target:"2×8–12/lado"},
       ]},
     ]
   },
   HD: {
-    label: "Treino D em casa — Posterior & Glúteo + peito, tríceps e antebraço",
+    label: "Treino D em casa — Posterior & Glúteo + peito e tríceps (leve)",
     sections: [
-      { title: "Prioridade · Peito, tríceps e antebraço", cls: "bonus", exercises: [
-        {id:"HA16", name:"Flexão inclinada (mãos no sofá ou na bancada)", target:"3×8–20"},
-        {id:"HA14", name:"Tríceps testa com peso do corpo (mãos no sofá)", target:"3×8–15"},
-        {id:"HC13", name:"Rosca inversa com mochila (palma virada para baixo)", target:"3×10–20/braço"},
+      { title: "Prioridade leve · Peito e tríceps", cls: "bonus", exercises: [
+        {id:"HA17", name:"Negativa da flexão no chão (desce em 5 s, sobe de joelhos)", target:"3×3–5"},
+        {id:"HA14", name:"Tríceps testa com peso do corpo (mãos no sofá)", target:"2×8–12"},
       ]},
       { title: "Bloco principal", cls: "main", exercises: [
         {id:"HD4", name:"Flexora deslizando (calcanhares na toalha ou meia no chão liso)", target:"3×8–12"},
-        {id:"HD8", name:"Stiff com mochila com livros", target:"3×12–25"},
-        {id:"HD2", name:"Elevação pélvica com as costas no sofá e mochila no quadril", target:"4×10–25"},
-        {id:"HD1", name:"Ponte de glúteo unilateral", target:"3×10–20/perna"},
-        {id:"HD6", name:"Abdução de quadril deitado de lado", target:"3×15–30/lado"},
-        {id:"HD10", name:"Panturrilha sentado com mochila nos joelhos", target:"4×15–30"},
+        {id:"HD8", name:"Stiff com mochila com livros (sem falha, costas retas)", target:"3×12–20"},
+        {id:"HD2", name:"Elevação pélvica com as costas no sofá e mochila no quadril", target:"3×12–20"},
+        {id:"HD1", name:"Ponte de glúteo unilateral", target:"2×10–15/perna"},
+        {id:"HD10", name:"Panturrilha sentado com mochila nos joelhos", target:"3×15–25"},
+      ]},
+    ]
+  },
+  HE: {
+    label: "Treino E em casa — Prioridade: Peito, Braços & Abdômen (curto, 30–40 min)",
+    sections: [
+      { title: "Bloco principal (sem falha total)", cls: "main", exercises: [
+        {id:"HA16", name:"Flexão inclinada (apoio mais baixo que conseguir com técnica)", target:"3×8–12"},
+        {id:"HA4", name:"Mergulho entre duas cadeiras (tronco inclinado à frente, até ~90°)", target:"2×8–10"},
+        {id:"HC11", name:"Rosca concentrada com mochila (sentado, cotovelo na coxa)", target:"2×10–15/braço"},
+        {id:"HC10", name:"Rosca martelo com mochila (palma virada para dentro)", target:"2×10–15/braço"},
+        {id:"HA11", name:"Tríceps francês unilateral com garrafa ou galão (nunca até a falha)", target:"2×10–15/braço"},
+        {id:"HA9", name:"Elevação lateral unilateral com garrafa (outra mão na parede)", target:"2×15–25/braço"},
+      ]},
+      { title: "Core / Abdômen", cls: "core", exercises: [
+        {id:"HK9", name:"Abdominal inverso com torção (joelhos para um ombro, alternando)", target:"2×8–15/lado"},
+        {id:"HK6", name:"Prancha lateral com elevação de quadril", target:"2×8–12/lado"},
+      ]},
+    ]
+  },
+  HM: {
+    label: "Mobilidade & Lombar (6–8 min, 4–5x por semana)",
+    sections: [
+      { title: "Rotina curta — tensão leve, nunca dor", cls: "core", exercises: [
+        {id:"HM1", name:"Gato-vaca (lento)", target:"1×8"},
+        {id:"HM2", name:"90/90 de quadril", target:"1×6/lado"},
+        {id:"HM3", name:"Alongamento do flexor do quadril ajoelhado (apertando o glúteo)", target:"1×40s/lado"},
+        {id:"HM4", name:"Posterior com toalha ou cinto, deitado (joelho levemente dobrado)", target:"1×40s/lado"},
+        {id:"HM5", name:"Abertura torácica deitado de lado", target:"1×6/lado"},
+        {id:"HM6", name:"Ponte de glúteo", target:"1×10"},
+        {id:"HK5", name:"Dead bug (braço e perna opostos)", target:"1×6/lado"},
       ]},
     ]
   },
   HR: {
-    label: "Cardio em casa",
+    label: "Cardio em casa (ou FitDance)",
     sections: [
-      { title: "Opção 1 · Contínuo, 27 min (ritmo em que ainda dá pra falar frases curtas). Faça em rodízio, sem parar: marcha → boxe → passo lateral, 3 voltas", cls: "core", exercises: [
-        {id:"HR6", name:"Marcha acelerada no lugar", target:"3×180s"},
-        {id:"HR7", name:"Boxe no ar (sombra)", target:"3×180s"},
-        {id:"HR8", name:"Passo lateral com toque", target:"3×180s"},
-      ]},
-      { title: "Opção 2 · Intervalado, 15 min (40 s forte + 20 s de descanso). Faça em rodízio: polichinelo → joelhos altos → escalador, 5 voltas", cls: "bonus", exercises: [
-        {id:"HR1", name:"Polichinelo", target:"5×40s"},
-        {id:"HR2", name:"Corrida parada com joelhos altos", target:"5×40s"},
-        {id:"HR3", name:"Escalador (mountain climber)", target:"5×40s"},
+      { title: "Contínuo, 15–20 min logo após o treino (ritmo de conversar com esforço leve). Rodízio sem parar: marcha → boxe → passo lateral, 3 voltas. FitDance de 15–30 min substitui este circuito em qualquer dia: registre os minutos na aba Cardio", cls: "core", exercises: [
+        {id:"HR6", name:"Marcha acelerada no lugar", target:"3×120s"},
+        {id:"HR7", name:"Boxe no ar (sombra)", target:"3×120s"},
+        {id:"HR8", name:"Passo lateral com toque", target:"3×120s"},
       ]},
     ]
   },
@@ -889,11 +903,11 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 // ===================== ESTADO =====================
 const WORKOUT_NAMES = { A: 'Peito · Ombro', B: 'Quadríceps', C: 'Costas · Bíceps', D: 'Posterior · Glúteo',
-  HA: 'Peito · Ombro', HB: 'Quadríceps · + peito e braço', HC: 'Bíceps · Costas', HD: 'Posterior · + peito e braço', HX: 'Braços · peito · ombro', HR: 'Contínuo 27 min · intervalado 15 min' };
+  HA: 'Peito · Tríceps · Ombro', HB: 'Quadríceps · + bíceps', HC: 'Costas · Bíceps', HD: 'Posterior · + peito leve', HE: 'Prioridade peito e braços', HM: 'Mobilidade & lombar', HX: 'Braços · peito · ombro', HR: 'Contínuo 15–20 min ou FitDance' };
 let LOCAL = (function () { try { return localStorage.getItem('treino-local') === 'casa' ? 'casa' : 'academia'; } catch (e) { return 'academia'; } })();
 const isCasa = k => /^H/.test(k);
-const tabLetra = k => k === 'HX' ? 'Bônus' : k === 'HR' ? 'Cardio' : k.replace(/^H/, '');
-const rotuloTreino = k => k === 'HX' ? 'Bônus em casa' : k === 'HR' ? 'Cardio em casa' : isCasa(k) ? 'Treino ' + k.slice(1) + ' em casa' : 'Treino ' + k;
+const tabLetra = k => k === 'HX' ? 'Bônus' : k === 'HR' ? 'Cardio' : k === 'HM' ? 'Mobilidade' : k.replace(/^H/, '');
+const rotuloTreino = k => k === 'HX' ? 'Bônus em casa' : k === 'HR' ? 'Cardio em casa' : k === 'HM' ? 'Mobilidade & lombar' : isCasa(k) ? 'Treino ' + k.slice(1) + ' em casa' : 'Treino ' + k;
 const chavesLocal = () => Object.keys(WORKOUTS).filter(k => isCasa(k) === (LOCAL === 'casa'));
 const LS_DRAFT = 'treino-rascunho-v1', LS_REST = 'treino-descanso';
 let currentView = "workout"; // workout | records | evolution
@@ -1023,10 +1037,11 @@ function ensure(letter) { if (!T[letter]) T[letter] = buildTab(letter); return T
 function slotOf(key) { return T[currentTab].slots.find(s => s.key === key); }
 
 function nextTab() {
-  // o rodízio A→B→C→D vale para os dois lugares: um treino em casa conta como o treino da letra
-  const gym = ['A', 'B', 'C', 'D'], ult = allSessions.find(x => x.treino !== 'HX' && x.treino !== 'HR');
+  // em casa o rodízio é A→B→C→D→E (seg a sex); na academia, A→B→C→D. Mobilidade e cardio não entram no rodízio
+  const letras = LOCAL === 'casa' ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
+  const ult = allSessions.find(x => !['HX', 'HR', 'HM'].includes(x.treino) && letras.includes(x.treino.replace(/^H/, '')));
   let prox = 'A';
-  if (ult) prox = gym[(gym.indexOf(ult.treino.replace(/^H/, '')) + 1) % 4] || 'A';
+  if (ult) prox = letras[(letras.indexOf(ult.treino.replace(/^H/, '')) + 1) % letras.length] || 'A';
   return LOCAL === 'casa' ? 'H' + prox : prox;
 }
 function renderLocal() {
@@ -1063,8 +1078,8 @@ function loadDraft() {
 }
 
 // ===================== CARDIO =====================
-// Um documento por dia em "cardio": { date, corrida, caminhada, casa, fitdance } (minutos). "casa" é preenchido sozinho ao salvar o Cardio em casa. Meta: 240 min por semana (segunda a domingo).
-const CARD_META = 240;
+// Um documento por dia em "cardio": { date, corrida, caminhada, casa, fitdance } (minutos). "casa" é preenchido sozinho ao salvar o Cardio em casa. Meta: 90–150 min por semana (segunda a domingo); a barra usa 150 min.
+const CARD_META = 150;
 const CARD_TIPOS = { corrida: '🏃 Corrida alternada', caminhada: '🚶 Caminhada', casa: '🏠 Cardio em casa', fitdance: '💃 FitDance' };
 function cardDia(d) { return Object.keys(CARD_TIPOS).reduce((a, t) => a + cardMin(d, t), 0); }
 let cardio = {}, cardioDia = null, cardioTipo = 'corrida';
@@ -1092,7 +1107,7 @@ function renderCardio() {
   document.getElementById('cdTipos').innerHTML = Object.keys(CARD_TIPOS).map(t => '<button type="button" class="chip' + (cardioTipo === t ? ' on' : '') + '" data-cdt="' + t + '">' + CARD_TIPOS[t] + '</button>').join('');
   const tot = cardTotal(cardioDia), pc = Math.min(100, Math.round(tot / CARD_META * 100));
   document.getElementById('cdTit').textContent = 'Semana de ' + cardRotulo(cardSemana(cardioDia)[0]) + ' a ' + cardRotulo(cardSemana(cardioDia)[6]);
-  document.getElementById('cdBarra').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b>' + tot + ' min' + (tot >= CARD_META ? ' ✓' : '') + '</b><span style="color:var(--text-muted)">meta ' + CARD_META + ' min</span></div>' +
+  document.getElementById('cdBarra').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b>' + tot + ' min' + (tot >= CARD_META ? ' ✓' : '') + '</b><span style="color:var(--text-muted)">meta 90–' + CARD_META + ' min</span></div>' +
     '<div style="height:10px;border-radius:6px;background:var(--purple-light);overflow:hidden"><i style="display:block;height:100%;width:' + pc + '%;background:var(--t-accent,#6b4fd1)"></i></div>';
   document.getElementById('cdLista').innerHTML = cardSemana(cardioDia).map(k => {
     const d = cardio[k] || {}, itens = Object.keys(CARD_TIPOS).filter(t => cardMin(d, t) > 0);

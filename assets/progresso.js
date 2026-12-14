@@ -76,7 +76,8 @@
     { id: 'cuidados_bucais', name: 'Saúde bucal (escovar e fio dental)', kind: 'quantity', freq: 'day', target: 3, unit: 'x', step: 1 },
     { id: 'skincare_manha', name: 'Skincare (manhã)', kind: 'boolean', freq: 'day', target: 1, unit: null, step: null },
     { id: 'skincare_noite', name: 'Skincare (noite)', kind: 'boolean', freq: 'day', target: 1, unit: null, step: null },
-    { id: 'omega3', name: 'Ômega 3', kind: 'boolean', freq: 'day', target: 1, unit: null, step: null }] };
+    { id: 'omega3', name: 'Ômega 3', kind: 'boolean', freq: 'day', target: 1, unit: null, step: null },
+    { id: 'mobilidade', name: 'Mobilidade & lombar (6–8 min)', kind: 'boolean', freq: 'day', target: 1, unit: null, step: null }] };
   function habitosAtivos(cfg) { return ((cfg && cfg.habits) || []).filter(function (h) { return FORA.indexOf(h.id) < 0; }); }
   function habitosDiarios(cfg) { return habitosAtivos(cfg).filter(function (h) { return h.freq === 'day'; }); }
   function bateu(h, v) { return h.kind === 'boolean' ? !!v : num(v) >= h.target; }
@@ -126,7 +127,7 @@
   }
 
   /* ---------- Água: meta diária, sequência de dias bons ---------- */
-  var AGUA_META = 3000, AGUA_BOM = 2400; // 3 L; "dia bom" = 80% da meta
+  var AGUA_META = 3000, AGUA_BOM = 3000; // meta e "dia bom" = 3 L
   function agua(d, hoje) {
     var mapa = {}; (d.agua || []).forEach(function (r) { if (r && r.date) mapa[r.date] = r; });
     function ml(k) { return num((mapa[k] || {}).ml); }
@@ -140,7 +141,7 @@
   }
 
   /* ---------- Plano alimentar: refeições marcadas por dia ---------- */
-  var REF_N = 6, BOM_MIN = 4, PROT_META = 150; // 6 refeições no plano; "dia bom" = 4 ou mais; proteína mínima ≈ 2,2 g/kg (foco em ganho de músculo)
+  var REF_N = 6, BOM_MIN = 4, PROT_META = 160; // 6 refeições no plano; "dia bom" = 4 ou mais; proteína alvo ≈ 160 g/dia (fase 1)
   function refDia(r) {
     var f = (r && r.feitas) || {}, ks = Object.keys(f), k = 0, pr = 0, c = 0, g = 0, ek = 0, bebida = 0;
     ks.forEach(function (x) { k += num(f[x].kcal); pr += num(f[x].p); c += num(f[x].c); g += num(f[x].g); });
@@ -348,7 +349,7 @@
     var s = [], o = [];
     s.push(m('saude', 'treino', 'Treinos na semana', p.treino.semana, mt, 'treino.html'));
     s.push(m('saude', 'refeicoes', 'Dias bons de alimentação', p.refeicoes.semana.filter(function (x) { return x.feito; }).length, META_DIAS, 'plano.html', null));
-    s.push(m('saude', 'agua', 'Dias com água acima de 2,4 L', p.agua.semana.filter(function (x) { return x.feito; }).length, META_DIAS, 'index.html#agua', null));
+    s.push(m('saude', 'agua', 'Dias com 3 L de água', p.agua.semana.filter(function (x) { return x.feito; }).length, META_DIAS, 'index.html#agua', null));
     if (p.habitos.ativo) s.push(m('saude', 'habitos', 'Dias bons de hábitos', p.habitos.diasBons, META_DIAS, 'habitos.html', null));
     p.habitos.lista.filter(function (x) { return x.freq === 'week'; }).forEach(function (x) { s.push(m('saude', 'h_' + x.id, x.nome, x.semanaN, x.meta, 'habitos.html', x.semanaN + ' de ' + x.meta + ' esta semana')); });
     o.push(m('vida', 'rota', 'Candidaturas na semana', p.rota.semana, p.rota.meta, 'rota-internacional.html'));

@@ -1,4 +1,4 @@
-/* Plano relâmpago da DP-700 (Microsoft Fabric Data Engineer Associate), de 10 a 16/12/2026.
+/* Plano relâmpago da DP-700 (Microsoft Fabric Data Engineer Associate), de 23 a 29/12/2026.
    Baseado no guia oficial (habilidades de 19/10/2026) e no curso oficial DP-700T00 do Microsoft Learn (5 trilhas).
    Funções puras, testáveis no Node. Dados do usuário (documento dp700/main):
    { feitas:{id:'AAAA-MM-DD'}, prova:'AAAA-MM-DD', notas:'texto' } */
@@ -9,7 +9,7 @@
   function iso(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
   function parse(s) { var p = String(s).slice(0, 10).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
 
-  var PROVA_PADRAO = '2026-12-16';
+  var PROVA_PADRAO = '2026-12-29';
   var SECOES = [
     ['Implementar e gerenciar uma solução de análise', '30–35%', 'Configurações do workspace, Git e deployment pipelines, segurança e governança, orquestração'],
     ['Ingerir e transformar dados', '30–35%', 'Carga completa e incremental, shortcuts, mirroring, PySpark/SQL/KQL, streaming'],
@@ -18,13 +18,13 @@
 
   /* t: [id, minutos, título, link, o que olhar, opcional?] */
   var DIAS = [
-    { data: '2026-12-10', nome: 'Preparar o terreno', meta: '~40 min', t: [
-      ['p1', 10, 'Agendar a prova (até 16/12) pela Pearson VUE', L + 'credentials/certifications/fabric-data-engineer-associate/', 'Veja os horários livres antes de tudo. A Microsoft recomenda agendar com conta pessoal (MSA), não a do trabalho: o histórico se perde se você sair da empresa.'],
+    { data: '2026-12-23', nome: 'Preparar o terreno', meta: '~40 min', t: [
+      ['p1', 10, 'Prova agendada para 29/12 pela Pearson VUE', L + 'credentials/certifications/fabric-data-engineer-associate/', 'Veja os horários livres antes de tudo. A Microsoft recomenda agendar com conta pessoal (MSA), não a do trabalho: o histórico se perde se você sair da empresa.'],
       ['p2', 15, 'Ativar o trial grátis do Fabric (60 dias)', F + 'fundamentals/fabric-trial', 'Avatar no canto do portal do Fabric > Start trial. Se o botão não aparecer, o tenant pode ter trials bloqueados: veja "Why can\'t I start a trial?" na página.'],
       ['p3', 10, 'Explorar o sandbox da prova', 'https://aka.ms/examdemo', 'Conheça os formatos: estudo de caso, arrastar e soltar, hot area. E o botão do Microsoft Learn, que fica aberto durante a prova.'],
       ['p4', 5, 'Passar o olho no guia oficial de habilidades', L + 'credentials/certifications/resources/study-guides/dp-700', 'Só para ver o mapa. Os 3 blocos têm o mesmo peso.']
     ] },
-    { data: '2026-12-11', nome: 'Fabric, lakehouse, Delta e workspace', meta: '~3h', t: [
+    { data: '2026-12-24', nome: 'Fabric, lakehouse, Delta e workspace', meta: '~3h', t: [
       ['a1', 22, 'Módulo: Introduction to end-to-end analytics using Microsoft Fabric', M + 'introduction-end-analytics-use-microsoft-fabric/', 'OneLake, workspaces, capacidade e os tipos de item.'],
       ['a2', 58, 'Módulo: Get started with lakehouses in Microsoft Fabric', M + 'get-started-lakehouses/', 'Tables × Files, SQL analytics endpoint, shortcuts.'],
       ['a3', 68, 'Módulo: Work with Delta Lake tables in Microsoft Fabric', M + 'work-delta-lake-tables-fabric/', 'Tabelas gerenciadas × externas, histórico, otimização.'],
@@ -32,7 +32,7 @@
       ['a5', 15, 'Doc: V-Order, OPTIMIZE e manutenção de tabela', F + 'data-engineering/delta-optimization-and-v-order', 'O que cada comando resolve (arquivos pequenos, leitura, limpeza com VACUUM).'],
       ['e3', 20, 'Doc: configurações do workspace (Spark, domínios, OneLake, Airflow)', F + 'data-engineering/workspace-admin-settings', 'Domínios: ' + F + 'governance/domains · OneLake (cache de shortcuts, na aba OneLake do workspace): ' + F + 'onelake/onelake-shortcuts · Airflow: ' + F + 'data-factory/apache-airflow-jobs-workspace-settings']
     ] },
-    { data: '2026-12-12', nome: 'Ingestão e orquestração', meta: '~5h30 (sábado)', t: [
+    { data: '2026-12-25', nome: 'Ingestão e orquestração', meta: '~5h30 (Natal: divida em dois dias se precisar)', t: [
       ['b1', 60, 'Módulo: Ingest Data with Dataflows Gen2', M + 'use-dataflow-gen-2-fabric/', 'Power Query Online, destino dos dados, dataflow dentro de pipeline.'],
       ['b2', 59, 'Módulo: Orchestrate processes and data movement', M + 'use-data-factory-pipelines-fabric/', 'Copy activity, atividades de controle, agendamento. Gatilhos por agenda e por evento: ' + F + 'data-factory/pipeline-storage-event-triggers'],
       ['b3', 80, 'Módulo: Use Apache Spark in Microsoft Fabric', M + 'use-apache-spark-work-files-lakehouse/', 'Se já domina PySpark, leia rápido e foque no que é do Fabric (configuração do Spark, notebooks).'],
@@ -43,7 +43,7 @@
       ['b8', 15, 'Doc: carga incremental (tutorial, só leitura)', F + 'data-factory/tutorial-incremental-copy-data-warehouse-lakehouse', 'O padrão de marca d\'água (watermark).'],
       ['b9', 15, 'Doc: dados duplicados, faltantes e atrasados', F + 'data-engineering/structured-streaming-best-practices', 'Watermark para eventos atrasados no streaming. Duplicados em KQL: ' + L + 'azure/data-explorer/dealing-with-duplicates · No PySpark: dropDuplicates, dropna e fillna.']
     ] },
-    { data: '2026-12-13', nome: 'Warehouse, T-SQL e segurança', meta: '~5h20 (domingo)', t: [
+    { data: '2026-12-26', nome: 'Warehouse, T-SQL e segurança', meta: '~5h20', t: [
       ['c1', 76, 'Módulo: Get started with data warehouses in Microsoft Fabric', M + 'get-started-data-warehouse/', 'Warehouse × SQL analytics endpoint do lakehouse.'],
       ['c2', 61, 'Módulo: Load data into a Microsoft Fabric data warehouse', M + 'load-data-into-microsoft-fabric-data-warehouse/', 'COPY INTO, pipelines, carga de dimensões e fatos.'],
       ['c3', 74, 'Módulo: Secure a Microsoft Fabric data warehouse', M + 'secure-data-warehouse-in-microsoft-fabric/', 'Segurança em nível de linha, de coluna e máscara dinâmica de dados.'],
@@ -53,7 +53,7 @@
       ['c8', 20, 'Doc: otimizar o warehouse e as consultas', F + 'data-warehouse/guidelines-warehouse-performance', 'Estatísticas: ' + F + 'data-warehouse/statistics · Achar consultas lentas com Query insights: ' + F + 'data-warehouse/query-insights'],
       ['c6', 67, 'Módulo: Query a data warehouse in Microsoft Fabric', M + 'query-data-warehouse-microsoft-fabric/', 'Pule se T-SQL já é tranquilo para você.', true]
     ] },
-    { data: '2026-12-14', nome: 'Tempo real: Eventstream, Eventhouse e KQL', meta: '~4h', t: [
+    { data: '2026-12-27', nome: 'Tempo real: Eventstream, Eventhouse e KQL', meta: '~4h', t: [
       ['d1', 73, 'Módulo: Get started with Real-Time Intelligence', M + 'get-started-kusto-fabric/', 'O mapa do tempo real e o básico de KQL.'],
       ['d2', 57, 'Módulo: Use Eventstream in Microsoft Fabric', M + 'explore-event-streams-microsoft-fabric/', 'Fontes, transformações e destinos de um eventstream.'],
       ['d3', 67, 'Módulo: Work with real-time data in an Eventhouse', M + 'query-data-kql-database-microsoft-fabric/', 'Consultas KQL, tabelas nativas × shortcuts.'],
@@ -64,7 +64,7 @@
       ['d9', 15, 'Doc: erros no Eventstream e no Eventhouse', F + 'real-time-intelligence/event-streams/monitor', 'Status e logs do eventstream. Falhas de ingestão no Eventhouse: ' + L + 'kusto/management/ingestion-failures · Monitoramento: ' + F + 'real-time-intelligence/monitor-eventhouse'],
       ['d6', 61, 'Módulo: Use Activator in Microsoft Fabric', M + 'use-fabric-activator/', 'Para praticar alertas, se sobrar tempo.', true]
     ] },
-    { data: '2026-12-15', nome: 'Gestão, erros, otimização e simulado', meta: '~4h20', t: [
+    { data: '2026-12-28', nome: 'Gestão, erros, otimização e simulado', meta: '~4h20', t: [
       ['e1', 46, 'Módulo: Implement CI/CD in Microsoft Fabric', M + 'implement-cicd-in-fabric/', 'Integração com Git, deployment pipelines. Database projects: ' + F + 'data-warehouse/source-control'],
       ['e2', 61, 'Módulo: Monitor activities in Microsoft Fabric', M + 'monitor-fabric-items/', 'Monitor hub, histórico de execução, alertas. Refresh do modelo semântico (histórico de atualização): ' + L + 'power-bi/connect-data/refresh-data'],
       ['e7', 40, 'Doc: resolver erros de pipeline, Dataflow Gen2, notebook, T-SQL e shortcut', F + 'data-factory/pipeline-troubleshoot-guide', 'Dataflow Gen2: ' + F + 'data-factory/dataflows-gen2-monitor · Notebook: ' + F + 'data-science/fabric-notebooks-troubleshooting-guide · Spark: ' + F + 'data-engineering/troubleshoot-spark · T-SQL: ' + F + 'data-warehouse/troubleshoot-fabric-data-warehouse · Shortcuts (permissões): ' + F + 'onelake/onelake-shortcut-security'],
@@ -73,7 +73,7 @@
       ['e5', 30, 'Revisar os erros do simulado', '', 'Para cada erro: ache a página oficial que responde e escreva uma linha no caderno de erros.'],
       ['e6', 52, 'Módulo: Monitor a Microsoft Fabric data warehouse', M + 'monitor-fabric-data-warehouse/', 'Se sobrar tempo.', true]
     ] },
-    { data: '2026-12-16', nome: 'Dia da prova', meta: 'leve', t: [
+    { data: '2026-12-29', nome: 'Dia da prova', meta: 'leve', t: [
       ['f1', 20, 'Reler o caderno de erros', '', 'Nada de conteúdo novo hoje.'],
       ['f2', 10, 'Reler o mapa de consulta do Learn (abaixo)', '', 'Saber onde procurar economiza tempo na prova.'],
       ['f3', 120, 'Fazer a prova', '', 'Tenha o documento com foto em mãos e entre cedo para o check-in. A prova tem 100 minutos.']
