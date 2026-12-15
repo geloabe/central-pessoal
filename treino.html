@@ -490,6 +490,49 @@
   .btn-ok { background: var(--t-accent); color: var(--t-accent-ink); }
   .btn-no { background: transparent; color: var(--t-accent); }
 
+  /* ---------- MAPA DE MÚSCULOS ---------- */
+  .mm-hero { background: var(--t-surface, #fff); border-radius: var(--rd-r, 16px); padding: 18px 16px 10px; margin: 12px 0 16px; box-shadow: var(--rd-sombra, 0 1px 4px rgba(0,0,0,.08)); text-align: center; }
+  .mm-tit { font: 600 20px var(--f-titulo, sans-serif); color: var(--t-ink, var(--text)); margin: 0 0 4px; }
+  .mm-frase { font-size: 14px; color: var(--t-muted, var(--text-muted)); margin: 0 0 6px; }
+  .mm-svg { width: min(100%, 420px); height: auto; display: block; margin: 0 auto; }
+  .mm-corpo { fill: var(--t-realce, #f3e6ec); stroke: var(--t-line, #e5d5dd); stroke-width: 1; }
+  .mm-membro { stroke: var(--t-realce, #f3e6ec); stroke-linecap: round; fill: none; }
+  .mm-shape { stroke: rgba(0,0,0,.18); stroke-width: .7; transition: fill .4s; }
+  .mm-rotulo { font: 600 11px var(--f-texto, sans-serif); fill: var(--t-muted, var(--text-muted)); text-anchor: middle; }
+  /* cor = estado de recuperação (estimativa); intensidade = volume dos últimos 7 dias */
+  .mm-cansado-1 { fill: color-mix(in srgb, #E4572E 38%, var(--t-surface, #fff)); }
+  .mm-cansado-2 { fill: color-mix(in srgb, #E4572E 58%, var(--t-surface, #fff)); }
+  .mm-cansado-3 { fill: color-mix(in srgb, #E4572E 80%, var(--t-surface, #fff)); }
+  .mm-cansado-4 { fill: #E4572E; }
+  .mm-recuperando-1 { fill: color-mix(in srgb, #F2A541 38%, var(--t-surface, #fff)); }
+  .mm-recuperando-2 { fill: color-mix(in srgb, #F2A541 58%, var(--t-surface, #fff)); }
+  .mm-recuperando-3 { fill: color-mix(in srgb, #F2A541 80%, var(--t-surface, #fff)); }
+  .mm-recuperando-4 { fill: #F2A541; }
+  .mm-recuperado-1 { fill: color-mix(in srgb, #4FD18B 38%, var(--t-surface, #fff)); }
+  .mm-recuperado-2 { fill: color-mix(in srgb, #4FD18B 58%, var(--t-surface, #fff)); }
+  .mm-recuperado-3 { fill: color-mix(in srgb, #4FD18B 80%, var(--t-surface, #fff)); }
+  .mm-recuperado-4 { fill: #4FD18B; }
+  .mm-esquecido-0, .mm-esquecido-1, .mm-esquecido-2, .mm-esquecido-3, .mm-esquecido-4 { fill: var(--t-line, #e0d4da); }
+  .mm-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: 12.5px; color: var(--t-muted, var(--text-muted)); margin: 4px 0 8px; }
+  .mm-legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .mm-nota { font-size: 12.5px; color: var(--t-muted, var(--text-muted)); line-height: 1.5; margin: 0 2px 16px; text-align: center; }
+  .mm-lista { background: var(--t-surface, #fff); border-radius: var(--rd-r, 16px); padding: 6px 16px; box-shadow: var(--rd-sombra, 0 1px 4px rgba(0,0,0,.08)); margin-bottom: 16px; }
+  .mm-item { padding: 11px 0; border-bottom: 1px solid var(--t-line, #f0e2e9); }
+  .mm-item:last-child { border-bottom: none; }
+  .mm-item-top { display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; }
+  .mm-item-top b { color: var(--t-ink, var(--text)); }
+  .mm-item-top .mm-series { margin-left: auto; font-weight: 700; color: var(--t-ink, var(--text)); white-space: nowrap; }
+  .mm-chip { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .mm-chip.cansado { background: color-mix(in srgb, #E4572E 22%, transparent); color: #ff9a70; }
+  .mm-chip.recuperando { background: color-mix(in srgb, #F2A541 22%, transparent); color: #f5bc6e; }
+  .mm-chip.recuperado { background: color-mix(in srgb, #4FD18B 22%, transparent); color: #6fe0a4; }
+  .mm-chip.esquecido { background: var(--t-realce, #f3e6ec); color: var(--t-muted, var(--text-muted)); }
+  .mm-bar { height: 8px; background: var(--t-line, #f3e6ec); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+  .mm-bar i { display: block; height: 100%; border-radius: inherit; transition: width .4s; }
+  .mm-bar i.cansado { background: #E4572E; } .mm-bar i.recuperando { background: #F2A541; }
+  .mm-bar i.recuperado { background: #4FD18B; } .mm-bar i.esquecido { background: var(--t-muted, #c9b3bd); }
+  .mm-ultimo { font-size: 12px; color: var(--t-muted, var(--text-muted)); margin-top: 5px; }
+
 </style>
 <link rel="stylesheet" href="assets/modulos.css">
 <link rel="stylesheet" href="assets/extras.css">
@@ -497,6 +540,7 @@
 <link rel="stylesheet" href="assets/rd.css">
 <link rel="stylesheet" href="assets/rd-treino.css">
 <script src="assets/modulo.js"></script>
+<script src="assets/animacoes-treino.js"></script>
 </head>
 <body>
 
@@ -541,7 +585,10 @@
 
 <div id="cardioView" class="content" style="display:none;"></div>
 
+<div id="musculosView" class="content" style="display:none;"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="assets/musculos.js"></script>
 <script>
 // ===================== DADOS DO PROGRAMA =====================
 const WORKOUTS = {
@@ -1152,6 +1199,7 @@ function renderViewSwitch() {
   const el = document.getElementById('viewSwitch');
   const views = [
     { key: 'workout', label: 'Treinos' },
+    { key: 'musculos', label: 'Músculos' },
     { key: 'records', label: 'Recordes' },
     { key: 'evolution', label: 'Evolução' },
     { key: 'cardio', label: 'Cardio' },
@@ -1173,6 +1221,8 @@ function switchView(view) {
   document.getElementById('recordsView').style.display = view === 'records' ? 'block' : 'none';
   document.getElementById('evolutionView').style.display = view === 'evolution' ? 'block' : 'none';
   document.getElementById('cardioView').style.display = view === 'cardio' ? 'block' : 'none';
+  document.getElementById('musculosView').style.display = view === 'musculos' ? 'block' : 'none';
+  if (view === 'musculos') renderMusculos();
   if (view === 'cardio') renderCardio();
   if (view === 'records') renderRecords();
   if (view === 'evolution') renderEvolution();
@@ -1237,7 +1287,7 @@ function cardHTML(sl, t, lastCache) {
       ${s.pr ? '<div class="pr-badge">🏆 Recorde! Mais forte que qualquer treino anterior.</div>' : ''}
     </div>`;
   });
-  return `<div class="ex-card ${sl.cls}" data-key="${sl.key}">${head}${tecHTML(sl.id)}${como}${ultima}
+  return `<div class="ex-card ${sl.cls}" data-key="${sl.key}">${head}${window.animacaoExercicioHTML ? animacaoExercicioHTML(sl.id) : ''}${tecHTML(sl.id)}${como}${ultima}
     <div class="sets-wrap">${rows}</div>
     <div class="acoes">
       <button class="mini-btn" data-act="add" data-key="${sl.key}">＋ Série</button>
@@ -1874,6 +1924,108 @@ function drawEvoChart() {
   document.getElementById('evoTabela').innerHTML = (a.max ? `<div class="evo-nota" style="margin:0 0 8px">Meta do exercício: ${H(ex.target)}. Conto as repetições até o topo da faixa (${a.max}) em cada série.</div>` : '') + (linhas || '<div class="evo-nota">Sem treinos ainda.</div>');
 }
 
+// ===================== MAPA DE MÚSCULOS =====================
+// Cor = estado de recuperação estimado; intensidade = volume dos últimos 7 dias.
+// Lógica pura em assets/musculos.js (CP_MUSCULOS); aqui só desenho.
+const MM_ESTADO = {
+  cansado: 'Cansado', recuperando: 'Recuperando', recuperado: 'Recuperado ✓', esquecido: 'Descansando'
+};
+function mmSeries(n) { return (Math.round(n * 2) / 2).toString().replace('.', ','); }
+function mmUltimo(g) {
+  if (g.diasDesde === null) return 'ainda não treinou';
+  if (g.diasDesde === 0) return 'treinou hoje';
+  if (g.diasDesde === 1) return 'treinou ontem';
+  return 'último treino há ' + g.diasDesde + ' dias';
+}
+function mmForma(grupo, dados, nome, markup) {
+  const g = dados.grupos[grupo];
+  const titulo = nome + ' — ' + mmSeries(g.seriesSemana) + ' séries na semana · ' + MM_ESTADO[g.estado].toLowerCase();
+  return markup.replace('class="mm-shape"', 'class="mm-shape mm-' + g.estado + '-' + g.nivel + '"')
+    .replace('></', '><title>' + H(titulo) + '</title></');
+}
+function mmCorpo(dados) {
+  const F = (grupo, nome, markup) => mmForma(grupo, dados, nome, markup);
+  const silhueta = cx => `
+    <circle class="mm-corpo" cx="${cx}" cy="20" r="12"/>
+    <path class="mm-corpo" d="M${cx - 23},44 Q${cx},36 ${cx + 23},44 L${cx + 19},124 Q${cx},132 ${cx - 19},124 Z"/>
+    <path class="mm-membro" stroke-width="15" d="M${cx - 25},52 L${cx - 35},118"/>
+    <path class="mm-membro" stroke-width="15" d="M${cx + 25},52 L${cx + 35},118"/>
+    <path class="mm-membro" stroke-width="19" d="M${cx - 11},128 L${cx - 13},238"/>
+    <path class="mm-membro" stroke-width="19" d="M${cx + 11},128 L${cx + 13},238"/>`;
+  return `<svg class="mm-svg" viewBox="0 0 260 268" role="img" aria-label="Mapa de músculos: frente e costas, colorido pelo estado de recuperação de cada grupo">
+    ${silhueta(65)}${silhueta(195)}
+    ${F('ombros', 'Ombros', '<ellipse class="mm-shape" cx="40" cy="52" rx="12" ry="10" transform="rotate(-20 40 52)"/>')}
+    ${F('ombros', 'Ombros', '<ellipse class="mm-shape" cx="90" cy="52" rx="12" ry="10" transform="rotate(20 90 52)"/>')}
+    ${F('peito', 'Peito', '<path class="mm-shape" d="M46,50 Q63,46 64,58 L64,76 Q52,80 45,70 Q43,58 46,50 Z"/>')}
+    ${F('peito', 'Peito', '<path class="mm-shape" d="M84,50 Q67,46 66,58 L66,76 Q78,80 85,70 Q87,58 84,50 Z"/>')}
+    ${F('biceps', 'Bíceps', '<ellipse class="mm-shape" cx="31" cy="78" rx="7.5" ry="15" transform="rotate(8 31 78)"/>')}
+    ${F('biceps', 'Bíceps', '<ellipse class="mm-shape" cx="99" cy="78" rx="7.5" ry="15" transform="rotate(-8 99 78)"/>')}
+    ${F('antebraco', 'Antebraço', '<ellipse class="mm-shape" cx="28" cy="112" rx="6" ry="14" transform="rotate(6 28 112)"/>')}
+    ${F('antebraco', 'Antebraço', '<ellipse class="mm-shape" cx="102" cy="112" rx="6" ry="14" transform="rotate(-6 102 112)"/>')}
+    ${F('abdomen', 'Abdômen', '<rect class="mm-shape" x="52" y="82" width="26" height="42" rx="8"/>')}
+    ${F('quadriceps', 'Quadríceps', '<path class="mm-shape" d="M45,130 Q63,126 63,140 L61,182 Q52,188 46,180 Q43,152 45,130 Z"/>')}
+    ${F('quadriceps', 'Quadríceps', '<path class="mm-shape" d="M85,130 Q67,126 67,140 L69,182 Q78,188 84,180 Q87,152 85,130 Z"/>')}
+    ${F('panturrilha', 'Panturrilha', '<ellipse class="mm-shape" cx="53" cy="212" rx="7" ry="20"/>')}
+    ${F('panturrilha', 'Panturrilha', '<ellipse class="mm-shape" cx="77" cy="212" rx="7" ry="20"/>')}
+    ${F('ombros', 'Ombros', '<ellipse class="mm-shape" cx="170" cy="52" rx="12" ry="10" transform="rotate(-20 170 52)"/>')}
+    ${F('ombros', 'Ombros', '<ellipse class="mm-shape" cx="220" cy="52" rx="12" ry="10" transform="rotate(20 220 52)"/>')}
+    ${F('costas', 'Costas', '<path class="mm-shape" d="M172,48 Q195,42 218,48 L212,104 Q195,114 178,104 Z"/>')}
+    ${F('triceps', 'Tríceps', '<ellipse class="mm-shape" cx="161" cy="78" rx="7.5" ry="15" transform="rotate(8 161 78)"/>')}
+    ${F('triceps', 'Tríceps', '<ellipse class="mm-shape" cx="229" cy="78" rx="7.5" ry="15" transform="rotate(-8 229 78)"/>')}
+    ${F('antebraco', 'Antebraço', '<ellipse class="mm-shape" cx="158" cy="112" rx="6" ry="14" transform="rotate(6 158 112)"/>')}
+    ${F('antebraco', 'Antebraço', '<ellipse class="mm-shape" cx="232" cy="112" rx="6" ry="14" transform="rotate(-6 232 112)"/>')}
+    ${F('posterior', 'Posterior & glúteos', '<ellipse class="mm-shape" cx="184" cy="124" rx="11" ry="12"/>')}
+    ${F('posterior', 'Posterior & glúteos', '<ellipse class="mm-shape" cx="206" cy="124" rx="11" ry="12"/>')}
+    ${F('posterior', 'Posterior & glúteos', '<path class="mm-shape" d="M175,140 Q193,136 193,150 L191,184 Q182,190 176,182 Q173,158 175,140 Z"/>')}
+    ${F('posterior', 'Posterior & glúteos', '<path class="mm-shape" d="M215,140 Q197,136 197,150 L199,184 Q208,190 214,182 Q217,158 215,140 Z"/>')}
+    ${F('panturrilha', 'Panturrilha', '<ellipse class="mm-shape" cx="183" cy="210" rx="8" ry="22"/>')}
+    ${F('panturrilha', 'Panturrilha', '<ellipse class="mm-shape" cx="207" cy="210" rx="8" ry="22"/>')}
+    <text class="mm-rotulo" x="65" y="260">Frente</text>
+    <text class="mm-rotulo" x="195" y="260">Costas</text>
+  </svg>`;
+}
+function renderMusculos() {
+  const el = document.getElementById('musculosView');
+  if (!el || !window.CP_MUSCULOS) return;
+  const dados = CP_MUSCULOS.calcular(allSessions, new Date());
+  const frase = dados.treinados7 >= 10 ? 'Corpo inteiro aceso nos últimos 7 dias. 🔥'
+    : dados.treinados7 >= 8 ? dados.treinados7 + ' de 10 grupos acesos nos últimos 7 dias — quase o corpo inteiro! 🔥'
+    : dados.treinados7 >= 5 ? dados.treinados7 + ' de 10 grupos acesos nos últimos 7 dias — tá bonito.'
+    : dados.treinados7 >= 1 ? dados.treinados7 + ' de 10 grupos acesos nos últimos 7 dias. Cada treino pinta um pedaço.'
+    : 'O mapa acende conforme você treina. Sem pressa: um treino já pinta o corpo.';
+  const max = Math.max(12, ...CP_MUSCULOS.GRUPOS.map(d => dados.grupos[d.id].seriesSemana));
+  const itens = CP_MUSCULOS.GRUPOS.slice()
+    .sort((a, b) => dados.grupos[b.id].seriesSemana - dados.grupos[a.id].seriesSemana)
+    .map(d => {
+      const g = dados.grupos[d.id];
+      return `<div class="mm-item">
+        <div class="mm-item-top"><b>${H(d.nome)}</b><span class="mm-chip ${g.estado}">${MM_ESTADO[g.estado]}</span>
+          <span class="mm-series">${mmSeries(g.seriesSemana)} ${g.seriesSemana === 1 ? 'série' : 'séries'}</span></div>
+        <div class="mm-bar"><i class="${g.estado}" style="width:${Math.round(g.seriesSemana / max * 100)}%"></i></div>
+        <div class="mm-ultimo">${mmUltimo(g)}${g.series7 > 0 ? ' · ' + mmSeries(g.series7) + ' séries nos últimos 7 dias' : ''}</div>
+      </div>`;
+    }).join('');
+  el.innerHTML = `
+    <div class="mm-hero">
+      <p class="mm-tit">Seu corpo essa semana</p>
+      <p class="mm-frase">${frase}</p>
+      ${mmCorpo(dados)}
+      <div class="mm-legenda">
+        <span><i style="background:#E4572E"></i>Cansado (treinou hoje)</span>
+        <span><i style="background:#F2A541"></i>Recuperando</span>
+        <span><i style="background:#4FD18B"></i>Recuperado</span>
+        <span><i style="background:var(--t-line,#e0d4da)"></i>Descansando há um tempo</span>
+      </div>
+    </div>
+    <p class="mm-nota">A recuperação é uma <b>estimativa</b>: pelo dia do último treino de cada grupo e pelo volume dele
+      (treino pesado demora mais pra recuperar). Quanto mais forte a cor, mais séries nos últimos 7 dias.
+      Seu corpo é quem manda — se um músculo ainda estiver dolorido, ele não recuperou, diga o mapa o que disser.</p>
+    <div class="section-label">Volume da semana · ${dm(dados.semanaInicio)} a ${dm(dados.semanaFim)}</div>
+    <div class="mm-lista">${itens}</div>
+    <p class="mm-nota">Conto as séries marcadas com ✓: o músculo principal de cada exercício vale 1 série
+      e o secundário vale meia (flexão = 1 de peito + ½ de tríceps). Mobilidade e cardio ficam de fora.</p>`;
+}
+
 async function loadSessions() {
   if (!db) return;
   try {
@@ -1894,6 +2046,7 @@ async function loadSessions() {
   renderHistory();
   if (currentView === 'records') renderRecords();
   if (currentView === 'evolution') renderEvolution();
+  if (currentView === 'musculos') renderMusculos();
 }
 
 async function saveSession() {
