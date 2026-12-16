@@ -1,6 +1,6 @@
-/* Animações próprias dos exercícios em casa — figura vetorial desenhada do zero,
-   animada por interpolação de poses (SMIL). Nenhuma imagem de terceiros.
-   Uso: animacaoExercicioHTML(id) devolve o SVG do exercício, ou '' se não houver. */
+/* Animações próprias dos exercícios em casa — figura vetorial desenhada do zero
+   (silhueta esportiva com volume), animada por interpolação de poses (SMIL).
+   Nenhuma imagem de terceiros. Uso: animacaoExercicioHTML(id) devolve o SVG. */
 (function () {
   'use strict';
   var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,7 +14,6 @@
     if (extra) for (var k in extra) p[k] = extra[k];
     return p;
   }
-  // em pé, de perfil, braços ao lado do corpo
   var PE = P([60,14],[60,22],[61,36],[61,49],[60,42],[60,57],[60,72],
              { cot2:[58,36], mao2:[58,49], joe2:[57,57], pe2:[57,72] });
 
@@ -36,8 +35,8 @@
       a:P([86,34],[80,38],[76,52],[74,64],[56,40],[50,57],[48,72],{cot2:[88,48],mao2:[92,54]}),
       b:P([86,34],[80,38],[66,44],[54,40],[56,40],[50,57],[48,72],{cot2:[88,48],mao2:[92,54]}) },
     HA11:{ rotulo:'Tríceps francês acima da cabeça', dur:2.6, destaque:'braco', props:'garrafa',
-      a:P([60,16],[60,24],[64,12],[64,2],[60,42],[60,57],[60,72],{cot2:[57,36],mao2:[57,49],joe2:[57,57],pe2:[57,72]}),
-      b:P([60,16],[60,24],[66,12],[50,20],[60,42],[60,57],[60,72],{cot2:[57,36],mao2:[57,49],joe2:[57,57],pe2:[57,72]}) },
+      a:P([60,18],[60,26],[65,14],[65,5],[60,42],[60,57],[60,72],{cot2:[57,36],mao2:[57,49],joe2:[57,57],pe2:[57,72]}),
+      b:P([60,18],[60,26],[67,14],[52,22],[60,42],[60,57],[60,72],{cot2:[57,36],mao2:[57,49],joe2:[57,57],pe2:[57,72]}) },
     HA17:{ rotulo:'Negativa da flexão: descida lenta', dur:4.5, destaque:'braco', lento:true,
       a:P([94,38],[88,44],[88,58],[88,72],[62,50],[42,61],[24,72]),
       b:P([96,62],[90,66],[78,68],[88,72],[64,68],[44,70],[24,72]) },
@@ -148,97 +147,165 @@
       b:P([60,12],[60,20],[50,32],[44,44],[60,40],[58,56],[56,72],{cot2:[70,32],mao2:[76,44],joe2:[64,56],pe2:[66,72]}) }
   };
 
+
   var PROPS = {
-    sofa:      '<rect x="84" y="52" width="34" height="9" rx="3" class="anim-prop"/><rect x="110" y="34" width="8" height="27" rx="3" class="anim-prop"/><rect x="88" y="61" width="4" height="11" class="anim-prop"/><rect x="110" y="61" width="4" height="11" class="anim-prop"/>',
-    sofaLargo: '<rect x="30" y="50" width="86" height="10" rx="3" class="anim-prop"/><rect x="108" y="32" width="8" height="28" rx="3" class="anim-prop"/><rect x="36" y="60" width="4" height="12" class="anim-prop"/><rect x="104" y="60" width="4" height="12" class="anim-prop"/>',
-    cadeira:   '<rect x="30" y="44" width="30" height="6" rx="2" class="anim-prop"/><rect x="30" y="24" width="6" height="26" class="anim-prop"/><rect x="33" y="50" width="4" height="22" class="anim-prop"/><rect x="53" y="50" width="4" height="22" class="anim-prop"/>',
-    cadeiras:  '<rect x="34" y="50" width="24" height="6" rx="2" class="anim-prop"/><rect x="34" y="30" width="6" height="26" class="anim-prop"/><rect x="37" y="56" width="4" height="16" class="anim-prop"/><rect x="62" y="50" width="24" height="6" rx="2" class="anim-prop"/><rect x="80" y="30" width="6" height="26" class="anim-prop"/><rect x="79" y="56" width="4" height="16" class="anim-prop"/>',
-    degrau:    '<rect x="38" y="68" width="34" height="5" rx="2" class="anim-prop"/>',
-    parede:    '<rect x="78" y="8" width="5" height="64" rx="2" class="anim-prop"/>',
-    toalha:    '<rect x="78" y="69" width="22" height="4" rx="2" class="anim-prop"/>'
+    sofa:      '<g class="anim-prop-g"><rect x="82" y="50" width="36" height="11" rx="4" class="anim-prop"/><rect x="109" y="32" width="9" height="29" rx="4" class="anim-prop"/><line x1="86" y1="55" x2="106" y2="55" class="anim-prop-linha"/><rect x="87" y="61" width="4" height="11" rx="1.5" class="anim-prop"/><rect x="109" y="61" width="4" height="11" rx="1.5" class="anim-prop"/></g>',
+    sofaLargo: '<g class="anim-prop-g"><rect x="28" y="48" width="88" height="12" rx="4" class="anim-prop"/><rect x="107" y="30" width="9" height="30" rx="4" class="anim-prop"/><line x1="34" y1="54" x2="70" y2="54" class="anim-prop-linha"/><line x1="74" y1="54" x2="104" y2="54" class="anim-prop-linha"/><rect x="35" y="60" width="4" height="12" rx="1.5" class="anim-prop"/><rect x="103" y="60" width="4" height="12" rx="1.5" class="anim-prop"/></g>',
+    cadeira:   '<g class="anim-prop-g"><rect x="28" y="43" width="32" height="7" rx="3" class="anim-prop"/><rect x="28" y="22" width="7" height="28" rx="3" class="anim-prop"/><line x1="31.5" y1="28" x2="31.5" y2="40" class="anim-prop-linha"/><rect x="32" y="50" width="4.5" height="22" rx="2" class="anim-prop"/><rect x="52" y="50" width="4.5" height="22" rx="2" class="anim-prop"/></g>',
+    cadeiras:  '<g class="anim-prop-g"><rect x="32" y="49" width="26" height="7" rx="3" class="anim-prop"/><rect x="32" y="28" width="7" height="28" rx="3" class="anim-prop"/><rect x="36" y="56" width="4.5" height="16" rx="2" class="anim-prop"/><rect x="62" y="49" width="26" height="7" rx="3" class="anim-prop"/><rect x="81" y="28" width="7" height="28" rx="3" class="anim-prop"/><rect x="79" y="56" width="4.5" height="16" rx="2" class="anim-prop"/></g>',
+    degrau:    '<rect x="36" y="67" width="38" height="6" rx="2.5" class="anim-prop"/>',
+    parede:    '<rect x="79" y="6" width="6" height="66" rx="3" class="anim-prop"/>',
+    toalha:    '<rect x="76" y="68.5" width="26" height="4.5" rx="2.2" class="anim-prop"/>'
   };
 
   function anim(attr, va, vb, dur, lento) {
     if (reduzido || va === vb) return '';
     var tempos = lento ? '0;0.75;1' : '0;0.5;1';
-    var splines = lento ? '0.3 0 0.6 1;0.4 0 0.6 1' : '0.42 0 0.58 1;0.42 0 0.58 1';
+    var splines = lento ? '0.33 0 0.55 1;0.45 0 0.6 1' : '0.45 0 0.55 1;0.45 0 0.55 1';
     return '<animate attributeName="' + attr + '" values="' + va + ';' + vb + ';' + va +
       '" keyTimes="' + tempos + '" calcMode="spline" keySplines="' + splines +
       '" dur="' + dur + 's" repeatCount="indefinite"/>';
   }
-  function linha(cena, j1, j2, classe) {
+  function n(v) { return Math.round(v * 10) / 10; }
+  /* segmento com volume: cápsula grossa de pontas arredondadas */
+  function seg(cena, j1, j2, classe, largura) {
     var a = cena.a, b = cena.b;
-    return '<line class="' + classe + '" x1="' + a[j1][0] + '" y1="' + a[j1][1] +
+    return '<line class="' + classe + '" stroke-width="' + largura + '" x1="' + a[j1][0] + '" y1="' + a[j1][1] +
       '" x2="' + a[j2][0] + '" y2="' + a[j2][1] + '">' +
       anim('x1', a[j1][0], b[j1][0], cena.dur, cena.lento) +
       anim('y1', a[j1][1], b[j1][1], cena.dur, cena.lento) +
       anim('x2', a[j2][0], b[j2][0], cena.dur, cena.lento) +
       anim('y2', a[j2][1], b[j2][1], cena.dur, cena.lento) + '</line>';
   }
-  function peso(cena, junta, classe, w, h, dx, dy) {
-    var a = cena.a[junta], b = cena.b[junta];
-    return '<rect class="' + classe + '" x="' + (a[0] + dx) + '" y="' + (a[1] + dy) +
-      '" width="' + w + '" height="' + h + '" rx="3">' +
+  function junta(cena, j, classe, r) {
+    var a = cena.a[j], b = cena.b[j];
+    return '<circle class="' + classe + '" r="' + r + '" cx="' + a[0] + '" cy="' + a[1] + '">' +
+      anim('cx', a[0], b[0], cena.dur, cena.lento) +
+      anim('cy', a[1], b[1], cena.dur, cena.lento) + '</circle>';
+  }
+  /* tronco afunilado: ombros largos, cintura mais fina (polígono animado) */
+  function troncoPontos(p) {
+    var dx = p.qua[0] - p.omb[0], dy = p.qua[1] - p.omb[1];
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var px = -dy / len, py = dx / len, lo = 6.8, lq = 5.2;
+    var pts = [
+      [p.omb[0] + px * lo, p.omb[1] + py * lo], [p.qua[0] + px * lq, p.qua[1] + py * lq],
+      [p.qua[0] - px * lq, p.qua[1] - py * lq], [p.omb[0] - px * lo, p.omb[1] - py * lo]
+    ];
+    return pts.map(function (q) { return n(q[0]) + ',' + n(q[1]); }).join(' ');
+  }
+  function tronco(cena) {
+    var pa = troncoPontos(cena.a), pb = troncoPontos(cena.b);
+    return '<polygon class="anim-tronco' + (cena.destaque === 'tronco' ? ' anim-destaque-f' : '') +
+      '" points="' + pa + '">' + anim('points', pa, pb, cena.dur, cena.lento) + '</polygon>';
+  }
+  function tenis(cena, j) {
+    var dir = (cena.a.cab[0] >= cena.a.qua[0]) ? 1 : -1;
+    var a = cena.a[j], b = cena.b[j];
+    return '<line class="anim-tenis" stroke-width="4.6" x1="' + (a[0] - dir * 2) + '" y1="' + a[1] +
+      '" x2="' + (a[0] + dir * 6.5) + '" y2="' + a[1] + '">' +
+      anim('x1', a[0] - dir * 2, b[0] - dir * 2, cena.dur, cena.lento) +
+      anim('y1', a[1], b[1], cena.dur, cena.lento) +
+      anim('x2', a[0] + dir * 6.5, b[0] + dir * 6.5, cena.dur, cena.lento) +
+      anim('y2', a[1], b[1], cena.dur, cena.lento) + '</line>';
+  }
+  function peso(cena, juntaNome, classe, w, h, dx, dy) {
+    var a = cena.a[juntaNome], b = cena.b[juntaNome];
+    var s = '<g><rect class="' + classe + '" x="' + (a[0] + dx) + '" y="' + (a[1] + dy) +
+      '" width="' + w + '" height="' + h + '" rx="4">' +
       anim('x', a[0] + dx, b[0] + dx, cena.dur, cena.lento) +
       anim('y', a[1] + dy, b[1] + dy, cena.dur, cena.lento) + '</rect>';
+    if (classe === 'anim-peso') { // bolso e alça da mochila
+      s += '<rect class="anim-peso-bolso" x="' + (a[0] + dx + 2.5) + '" y="' + (a[1] + dy + h - 5.5) +
+        '" width="' + (w - 5) + '" height="4" rx="2">' +
+        anim('x', a[0] + dx + 2.5, b[0] + dx + 2.5, cena.dur, cena.lento) +
+        anim('y', a[1] + dy + h - 5.5, b[1] + dy + h - 5.5, cena.dur, cena.lento) + '</rect>';
+    }
+    if (classe === 'anim-garrafa') { // gargalo da garrafa
+      s += '<rect class="anim-garrafa" x="' + (a[0] + dx + 1.8) + '" y="' + (a[1] + dy - 3) +
+        '" width="2.6" height="3.4" rx="1">' +
+        anim('x', a[0] + dx + 1.8, b[0] + dx + 1.8, cena.dur, cena.lento) +
+        anim('y', a[1] + dy - 3, b[1] + dy - 3, cena.dur, cena.lento) + '</rect>';
+    }
+    return s + '</g>';
   }
 
   function svg(id) {
     var cena = CENAS[id];
     if (!cena) return '';
     var props = (cena.props || '').split(' ');
-    var tem = function (n) { return props.indexOf(n) >= 0; };
+    var tem = function (nome) { return props.indexOf(nome) >= 0; };
+    var d = cena.destaque;
     var s = '<svg viewBox="0 0 120 84" role="img" aria-label="Animação: ' + cena.rotulo + '">';
-    s += '<line class="anim-chao" x1="6" y1="72" x2="114" y2="72"/>';
-    ['sofa', 'sofaLargo', 'cadeira', 'cadeiras', 'degrau', 'parede', 'toalha'].forEach(function (n) {
-      if (tem(n)) s += PROPS[n];
+    s += '<ellipse class="anim-sombra" cx="' + cena.a.qua[0] + '" cy="73.5" rx="26" ry="3">' +
+      anim('cx', cena.a.qua[0], cena.b.qua[0], cena.dur, cena.lento) + '</ellipse>';
+    s += '<line class="anim-chao" x1="4" y1="72" x2="116" y2="72"/>';
+    ['sofa', 'sofaLargo', 'cadeira', 'cadeiras', 'degrau', 'parede', 'toalha'].forEach(function (nome) {
+      if (tem(nome)) s += PROPS[nome];
     });
-    if (tem('rolo')) { // cabo + corda + sacola que sobe e desce
-      s += '<line class="anim-prop-forte" x1="62" y1="33" x2="80" y2="33"/>';
-      s += '<line class="anim-corda" x1="71" y1="33" x2="71" y2="64">' +
-        (reduzido ? '' : '<animate attributeName="y2" values="64;40;64" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" dur="' + cena.dur + 's" repeatCount="indefinite"/>') + '</line>';
-      s += '<rect class="anim-peso" x="64" y="64" width="14" height="9" rx="3">' +
-        (reduzido ? '' : '<animate attributeName="y" values="64;40;64" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1" dur="' + cena.dur + 's" repeatCount="indefinite"/>') + '</rect>';
+    if (tem('rolo')) {
+      s += '<line class="anim-prop-forte" x1="60" y1="33" x2="82" y2="33"/>';
+      s += '<line class="anim-corda" x1="71" y1="33" x2="71" y2="62">' +
+        (reduzido ? '' : '<animate attributeName="y2" values="62;40;62" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="' + cena.dur + 's" repeatCount="indefinite"/>') + '</line>';
+      s += '<rect class="anim-peso" x="63.5" y="62" width="15" height="10" rx="4">' +
+        (reduzido ? '' : '<animate attributeName="y" values="62;40;62" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="' + cena.dur + 's" repeatCount="indefinite"/>') + '</rect>';
     }
-    if (tem('toalhaPe')) s += linha(cena, 'mao', 'pe', 'anim-corda');
-    // membros de trás (apagados), tronco, membros da frente, cabeça
-    s += linha(cena, 'omb', 'cot2', 'anim-longe') + linha(cena, 'cot2', 'mao2', 'anim-longe');
-    s += linha(cena, 'qua', 'joe2', 'anim-longe') + linha(cena, 'joe2', 'pe2', 'anim-longe');
-    s += linha(cena, 'omb', 'qua', 'anim-tronco' + (cena.destaque === 'tronco' ? ' anim-destaque' : ''));
-    s += linha(cena, 'qua', 'joe', 'anim-membro' + (cena.destaque === 'perna' ? ' anim-destaque' : ''));
-    s += linha(cena, 'joe', 'pe', 'anim-membro' + (cena.destaque === 'perna' ? ' anim-destaque' : ''));
-    s += linha(cena, 'omb', 'cot', 'anim-membro' + (cena.destaque === 'braco' ? ' anim-destaque' : ''));
-    s += linha(cena, 'cot', 'mao', 'anim-membro' + (cena.destaque === 'braco' ? ' anim-destaque' : ''));
-    s += '<circle class="anim-cabeca" r="5.5" cx="' + cena.a.cab[0] + '" cy="' + cena.a.cab[1] + '">' +
-      anim('cx', cena.a.cab[0], cena.b.cab[0], cena.dur, cena.lento) +
-      anim('cy', cena.a.cab[1], cena.b.cab[1], cena.dur, cena.lento) + '</circle>';
-    if (tem('mochilaMao')) s += peso(cena, 'mao', 'anim-peso', 13, 11, -6, -2);
-    if (tem('garrafa')) s += peso(cena, 'mao', 'anim-garrafa', 6, 11, -3, -3);
-    if (tem('mochilaPeito')) s += peso(cena, 'omb', 'anim-peso', 13, 12, 2, 4);
-    if (tem('mochilaPeitoDeitado')) s += peso(cena, 'omb', 'anim-peso', 13, 12, -2, -15);
-    if (tem('mochilaCostas')) s += peso(cena, 'omb', 'anim-peso', 12, 14, -14, 2);
-    if (tem('mochilaQuadril')) s += peso(cena, 'qua', 'anim-peso', 14, 10, -7, -11);
+    if (tem('toalhaPe')) s += seg(cena, 'mao', 'pe', 'anim-corda', 2);
+    /* membros de trás, mais apagados e finos (profundidade) */
+    s += seg(cena, 'qua', 'joe2', 'anim-longe', 7.5) + seg(cena, 'joe2', 'pe2', 'anim-longe', 6);
+    s += tenis(cena, 'pe2');
+    s += seg(cena, 'omb', 'cot2', 'anim-longe', 6.5) + seg(cena, 'cot2', 'mao2', 'anim-longe', 5.5);
+    /* tronco com volume + pescoço + cabeça proporcional */
+    s += seg(cena, 'omb', 'cab', 'anim-pele', 5.5);
+    s += tronco(cena);
+    s += junta(cena, 'omb', 'anim-tronco-f' + (d === 'tronco' ? ' anim-destaque-f' : ''), 6.4);
+    s += junta(cena, 'qua', 'anim-tronco-f', 5.6);
+    /* perna da frente: coxa é o músculo em destaque quando é treino de perna */
+    s += seg(cena, 'qua', 'joe', 'anim-membro' + (d === 'perna' ? ' anim-destaque' : ''), 9);
+    s += junta(cena, 'joe', 'anim-membro-f' + (d === 'perna' ? ' anim-destaque-f' : ''), 4.2);
+    s += seg(cena, 'joe', 'pe', 'anim-membro', 7);
+    s += tenis(cena, 'pe');
+    /* braço da frente: braço (bíceps/tríceps) em destaque no treino de braço */
+    s += seg(cena, 'omb', 'cot', 'anim-membro' + (d === 'braco' ? ' anim-destaque' : ''), 7.5);
+    s += junta(cena, 'cot', 'anim-membro-f' + (d === 'braco' ? ' anim-destaque-f' : ''), 3.6);
+    s += seg(cena, 'cot', 'mao', 'anim-membro', 6);
+    s += junta(cena, 'mao', 'anim-pele-f', 3.1);
+    s += junta(cena, 'cab', 'anim-pele-f', 6.6);
+    if (tem('mochilaMao')) s += peso(cena, 'mao', 'anim-peso', 14, 12, -7, -3);
+    if (tem('garrafa')) s += peso(cena, 'mao', 'anim-garrafa', 6.4, 12, -3.2, -4);
+    if (tem('mochilaPeito')) s += peso(cena, 'omb', 'anim-peso', 14, 13, 1, 3);
+    if (tem('mochilaPeitoDeitado')) s += peso(cena, 'omb', 'anim-peso', 14, 13, -3, -16);
+    if (tem('mochilaCostas')) s += peso(cena, 'omb', 'anim-peso', 13, 15, -15, 1);
+    if (tem('mochilaQuadril')) s += peso(cena, 'qua', 'anim-peso', 15, 11, -7.5, -12);
     return s + '</svg>';
   }
 
   var css = document.createElement('style');
   css.textContent =
-    '.ex-anim{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:8px 12px;' +
-    'border-radius:14px;background:var(--acc-soft,rgba(116,64,219,.08))}' +
-    '.ex-anim svg{width:118px;height:82px;flex:0 0 auto}' +
-    '.ex-anim .anim-rotulo{font-size:13px;line-height:1.4;color:var(--t-muted,#93807a)}' +
+    '.ex-anim{display:flex;align-items:center;gap:14px;margin:10px 0 2px;padding:10px 14px;' +
+    'border-radius:16px;background:var(--acc-soft,rgba(116,64,219,.08))}' +
+    '.ex-anim svg{width:152px;height:106px;flex:0 0 auto}' +
+    '.ex-anim .anim-rotulo{font-size:13.5px;line-height:1.45;color:var(--t-muted,#93807a)}' +
     '.ex-anim line{stroke-linecap:round}' +
     '.anim-chao{stroke:var(--t-line,#e5d5de);stroke-width:2}' +
+    '.anim-sombra{fill:var(--t-ink,#5f4650);opacity:.10}' +
     '.anim-prop{fill:var(--t-realce,#f2e8fa)}' +
-    '.anim-prop-forte{stroke:var(--t-muted,#93807a);stroke-width:3}' +
-    '.anim-corda{stroke:var(--t-muted,#93807a);stroke-width:1.6;stroke-dasharray:3 2}' +
-    '.anim-longe{stroke:var(--t-muted,#93807a);stroke-width:4;opacity:.4}' +
-    '.anim-tronco{stroke:var(--t-ink,#5f4650);stroke-width:6}' +
-    '.anim-membro{stroke:var(--t-ink,#5f4650);stroke-width:4.5}' +
+    '.anim-prop-linha{stroke:var(--t-muted,#93807a);stroke-width:1.4;opacity:.45}' +
+    '.anim-prop-forte{stroke:var(--t-muted,#93807a);stroke-width:3.4}' +
+    '.anim-corda{stroke:var(--t-muted,#93807a);stroke-dasharray:3 2}' +
+    '.anim-longe{stroke:var(--t-muted,#93807a);opacity:.38}' +
+    '.anim-tronco{fill:var(--t-ink,#5f4650)}' +
+    '.anim-tronco-f{fill:var(--t-ink,#5f4650)}' +
+    '.anim-membro{stroke:var(--t-ink,#5f4650)}' +
+    '.anim-membro-f{fill:var(--t-ink,#5f4650)}' +
+    '.anim-pele{stroke:var(--t-ink,#5f4650)}' +
+    '.anim-pele-f{fill:var(--t-ink,#5f4650)}' +
     '.anim-destaque{stroke:var(--t-accent,#7440DB)}' +
-    '.anim-cabeca{fill:var(--t-ink,#5f4650)}' +
-    '.anim-peso{fill:var(--t-accent,#7440DB);opacity:.85}' +
-    '.anim-garrafa{fill:#4aa3c7;opacity:.9}' +
+    '.anim-destaque-f{fill:var(--t-accent,#7440DB)}' +
+    '.anim-tenis{stroke:var(--t-accent2,#e08a4c)}' +
+    '.anim-peso{fill:var(--t-accent,#7440DB);opacity:.88}' +
+    '.anim-peso-bolso{fill:var(--t-ink,#5f4650);opacity:.35}' +
+    '.anim-garrafa{fill:#4aa3c7;opacity:.92}' +
     '@media (prefers-reduced-motion: reduce){.ex-anim svg *{animation:none!important}}';
   document.head.appendChild(css);
 
@@ -250,8 +317,7 @@
   };
   window.ANIMACOES_TREINO = Object.keys(CENAS);
 
-  /* Pausa as animações fora da tela (economia de bateria/processamento).
-     Os cards são re-renderizados; um MutationObserver registra os novos. */
+  /* Pausa as animações fora da tela (economia de bateria/processamento). */
   if (!reduzido && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (e) {

@@ -36,3 +36,11 @@ test('animações: id desconhecido não quebra o card', () => {
   const sb = carregar(false);
   assert.equal(sb.animacaoExercicioHTML('ZZ9'), '');
 });
+
+test('animações: figura com volume (tronco, articulações e tênis)', () => {
+  const sb = carregar(false);
+  const svg = sb.animacaoExercicioHTML('HB1');
+  assert.ok(svg.includes('<polygon'), 'tronco afunilado');
+  assert.ok(svg.includes('anim-tenis'), 'tênis');
+  assert.ok((svg.match(/<circle/g) || []).length >= 5, 'articulações arredondadas');
+});
